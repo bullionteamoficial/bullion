@@ -56,8 +56,8 @@ export function Navbar() {
 
   const links = [
     { href: '#how-it-works', label: t.nav.howItWorks },
-    { href: '#powers', label: t.nav.powers },
     { href: '#networks', label: t.nav.networks },
+    { href: '#powers', label: t.nav.powers },
     { href: '#pricing', label: t.nav.pricing },
     { href: '#faq', label: t.nav.faq },
   ]

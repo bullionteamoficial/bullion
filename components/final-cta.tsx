@@ -38,7 +38,7 @@ export function FinalCta() {
           {t.final.text}
         </p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href="#powers" className="btn-gold rounded-full px-8 py-3.5 text-sm font-semibold">
+          <a href="#networks" className="btn-gold rounded-full px-8 py-3.5 text-sm font-semibold">
             {t.final.cta1}
           </a>
           <a

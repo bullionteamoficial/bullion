@@ -25,8 +25,8 @@ export function Footer() {
             <h3 className="eyebrow mb-5">{f.product}</h3>
             <ul className="space-y-3">
               <li><a className={linkClass} href="#how-it-works">{t.nav.howItWorks}</a></li>
-              <li><a className={linkClass} href="#powers">{t.nav.powers}</a></li>
-              <li><a className={linkClass} href="#networks">{t.nav.networks}</a></li>
+        <li><a className={linkClass} href="#networks">{t.nav.networks}</a></li>
+          <li><a className={linkClass} href="#powers">{t.nav.powers}</a></li>
               <li><a className={linkClass} href="#pricing">{t.nav.pricing}</a></li>
               <li><a className={linkClass} href="#faq">{t.nav.faq}</a></li>
             </ul>

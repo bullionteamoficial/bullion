@@ -32,14 +32,14 @@ export function Hero() {
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
-              href="#powers"
+              href="#networks"
               className="btn-gold group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
             >
               {t.hero.cta1}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </a>
             <a
-              href="#how-it-works"
+              href="#powers"
               className="btn-ghost inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-foreground"
             >
               {t.hero.cta2}

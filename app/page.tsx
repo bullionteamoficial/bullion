@@ -9,7 +9,7 @@ import { PlatformPreview } from '@/components/platform-preview'
 import { Powers } from '@/components/powers'
 import { Pricing } from '@/components/pricing'
 import { Security } from '@/components/security'
-import { ValueStrip } from '@/components/value-strip'
+import { WhyBullion } from '@/components/why-bullion'
 
 export default function Page() {
   return (
@@ -17,10 +17,10 @@ export default function Page() {
       <Navbar />
       <main>
         <Hero />
-        <ValueStrip />
-        <HowItWorks />
-        <Powers />
+        <WhyBullion />
         <Networks />
+        <Powers />
+        <HowItWorks />
         <Pricing />
         <PlatformPreview />
         <Security />
