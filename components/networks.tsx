@@ -5,10 +5,12 @@ import { ArrowUpRight } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { NETWORKS } from '@/lib/content'
+import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE } from '@/lib/content'
 
 export function Networks() {
   const { t } = useLanguage()
+  const steps = t.networks.flow.steps
+  const last = steps.length - 1
 
   return (
     <section id="networks" className="relative isolate overflow-hidden px-5 py-24 sm:px-8 lg:py-32">
@@ -22,8 +24,11 @@ export function Networks() {
       />
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow={t.networks.eyebrow} title={t.networks.title} subtitle={t.networks.subtitle} />
+        <Reveal className="mx-auto mt-5 max-w-2xl text-center">
+          <p className="text-pretty text-sm leading-relaxed text-foreground/80 sm:text-base">{t.networks.explain}</p>
+        </Reveal>
 
-        <ul className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {NETWORKS.map((net, i) => (
             <li key={net.key}>
               <Reveal delay={(i % 3) * 80} className="h-full">
@@ -70,9 +75,16 @@ export function Networks() {
 
                   <p className="relative flex-1 text-sm leading-relaxed text-muted-foreground">{t.networks.desc[net.key]}</p>
 
+                  <p className="relative mt-6 flex items-baseline gap-1">
+                    <span className="font-display text-gold-gradient text-4xl font-semibold tracking-tight">
+                      ${PLAN_PRICE}
+                    </span>
+                    <span className="text-sm text-muted-foreground">{t.networks.perMonth}</span>
+                  </p>
+
                   <a
                     href="#pricing"
-                    className="btn-ghost relative mt-7 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-foreground"
+                    className="btn-ghost relative mt-5 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-foreground"
                   >
                     {t.networks.cta}
                     <span className="sr-only"> {net.name}</span>
@@ -83,7 +95,64 @@ export function Networks() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-center font-mono text-xs text-muted-foreground/70">{t.networks.demo}</p>
+
+        <Reveal className="mt-5">
+          <div className="relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/[0.12] via-[#14110a] to-[#0c0b08] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="relative">
+              <h3 className="font-display text-2xl font-semibold text-foreground">{t.networks.multiTitle}</h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{t.networks.multiText}</p>
+            </div>
+            <div className="relative flex flex-col gap-4 sm:items-end">
+              <p className="flex items-baseline gap-1">
+                <span className="font-display text-gold-gradient text-4xl font-semibold tracking-tight">
+                  ${MULTI_CHAIN_PRICE}
+                </span>
+                <span className="text-sm text-muted-foreground">{t.networks.perMonth}</span>
+              </p>
+              <a
+                href="#pricing"
+                className="btn-gold inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
+              >
+                {t.networks.multiCta}
+              </a>
+            </div>
+          </div>
+        </Reveal>
+
+        <div className="mt-24">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <h3 className="font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {t.networks.flow.title}
+            </h3>
+          </Reveal>
+
+          <ol className="mt-12 grid gap-12 lg:grid-cols-4 lg:gap-12">
+            {steps.map((step, i) => (
+              <li key={step.title} className="relative">
+                <Reveal delay={i * 100} className="card-premium relative h-full overflow-hidden rounded-2xl p-6">
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-gold-gradient text-4xl font-semibold leading-none tracking-tight"
+                  >
+                    0{i + 1}
+                  </span>
+                  <div className="gold-line my-5" />
+                  <h4 className="font-display text-base font-semibold text-foreground">{step.title}</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </Reveal>
+
+                {i !== last && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-full h-12 w-px -translate-x-1/2 bg-gradient-to-b from-gold/70 to-gold/10 lg:left-full lg:top-1/2 lg:h-px lg:w-12 lg:-translate-y-1/2 lg:translate-x-0 lg:bg-gradient-to-r"
+                  >
+                    <span className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rotate-45 border-b border-r border-gold/80 lg:bottom-auto lg:left-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-1/2 lg:-rotate-45" />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   )

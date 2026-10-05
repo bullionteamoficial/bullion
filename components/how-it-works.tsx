@@ -1,51 +1,73 @@
 'use client'
 
+import { ArrowRight, Coins, LayoutDashboard, MousePointerClick, Wallet } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
 
+const walletIcons = [LayoutDashboard, Coins, MousePointerClick, Wallet]
+
 export function HowItWorks() {
   const { t } = useLanguage()
-  const last = t.how.steps.length - 1
+  const h = t.how
 
   return (
     <section id="how-it-works" className="px-5 py-24 sm:px-8 lg:py-32">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow={t.how.eyebrow} title={t.how.title} subtitle={t.how.subtitle} />
+        <SectionHeading eyebrow={h.eyebrow} title={h.title} subtitle={h.subtitle} />
 
-        <ol className="mt-16 grid gap-12 lg:grid-cols-4 lg:gap-12">
-          {t.how.steps.map((step, i) => (
-            <li key={step.title} className="relative">
-              <Reveal delay={i * 100} className="card-premium relative h-full overflow-hidden rounded-2xl p-7">
-                <div className="flex items-center justify-between">
-                  <span
-                    aria-hidden="true"
-                    className="font-display text-gold-gradient text-5xl font-semibold leading-none tracking-tight"
-                  >
-                    0{i + 1}
-                  </span>
-                  <span className="rounded-full border border-gold/30 bg-gold/[0.06] px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-gold-light">
-                    {step.tag}
-                  </span>
-                </div>
+        <ol className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {h.steps.map((step, i) => (
+            <li key={step.title}>
+              <Reveal delay={(i % 3) * 90} className="card-premium relative h-full overflow-hidden rounded-2xl p-7">
+                <span
+                  aria-hidden="true"
+                  className="font-display text-gold-gradient text-5xl font-semibold leading-none tracking-tight"
+                >
+                  0{i + 1}
+                </span>
                 <div className="gold-line my-6" />
                 <h3 className="font-display text-lg font-semibold text-foreground">{step.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
               </Reveal>
-
-              {i !== last && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-1/2 top-full h-12 w-px -translate-x-1/2 bg-gradient-to-b from-gold/70 to-gold/10 lg:left-full lg:top-1/2 lg:h-px lg:w-12 lg:-translate-y-1/2 lg:translate-x-0 lg:bg-gradient-to-r"
-                >
-                  <span className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rotate-45 border-b border-r border-gold/80 lg:bottom-auto lg:left-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-1/2 lg:-rotate-45" />
-                </span>
-              )}
             </li>
           ))}
         </ol>
 
-        <p className="mt-12 text-center font-mono text-xs text-muted-foreground/70">{t.how.note}</p>
+        <Reveal className="mt-16">
+          <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/[0.07] via-[#0f0e0b] to-[#0a0a0c] p-7 sm:p-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <h3 className="font-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {h.wallet.title}
+              </h3>
+              <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {h.wallet.text}
+              </p>
+            </div>
+
+            <ol className="mt-10 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:justify-center lg:gap-3">
+              {h.wallet.flow.map((label, i) => {
+                const Icon = walletIcons[i]
+                return (
+                  <li key={label} className="flex flex-col items-center gap-3 lg:flex-row">
+                    <div className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-5 py-4 lg:w-auto lg:min-w-48">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/[0.07]">
+                        <Icon className="size-4 text-gold-light" strokeWidth={1.5} aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-sm font-semibold text-foreground">{label}</span>
+                    </div>
+                    {i !== h.wallet.flow.length - 1 && (
+                      <ArrowRight
+                        className="size-4 shrink-0 rotate-90 text-gold/80 lg:rotate-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

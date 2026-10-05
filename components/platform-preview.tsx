@@ -5,30 +5,22 @@ import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
 import { BullionWordmark } from '@/components/navbar'
 
-const CHART_POINTS = [38, 42, 40, 51, 47, 58, 55, 63, 60, 71, 66, 78, 74, 84]
+const BAR_COUNT = 32
+const BARS = Array.from({ length: BAR_COUNT }, (_, i) =>
+  Math.round(34 + 22 * Math.abs(Math.sin(i * 0.7)) + 14 * Math.abs(Math.cos(i * 1.9))),
+)
 
-function ActivityChart() {
-  const w = 600
-  const h = 180
-  const step = w / (CHART_POINTS.length - 1)
-  const coords = CHART_POINTS.map((v, i) => [i * step, h - (v / 100) * h] as const)
-  const line = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
-  const area = `${line} L${w},${h} L0,${h} Z`
-
+function ActivityBars() {
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-44 w-full" preserveAspectRatio="none" role="img" aria-label="Demo activity chart">
-      <defs>
-        <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#d4ab5a" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#d4ab5a" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {[0.25, 0.5, 0.75].map((p) => (
-        <line key={p} x1="0" x2={w} y1={h * p} y2={h * p} stroke="white" strokeOpacity="0.06" />
+    <div className="flex h-36 items-end gap-1" role="img" aria-label="Demo system activity visualization">
+      {BARS.map((h, i) => (
+        <span
+          key={i}
+          className="flex-1 rounded-sm bg-gradient-to-t from-gold/10 to-gold/60"
+          style={{ height: `${h}%` }}
+        />
       ))}
-      <path d={area} fill="url(#chart-fill)" />
-      <path d={line} fill="none" stroke="#e3c06f" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    </svg>
+    </div>
   )
 }
 
@@ -37,9 +29,9 @@ export function PlatformPreview() {
   const p = t.preview
 
   const stats = [
-    { label: p.portfolio, value: '$12,480.00' },
-    { label: p.activeLicenses, value: '3' },
-    { label: p.networks, value: '4' },
+    { label: p.activeNetwork, value: 'BTC', sub: 'Bitcoin' },
+    { label: p.powerLevel, value: 'x1', sub: p.powerDefault },
+    { label: p.softwareStatus, value: p.running, sub: null, live: true },
   ]
 
   return (
@@ -65,7 +57,7 @@ export function PlatformPreview() {
 
             <div className="flex">
               <aside className="hidden w-52 shrink-0 border-r border-white/[0.07] p-5 md:block">
-                <BullionWordmark className="mb-8 scale-90 origin-left" />
+                <BullionWordmark className="mb-8 origin-left scale-90" />
                 <ul className="space-y-1">
                   {p.sidebar.map((item, i) => (
                     <li
@@ -85,39 +77,65 @@ export function PlatformPreview() {
                   {stats.map((s) => (
                     <div key={s.label} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
                       <p className="font-mono text-[0.7rem] uppercase tracking-widest text-muted-foreground">{s.label}</p>
-                      <p className="font-display mt-3 text-3xl font-semibold text-foreground">{s.value}</p>
+                      <p className="font-display mt-3 flex items-center gap-2.5 text-3xl font-semibold text-foreground">
+                        {s.live && (
+                          <span className="relative flex size-2.5" aria-hidden="true">
+                            <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold/60" />
+                            <span className="relative inline-flex size-2.5 rounded-full bg-gold" />
+                          </span>
+                        )}
+                        {s.value}
+                      </p>
+                      {s.sub && <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>}
                     </div>
                   ))}
                 </div>
 
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="font-display text-base font-semibold text-foreground">{p.performance}</h3>
-                    <p className="font-mono text-[0.7rem] text-muted-foreground">{p.performanceSub}</p>
+                <div className="grid gap-4 lg:grid-cols-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 lg:col-span-2">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="font-display text-base font-semibold text-foreground">{p.systemActivity}</h3>
+                      <p className="font-mono text-[0.7rem] text-muted-foreground">{p.systemActivitySub}</p>
+                    </div>
+                    <div className="mt-4">
+                      <ActivityBars />
+                    </div>
                   </div>
-                  <div className="mt-4">
-                    <ActivityChart />
+
+                  <div className="flex flex-col rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                    <h3 className="font-mono text-[0.7rem] uppercase tracking-widest text-muted-foreground">
+                      {p.availableCrypto}
+                    </h3>
+                    <p className="font-display mt-3 text-3xl font-semibold text-foreground">
+                      0.0000 <span className="text-lg text-gold">BTC</span>
+                    </p>
+                    <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{p.withdrawNote}</p>
+                    <button
+                      type="button"
+                      disabled
+                      className="btn-gold mt-5 cursor-not-allowed rounded-full py-2.5 text-sm font-semibold opacity-60"
+                    >
+                      {p.withdraw}
+                    </button>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
-                  <h3 className="font-display text-base font-semibold text-foreground">{p.transactions}</h3>
+                  <h3 className="font-display text-base font-semibold text-foreground">{p.recentActivity}</h3>
                   <div className="mt-4 overflow-x-auto">
-                    <table className="w-full min-w-[460px] text-left text-sm">
+                    <table className="w-full min-w-[420px] text-left text-sm">
                       <thead>
                         <tr className="font-mono text-[0.7rem] uppercase tracking-widest text-muted-foreground">
-                          <th className="pb-3 font-normal">{p.colType}</th>
+                          <th className="pb-3 font-normal">{p.colEvent}</th>
                           <th className="pb-3 font-normal">{p.colNetwork}</th>
-                          <th className="pb-3 font-normal">{p.colAmount}</th>
                           <th className="pb-3 text-right font-normal">{p.colStatus}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {p.rows.map((row, i) => (
                           <tr key={i} className="border-t border-white/[0.06]">
-                            <td className="py-3 text-foreground/90">{row.type}</td>
+                            <td className="py-3 text-foreground/90">{row.event}</td>
                             <td className="py-3 font-mono text-gold">{row.network}</td>
-                            <td className="py-3 text-foreground/90">{row.amount}</td>
                             <td className="py-3 text-right text-muted-foreground">{row.status}</td>
                           </tr>
                         ))}

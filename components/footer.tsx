@@ -25,19 +25,18 @@ export function Footer() {
             <h3 className="eyebrow mb-5">{f.product}</h3>
             <ul className="space-y-3">
               <li><a className={linkClass} href="#how-it-works">{t.nav.howItWorks}</a></li>
-        <li><a className={linkClass} href="#networks">{t.nav.networks}</a></li>
-          <li><a className={linkClass} href="#powers">{t.nav.powers}</a></li>
+              <li><a className={linkClass} href="#networks">{t.nav.networks}</a></li>
+              <li><a className={linkClass} href="#powers">{t.nav.powers}</a></li>
               <li><a className={linkClass} href="#pricing">{t.nav.pricing}</a></li>
               <li><a className={linkClass} href="#faq">{t.nav.faq}</a></li>
             </ul>
           </nav>
 
-          <nav aria-label={f.company}>
-            <h3 className="eyebrow mb-5">{f.company}</h3>
+          <nav aria-label={f.support}>
+            <h3 className="eyebrow mb-5">{f.support}</h3>
             <ul className="space-y-3">
-              <li><a className={linkClass} href="#top">{f.about}</a></li>
-              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.contact}</a></li>
-              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.support}</a></li>
+              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.bullionTeam}</a></li>
+              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.telegram}</a></li>
             </ul>
           </nav>
 
@@ -51,11 +50,7 @@ export function Footer() {
           </nav>
 
           <div>
-            <h3 className="eyebrow mb-5">{f.community}</h3>
-            <ul className="space-y-3">
-              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.telegram}</a></li>
-            </ul>
-            <h3 className="eyebrow mb-5 mt-8">{f.language}</h3>
+            <h3 className="eyebrow mb-5">{f.language}</h3>
             <ul className="space-y-3">
               <li>
                 <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} className={`${linkClass} ${lang === 'en' ? '!text-gold' : ''}`}>

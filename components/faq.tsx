@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
+import { TELEGRAM_URL } from '@/lib/content'
 
 export function Faq() {
   const { t } = useLanguage()
@@ -56,6 +57,16 @@ export function Faq() {
               </div>
             )
           })}
+        </Reveal>
+        <Reveal className="mt-10 flex justify-center">
+          <a
+            href={TELEGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-gold inline-flex w-full items-center justify-center rounded-full px-8 py-3.5 text-sm font-semibold sm:w-auto"
+          >
+            {t.faq.contact}
+          </a>
         </Reveal>
       </div>
     </section>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Check } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { SectionHeading } from '@/components/section-heading'
@@ -16,7 +16,11 @@ export function Pricing() {
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow={t.pricing.eyebrow} title={t.pricing.title} subtitle={t.pricing.subtitle} />
 
-        <ul className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal className="mt-16">
+          <h3 className="eyebrow">{t.pricing.individual}</h3>
+        </Reveal>
+
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {plans.map((net, i) => (
             <li key={net.key}>
               <Reveal delay={(i % 3) * 80} className="h-full">
@@ -26,7 +30,7 @@ export function Pricing() {
                       <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                         {t.pricing.plan}
                       </p>
-                      <h3 className="font-display mt-1 text-2xl font-semibold text-foreground">{net.symbol}</h3>
+                      <h4 className="font-display mt-1 text-2xl font-semibold text-foreground">{net.symbol}</h4>
                     </div>
                     <span
                       aria-hidden="true"
@@ -55,7 +59,7 @@ export function Pricing() {
                     rel="noopener noreferrer"
                     className="btn-ghost mt-8 rounded-full py-3 text-center text-sm font-medium text-foreground"
                   >
-                    {t.pricing.viewPlan}
+                    {t.pricing.cta}
                     <span className="sr-only"> {net.symbol}</span>
                   </a>
                 </article>
@@ -94,26 +98,36 @@ export function Pricing() {
                 </span>
                 <span className="text-sm text-muted-foreground">{t.pricing.perMonth}</span>
               </p>
-              <p className="mt-2 font-mono text-xs text-muted-foreground">{t.pricing.multi.compare}</p>
               <a
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gold mt-6 inline-flex w-full items-center justify-center rounded-full px-7 py-3.5 text-sm font-semibold lg:w-auto"
               >
-                {t.pricing.viewPlan}
+                {t.pricing.cta}
                 <span className="sr-only"> Multi-Chain</span>
               </a>
             </div>
           </article>
         </Reveal>
 
-        <p className="mt-10 text-center text-sm text-muted-foreground">
-          {t.pricing.separate}{' '}
-          <a href="#powers" className="text-gold underline-offset-4 hover:underline">
-            {t.pricing.separateLink}
-          </a>
-        </p>
+        <Reveal className="mt-5">
+          <div className="card-premium flex flex-col gap-5 rounded-2xl p-7 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-display text-xl font-semibold text-foreground">{t.pricing.powersTitle}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t.pricing.powersText}</p>
+            </div>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-foreground"
+            >
+              {t.pricing.powersCta}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
