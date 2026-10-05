@@ -1,0 +1,188 @@
+import type {
+  CategoryDefinition,
+  CategoryId,
+  SimEvent,
+  SpeedMultiplier,
+} from '@/lib/types'
+
+export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
+  BTC: {
+    id: 'BTC',
+    name: 'Serie Alfa',
+    tag: 'NÚCLEO-A',
+    colorVar: 'var(--cat-btc)',
+    unitValue: 31250,
+    minAmount: 0.0001,
+    maxAmount: 0.006,
+    decimals: 4,
+  },
+  ETH: {
+    id: 'ETH',
+    name: 'Serie Beta',
+    tag: 'MALLA-B',
+    colorVar: 'var(--cat-eth)',
+    unitValue: 2140,
+    minAmount: 0.001,
+    maxAmount: 0.05,
+    decimals: 4,
+  },
+  LTC: {
+    id: 'LTC',
+    name: 'Serie Gamma',
+    tag: 'FLUJO-G',
+    colorVar: 'var(--cat-ltc)',
+    unitValue: 82,
+    minAmount: 0.01,
+    maxAmount: 0.6,
+    decimals: 3,
+  },
+  DOGE: {
+    id: 'DOGE',
+    name: 'Serie Delta',
+    tag: 'PULSO-D',
+    colorVar: 'var(--cat-doge)',
+    unitValue: 0.09,
+    minAmount: 5,
+    maxAmount: 400,
+    decimals: 2,
+  },
+  SOL: {
+    id: 'SOL',
+    name: 'Serie Sigma',
+    tag: 'RÁFAGA-S',
+    colorVar: 'var(--cat-sol)',
+    unitValue: 96,
+    minAmount: 0.02,
+    maxAmount: 1.2,
+    decimals: 3,
+  },
+  XMR: {
+    id: 'XMR',
+    name: 'Serie Omega',
+    tag: 'SOMBRA-O',
+    colorVar: 'var(--cat-xmr)',
+    unitValue: 148,
+    minAmount: 0.01,
+    maxAmount: 0.5,
+    decimals: 3,
+  },
+}
+
+export const CATEGORY_IDS: CategoryId[] = ['BTC', 'ETH', 'LTC', 'DOGE', 'SOL', 'XMR']
+
+export const DEFAULT_ACTIVE_CATEGORIES: CategoryId[] = ['BTC', 'ETH', 'LTC']
+
+export const SPEEDS: Record<
+  SpeedMultiplier,
+  { label: string; name: string; intervalMs: number; baseRate: number }
+> = {
+  1: { label: '1x', name: 'STANDARD', intervalMs: 1100, baseRate: 8.4 },
+  2: { label: '2x', name: 'TURBO', intervalMs: 600, baseRate: 16.8 },
+  4: { label: '4x', name: 'OVERDRIVE', intervalMs: 300, baseRate: 33.6 },
+}
+
+export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4]
+
+export const MAX_EVENTS_IN_MEMORY = 100
+export const MAX_EVENTS_PERSISTED = 60
+export const MAX_TERMINAL_LINES = 200
+
+export function isCategoryId(value: unknown): value is CategoryId {
+  return typeof value === 'string' && value in CATEGORIES
+}
+
+export function isSpeed(value: unknown): value is SpeedMultiplier {
+  return value === 1 || value === 2 || value === 4
+}
+
+/** Valores aleatorios precalculados: permiten que el reducer sea puro. */
+export interface EventSeed {
+  categoryRoll: number
+  amountRoll: number
+  statusRoll: number
+  failRoll: number
+  importantRoll: number
+  rateRoll: number
+  hex: string
+}
+
+function randomHex(length: number): string {
+  let out = ''
+  for (let i = 0; i < length; i += 1) {
+    out += Math.floor(Math.random() * 16)
+      .toString(16)
+      .toUpperCase()
+  }
+  return out
+}
+
+export function createEventSeed(): EventSeed {
+  return {
+    categoryRoll: Math.random(),
+    amountRoll: Math.random(),
+    statusRoll: Math.random(),
+    failRoll: Math.random(),
+    importantRoll: Math.random(),
+    rateRoll: Math.random(),
+    hex: randomHex(10),
+  }
+}
+
+export function createSimId(): string {
+  return `EVT-${randomHex(10)}`
+}
+
+function round(value: number, decimals: number): number {
+  const factor = 10 ** decimals
+  return Math.round(value * factor) / factor
+}
+
+export function buildEvent(
+  seed: EventSeed,
+  activeCategories: CategoryId[],
+  now: number,
+): SimEvent {
+  const pool = activeCategories.length > 0 ? activeCategories : CATEGORY_IDS
+  const category = pool[Math.min(pool.length - 1, Math.floor(seed.categoryRoll * pool.length))]
+  const def = CATEGORIES[category]
+  const amount = round(
+    def.minAmount + seed.amountRoll * (def.maxAmount - def.minAmount),
+    def.decimals,
+  )
+  return {
+    id: `EVT-${seed.hex}`,
+    timestamp: now,
+    category,
+    amount,
+    value: round(amount * def.unitValue, 2),
+    status: seed.statusRoll < 0.35 ? 'QUEUED' : 'PROCESSING',
+    reviewed: false,
+    important: seed.importantRoll < 0.22,
+    willFail: seed.failRoll < 0.06,
+  }
+}
+
+export function formatAmount(amount: number, category: CategoryId): string {
+  return `+${amount.toFixed(CATEGORIES[category].decimals)} ${category}`
+}
+
+export function computeProcessRate(speed: SpeedMultiplier, roll: number): number {
+  return round(SPEEDS[speed].baseRate * (0.9 + roll * 0.2), 2)
+}
+
+export interface SampleField {
+  label: string
+  value: string
+}
+
+export function generateSampleData(): SampleField[] {
+  const digits = (n: number) =>
+    Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('')
+  return [
+    { label: 'SESSION', value: `SESSION-${randomHex(4)}` },
+    { label: 'NODE', value: `NODE-${digits(2)}` },
+    { label: 'PROCESS', value: `PROC-${randomHex(4)}` },
+    { label: 'TASK', value: `TASK-${randomHex(4)}` },
+    { label: 'SEQUENCE', value: digits(6) },
+  ]
+}

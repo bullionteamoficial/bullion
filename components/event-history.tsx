@@ -1,0 +1,89 @@
+import { Download, ListChecks } from 'lucide-react'
+
+import { EventCard } from '@/components/event-card'
+import { NeonButton } from '@/components/neon-button'
+import type { SimEvent } from '@/lib/types'
+import { formatUsd } from '@/lib/utils'
+
+interface EventHistoryProps {
+  events: SimEvent[]
+  totalEvents: number
+  totalSimulatedValue: number
+  onView: (id: string) => void
+  onToggleReviewed: (id: string) => void
+  onExportJson: () => void
+  onExportCsv: () => void
+}
+
+export function EventHistory({
+  events,
+  totalEvents,
+  totalSimulatedValue,
+  onView,
+  onToggleReviewed,
+  onExportJson,
+  onExportCsv,
+}: EventHistoryProps) {
+  return (
+    <section
+      aria-labelledby="events-title"
+      className="glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-green)]"
+    >
+      <header className="flex flex-col gap-4 border-b border-white/10 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2
+            id="events-title"
+            className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-green"
+          >
+            <ListChecks className="size-4" aria-hidden="true" />
+            {'$ ./EVENTS.LOG'}
+          </h2>
+          <p className="mt-1 text-[10px] uppercase tracking-widest text-dim">
+            EVENT LOG · {totalEvents} TOTAL · {events.length} HISTORY
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-dim">
+              Total value
+            </p>
+            <p className="font-display text-xl font-bold tabular-nums text-neon-green text-glow">
+              {formatUsd(totalSimulatedValue)}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <NeonButton tone="green" size="sm" onClick={onExportJson} disabled={events.length === 0}>
+              <Download className="size-3.5" aria-hidden="true" />
+              Export · JSON
+            </NeonButton>
+            <NeonButton tone="ghost" size="sm" onClick={onExportCsv} disabled={events.length === 0}>
+              <Download className="size-3.5" aria-hidden="true" />
+              CSV
+            </NeonButton>
+          </div>
+        </div>
+      </header>
+
+      {events.length === 0 ? (
+        <div className="px-4 py-14 text-center">
+          <p className="text-sm text-dim">Sin eventos todavía</p>
+          <p className="mt-1 text-[10px] uppercase tracking-widest text-dim/70">
+            Pulsa INICIAR para comenzar
+          </p>
+        </div>
+      ) : (
+        <div className="grid max-h-[40rem] gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-3">
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onView={onView}
+              onToggleReviewed={onToggleReviewed}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
