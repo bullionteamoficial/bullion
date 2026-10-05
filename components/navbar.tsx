@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
-import { TELEGRAM_URL, type Lang } from '@/lib/content'
+import Link from 'next/link'
+import type { Lang } from '@/lib/content'
 
 export function BullionWordmark({ className = '' }: { className?: string }) {
   return (
@@ -85,22 +86,12 @@ export function Navbar() {
 
         <div className="hidden items-center gap-6 lg:flex">
           <LanguageToggle />
-          <a
-            href={TELEGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-foreground/80 transition-colors hover:text-foreground"
-          >
+          <Link href="/login" className="text-sm text-foreground/80 transition-colors hover:text-foreground">
             {t.nav.login}
-          </a>
-          <a
-            href={TELEGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-gold rounded-full px-5 py-2 text-sm font-semibold"
-          >
+          </Link>
+          <Link href="/register" className="btn-gold rounded-full px-5 py-2 text-sm font-semibold">
             {t.nav.createAccount}
-          </a>
+          </Link>
         </div>
 
         <button
@@ -138,24 +129,20 @@ export function Navbar() {
           </ul>
           <div className="flex flex-col gap-3 border-t border-white/[0.06] px-5 pb-6 pt-5 sm:px-8">
             <LanguageToggle className="mb-2" />
-            <a
-              href={TELEGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/login"
               tabIndex={open ? 0 : -1}
               className="btn-ghost rounded-full py-3 text-center text-sm font-medium"
             >
               {t.nav.login}
-            </a>
-            <a
-              href={TELEGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            </Link>
+            <Link
+              href="/register"
               tabIndex={open ? 0 : -1}
               className="btn-gold rounded-full py-3 text-center text-sm font-semibold"
             >
               {t.nav.createAccount}
-            </a>
+            </Link>
           </div>
         </div>
       </div>

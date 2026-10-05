@@ -16,7 +16,21 @@ export function Pricing() {
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow={t.pricing.eyebrow} title={t.pricing.title} subtitle={t.pricing.subtitle} />
 
-        <Reveal className="mt-16">
+        <Reveal className="mt-10">
+          <ul className="flex flex-wrap justify-center gap-2">
+            {t.pricing.terms.map((term) => (
+              <li
+                key={term}
+                className="flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-muted-foreground"
+              >
+                <Check className="size-3.5 shrink-0 text-gold" aria-hidden="true" />
+                {term}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal className="mt-12">
           <h3 className="eyebrow">{t.pricing.individual}</h3>
         </Reveal>
 
