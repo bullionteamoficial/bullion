@@ -9,7 +9,7 @@ interface CategorySelectorProps {
 
 export function CategorySelector({ active, onToggle }: CategorySelectorProps) {
   return (
-    <div role="group" aria-label="Categorías de eventos" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Categorías de HITS" className="flex flex-wrap gap-2">
       {CATEGORY_IDS.map((id) => {
         const def = CATEGORIES[id]
         const isActive = active.includes(id)

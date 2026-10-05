@@ -40,7 +40,7 @@ export function ToastNotification({ toast }: ToastNotificationProps) {
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold tracking-[0.18em] text-neon-green">{toast.title}</p>
               <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{toast.detail}</p>
-              <p className="mt-0.5 truncate text-[11px] tabular-nums text-dim">{toast.eventId}</p>
+              <p className="mt-0.5 truncate text-[11px] tabular-nums text-dim">HIT {toast.eventId}</p>
             </div>
             <button
               type="button"

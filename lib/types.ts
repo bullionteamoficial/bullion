@@ -2,7 +2,11 @@ export type CategoryId = 'BTC' | 'ETH' | 'LTC' | 'DOGE' | 'SOL' | 'XMR'
 
 export type SimulationStatus = 'idle' | 'running' | 'paused'
 
-export type SpeedMultiplier = 1 | 2 | 4
+export type SpeedMultiplier = 1 | 2 | 4 | 8 | 12
+
+export type PowerLevel = SpeedMultiplier
+
+export const POWER_LEVELS: PowerLevel[] = [1, 2, 4, 8, 12]
 
 export type EventStatus = 'QUEUED' | 'PROCESSING' | 'VERIFIED' | 'REJECTED'
 

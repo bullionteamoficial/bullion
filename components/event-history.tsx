@@ -26,20 +26,20 @@ export function EventHistory({
 }: EventHistoryProps) {
   return (
     <section
-      aria-labelledby="events-title"
+      aria-labelledby="hits-title"
       className="glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-green)]"
     >
       <header className="flex flex-col gap-4 border-b border-white/10 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
-            id="events-title"
+            id="hits-title"
             className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-green"
           >
             <ListChecks className="size-4" aria-hidden="true" />
-            {'$ ./EVENTS.LOG'}
+            {'$ ./HITS.LOG'}
           </h2>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-dim">
-            EVENT LOG · {totalEvents} TOTAL · {events.length} HISTORY
+            HIT LOG · {totalEvents} TOTAL · {events.length} HISTORY
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export function EventHistory({
 
       {events.length === 0 ? (
         <div className="px-4 py-14 text-center">
-          <p className="text-sm text-dim">Sin eventos todavía</p>
+          <p className="text-sm text-dim">Sin HITS todavía</p>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-dim/70">
             Pulsa INICIAR para comenzar
           </p>

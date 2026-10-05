@@ -9,7 +9,7 @@ interface SpeedSelectorProps {
 
 export function SpeedSelector({ speed, onChange }: SpeedSelectorProps) {
   return (
-    <div role="radiogroup" aria-label="Velocidad del proceso" className="flex gap-2">
+    <div role="radiogroup" aria-label="Potencia del proceso" className="flex flex-wrap gap-2">
       {SPEED_OPTIONS.map((option) => {
         const selected = option === speed
         return (

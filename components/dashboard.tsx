@@ -87,15 +87,15 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
           />
           <MetricCard
             index={1}
-            label="Total events"
+            label="Total HITS"
             value={formatCount(state.totalEvents)}
-            hint="Event stream"
+            hint="HIT stream"
             icon={Activity}
             accent="purple"
           />
           <MetricCard
             index={2}
-            label="Valid events"
+            label="Valid HITS"
             value={formatCount(state.validEvents)}
             hint={`${validRatio}% validated`}
             icon={CheckCircle2}
@@ -105,7 +105,7 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
             index={3}
             label="Process rate"
             value={state.processRate.toFixed(2)}
-            hint="Events / s"
+            hint="HITS / s"
             icon={Gauge}
             accent="amber"
             led={led}
@@ -143,7 +143,7 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
         />
 
         <footer className="px-2 pb-2 text-center text-[10px] uppercase leading-relaxed tracking-widest text-dim">
-          Bullion Digital Activity Lab · History {MAX_EVENTS_PERSISTED}
+          Bullion Digital Activity Lab · HITS history {MAX_EVENTS_PERSISTED}
         </footer>
       </main>
 

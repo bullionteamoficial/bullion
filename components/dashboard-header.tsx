@@ -93,7 +93,7 @@ export function DashboardHeader({
 
       <div className="mt-5 grid gap-4 border-t border-white/10 pt-4 xl:grid-cols-[auto_1fr_auto] xl:items-center">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-dim">Total events</p>
+          <p className="text-[10px] uppercase tracking-widest text-dim">Total HITS</p>
           <p
             key={totalEvents}
             className="animate-value-flash font-display text-2xl font-bold tabular-nums text-ink"
@@ -109,7 +109,7 @@ export function DashboardHeader({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] uppercase tracking-widest text-dim">Velocidad</p>
+            <p className="text-[10px] uppercase tracking-widest text-dim">Potencia</p>
             <span className="flex items-center gap-1 rounded border border-neon-purple/40 bg-neon-purple/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-[#c27bff]">
               <ShieldCheck className="size-3" aria-hidden="true" />
               SYSTEM ONLINE

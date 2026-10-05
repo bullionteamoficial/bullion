@@ -12,8 +12,8 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     tag: 'NÚCLEO-A',
     colorVar: 'var(--cat-btc)',
     unitValue: 31250,
-    minAmount: 0.0001,
-    maxAmount: 0.006,
+    minAmount: 0.00001,
+    maxAmount: 0.0015,
     decimals: 4,
   },
   ETH: {
@@ -22,8 +22,8 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     tag: 'MALLA-B',
     colorVar: 'var(--cat-eth)',
     unitValue: 2140,
-    minAmount: 0.001,
-    maxAmount: 0.05,
+    minAmount: 0.0001,
+    maxAmount: 0.023,
     decimals: 4,
   },
   LTC: {
@@ -42,8 +42,8 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     tag: 'PULSO-D',
     colorVar: 'var(--cat-doge)',
     unitValue: 0.09,
-    minAmount: 5,
-    maxAmount: 400,
+    minAmount: 1,
+    maxAmount: 500,
     decimals: 2,
   },
   SOL: {
@@ -52,8 +52,8 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     tag: 'RÁFAGA-S',
     colorVar: 'var(--cat-sol)',
     unitValue: 96,
-    minAmount: 0.02,
-    maxAmount: 1.2,
+    minAmount: 0.01,
+    maxAmount: 0.5,
     decimals: 3,
   },
   XMR: {
@@ -63,7 +63,7 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     colorVar: 'var(--cat-xmr)',
     unitValue: 148,
     minAmount: 0.01,
-    maxAmount: 0.5,
+    maxAmount: 0.33,
     decimals: 3,
   },
 }
@@ -76,12 +76,14 @@ export const SPEEDS: Record<
   SpeedMultiplier,
   { label: string; name: string; intervalMs: number; baseRate: number }
 > = {
-  1: { label: '1x', name: 'STANDARD', intervalMs: 1100, baseRate: 8.4 },
-  2: { label: '2x', name: 'TURBO', intervalMs: 600, baseRate: 16.8 },
-  4: { label: '4x', name: 'OVERDRIVE', intervalMs: 300, baseRate: 33.6 },
+  1: { label: '1x', name: 'DEFAULT', intervalMs: 10000, baseRate: 0.1 },
+  2: { label: 'x2', name: 'POWER', intervalMs: 7000, baseRate: 0.14 },
+  4: { label: 'x4', name: 'POWER', intervalMs: 5000, baseRate: 0.2 },
+  8: { label: 'x8', name: 'POWER', intervalMs: 3200, baseRate: 0.31 },
+  12: { label: 'x12 PRO', name: 'PRO', intervalMs: 2200, baseRate: 0.45 },
 }
 
-export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4]
+export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4, 8, 12]
 
 export const MAX_EVENTS_IN_MEMORY = 100
 export const MAX_EVENTS_PERSISTED = 60
@@ -92,7 +94,7 @@ export function isCategoryId(value: unknown): value is CategoryId {
 }
 
 export function isSpeed(value: unknown): value is SpeedMultiplier {
-  return value === 1 || value === 2 || value === 4
+  return value === 1 || value === 2 || value === 4 || value === 8 || value === 12
 }
 
 /** Valores aleatorios precalculados: permiten que el reducer sea puro. */

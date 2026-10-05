@@ -36,7 +36,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
   const rows = event
     ? [
         { label: 'Categoría', value: event.category },
-        { label: 'ID de evento', value: event.id },
+        { label: 'ID de HIT', value: event.id },
         { label: 'Marca de tiempo', value: formatDateTime(event.timestamp) },
         { label: 'Cantidad', value: formatAmount(event.amount, event.category) },
         { label: 'Valor', value: formatUsd(event.value) },
@@ -47,7 +47,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
     <Modal
       open={event !== null}
       onClose={onClose}
-      title="Event details"
+      title="HIT details"
       accent="cyan"
       footer={
         <>

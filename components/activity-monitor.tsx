@@ -38,7 +38,7 @@ export function ActivityMonitor({
           className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-cyan"
         >
           <Activity className="size-4" aria-hidden="true" />
-          ACTIVITY MONITOR
+          HIT MONITOR
         </h2>
         <NeonButton tone="cyan" size="sm" onClick={onShowDetails}>
           <Eye className="size-3.5" aria-hidden="true" />
@@ -76,7 +76,7 @@ export function ActivityMonitor({
                 {maskId(monitorIds[id])}
               </span>
               <span className="hidden text-[10px] uppercase tracking-widest tabular-nums text-dim sm:block">
-                {def.tag} · {counts[id]} EV
+                {def.tag} · {counts[id]} HITS
               </span>
               <span
                 className="led"
@@ -85,7 +85,7 @@ export function ActivityMonitor({
                 aria-hidden="true"
               />
               <span className="col-span-3 text-[10px] uppercase tracking-widest text-dim sm:hidden">
-                {def.tag} · {counts[id]} EVENTOS
+                {def.tag} · {counts[id]} HITSENTOS
               </span>
             </li>
           )
