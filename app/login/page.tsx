@@ -1,11 +1,8 @@
 import type { Metadata } from 'next'
-import { ComingSoon } from '@/components/coming-soon'
+import { AuthForm } from '@/components/auth-form'
 
-export const metadata: Metadata = {
-  title: 'Login | Bullion',
-  robots: { index: false },
-}
+export const metadata: Metadata = { title: 'Login | Bullion', robots: { index: false } }
 
 export default function LoginPage() {
-  return <ComingSoon kind="login" />
+  return <AuthForm mode="login" />
 }
