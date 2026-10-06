@@ -1,4 +1,4 @@
-import { Check, Eye } from 'lucide-react'
+import { ArrowUpRight, Check, Eye } from 'lucide-react'
 import { memo } from 'react'
 
 import { NeonButton } from '@/components/neon-button'
@@ -10,12 +10,14 @@ interface EventCardProps {
   event: SimEvent
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
+  onWithdraw: (id: string) => void
 }
 
 export const EventCard = memo(function EventCard({
   event,
   onView,
   onToggleReviewed,
+  onWithdraw,
 }: EventCardProps) {
   const def = CATEGORIES[event.category]
 
@@ -68,15 +70,17 @@ export const EventCard = memo(function EventCard({
           <Eye className="size-3.5" aria-hidden="true" />
           Ver detalles
         </NeonButton>
-        <NeonButton
-          tone={event.reviewed ? 'green' : 'ghost'}
-          size="sm"
-          aria-pressed={event.reviewed}
-          onClick={() => onToggleReviewed(event.id)}
-        >
-          <Check className="size-3.5" aria-hidden="true" />
-          {event.reviewed ? 'Revisado' : 'Marcar revisado'}
-        </NeonButton>
+        {event.status === 'VERIFIED' ? (
+          <NeonButton tone="green" size="sm" onClick={() => onWithdraw(event.id)}>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            RETIRAR
+          </NeonButton>
+        ) : (
+          <NeonButton tone={event.reviewed ? 'green' : 'ghost'} size="sm" aria-pressed={event.reviewed} onClick={() => onToggleReviewed(event.id)}>
+            <Check className="size-3.5" aria-hidden="true" />
+            {event.reviewed ? 'Revisado' : 'Marcar revisado'}
+          </NeonButton>
+        )}
       </div>
     </article>
   )

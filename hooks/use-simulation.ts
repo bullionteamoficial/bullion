@@ -221,11 +221,11 @@ function reducer(state: SimState, action: Action): SimState {
       })
 
       const created = buildEvent(seed, state.activeCategories, now)
+      validAdd += 1
+      valueAdd += created.value
       entries.push({
-        tone: created.status === 'QUEUED' ? 'amber' : 'cyan',
-        text: `[${created.category}] EVENT_ID: ${shortId(created.id)} | STATUS: ${
-          created.status === 'QUEUED' ? 'QUEUED' : 'PROCESSING'
-        }`,
+        tone: 'green',
+        text: `[${created.category}] HIT_ID: ${shortId(created.id)} | STATUS: VERIFIED`,
       })
 
       seq += 1

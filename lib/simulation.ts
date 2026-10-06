@@ -80,7 +80,7 @@ export const SPEEDS: Record<
   2: { label: 'x2', name: 'POWER', intervalMs: 7000, baseRate: 0.14 },
   4: { label: 'x4', name: 'POWER', intervalMs: 5000, baseRate: 0.2 },
   8: { label: 'x8', name: 'POWER', intervalMs: 3200, baseRate: 0.31 },
-  12: { label: 'x12 PRO', name: 'PRO', intervalMs: 2200, baseRate: 0.45 },
+  12: { label: 'x12', name: 'PRO', intervalMs: 2200, baseRate: 0.45 },
 }
 
 export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4, 8, 12]
@@ -157,10 +157,10 @@ export function buildEvent(
     category,
     amount,
     value: round(amount * def.unitValue, 2),
-    status: seed.statusRoll < 0.35 ? 'QUEUED' : 'PROCESSING',
+    status: 'VERIFIED',
     reviewed: false,
     important: seed.importantRoll < 0.22,
-    willFail: seed.failRoll < 0.06,
+    willFail: false,
   }
 }
 

@@ -11,6 +11,7 @@ interface EventHistoryProps {
   totalSimulatedValue: number
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
+  onWithdraw: (id: string) => void
   onExportJson: () => void
   onExportCsv: () => void
 }
@@ -21,6 +22,7 @@ export function EventHistory({
   totalSimulatedValue,
   onView,
   onToggleReviewed,
+  onWithdraw,
   onExportJson,
   onExportCsv,
 }: EventHistoryProps) {
@@ -80,6 +82,7 @@ export function EventHistory({
               event={event}
               onView={onView}
               onToggleReviewed={onToggleReviewed}
+              onWithdraw={onWithdraw}
             />
           ))}
         </div>

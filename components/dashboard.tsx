@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, CheckCircle2, Clock, Gauge } from 'lucide-react'
+import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
@@ -33,6 +33,8 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [withdrawId, setWithdrawId] = useState<string | null>(null)
+  const [withdrawAddress, setWithdrawAddress] = useState('')
 
   const detailEvent = useMemo(
     () => (detailId ? (state.events.find((e) => e.id === detailId) ?? null) : null),
@@ -127,7 +129,7 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
             status={state.status}
             onShowDetails={showLatestDetails}
           />
-          <SimulationData />
+          <SimulationData status={state.status} speed={state.speed} hitCount={state.validEvents} />
         </div>
 
         <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} />
@@ -138,6 +140,10 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
           totalSimulatedValue={state.totalSimulatedValue}
           onView={setDetailId}
           onToggleReviewed={sim.toggleReviewed}
+          onWithdraw={(id) => {
+            setWithdrawId(id)
+            setWithdrawAddress('')
+          }}
           onExportJson={exportJson}
           onExportCsv={exportCsv}
         />
@@ -157,6 +163,43 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
       />
 
       <EventDetailModal event={detailEvent} onClose={() => setDetailId(null)} />
+
+      <Modal
+        open={withdrawId !== null}
+        onClose={() => setWithdrawId(null)}
+        title="Retirar HIT"
+        description="Introduce la dirección de tu wallet externa para solicitar el retiro de este saldo verificado."
+        accent="green"
+        footer={
+          <>
+            <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>Cancelar</NeonButton>
+            <NeonButton
+              tone="green"
+              disabled={withdrawAddress.trim().length < 12}
+              onClick={() => {
+                setWithdrawId(null)
+                setWithdrawAddress('')
+              }}
+            >
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              Confirmar retiro
+            </NeonButton>
+          </>
+        }
+      >
+        <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
+          Dirección cripto
+        </label>
+        <input
+          id="withdraw-address"
+          value={withdrawAddress}
+          onChange={(event) => setWithdrawAddress(event.target.value)}
+          placeholder="Pega aquí la dirección de tu wallet"
+          autoComplete="off"
+          className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+        />
+        <p className="mt-2 text-[10px] text-dim">Verifica la red y la dirección antes de confirmar.</p>
+      </Modal>
 
       <SettingsModal
         open={settingsOpen}
