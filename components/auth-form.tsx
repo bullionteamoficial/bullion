@@ -28,15 +28,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       result = await supabase.auth.signInWithPassword({ email, password })
     } else {
       result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl() } })
-      console.log('[v0] signup diagnostic', {
-        hasUser: Boolean(result.data.user),
-        hasSession: Boolean(result.data.session),
-        errorMessage: result.error?.message ?? null,
-        errorStatus: result.error?.status ?? null,
-        errorCode: result.error?.code ?? null,
-        supabaseHost: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').host,
-        hasPublishableKey: Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
-      })
     }
     setLoading(false)
     if (result.error) return setError(getAuthError(result.error, 'Unable to complete authentication. Please try again.'))
