@@ -7,10 +7,20 @@ import { getActiveLicense } from '@/lib/supabase/license'
 export default async function Page() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login?next=/dashboard')
+  if (!user) {
+    redirect('/login?next=/dashboard')
+    return null
+  }
 
-  const { license } = await getActiveLicense(supabase, user.id)
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center text-4xl font-bold text-foreground">
+      BULLION DEPLOYMENT TEST 7C8E746
+    </div>
+  )
+
+  const authenticatedUser = user!
+  const { license } = await getActiveLicense(supabase, authenticatedUser.id)
   if (!license) return <LicenseRequired />
 
-  return <DashboardAuthShell email={user.email ?? 'Bullion user'} />
+  return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} />
 }
