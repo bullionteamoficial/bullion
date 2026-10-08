@@ -14,10 +14,6 @@ export default async function Page() {
   }
 
   const authenticatedUser = user!
-
-  // Temporary one-time preview authorization; restore the license gate when requested.
-  return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} />
-
   const { license } = await getActiveLicense(supabase, authenticatedUser.id)
   if (!license) return <LicenseRequired />
 
