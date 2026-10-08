@@ -13,13 +13,11 @@ export default async function Page() {
     return null
   }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center text-4xl font-bold text-foreground">
-      BULLION DEPLOYMENT TEST 7C8E746
-    </div>
-  )
-
   const authenticatedUser = user!
+
+  // Temporary one-time preview authorization; restore the license gate when requested.
+  return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} />
+
   const { license } = await getActiveLicense(supabase, authenticatedUser.id)
   if (!license) return <LicenseRequired />
 
