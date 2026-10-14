@@ -15,7 +15,7 @@ export default async function Page() {
 
   const authenticatedUser = user!
   const { license } = await getActiveLicense(supabase, authenticatedUser.id)
-  if (!license) return <LicenseRequired />
+  if (!license) return <LicenseRequired email={authenticatedUser.email} />
 
   return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} />
 }

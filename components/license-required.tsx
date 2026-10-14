@@ -1,60 +1,126 @@
 'use client'
 
 import Link from 'next/link'
-import { Send } from 'lucide-react'
+import { Check, Clock, Send } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
-import { LanguageToggle } from '@/components/navbar'
+import { BullionWordmark, LanguageToggle } from '@/components/navbar'
+import { SelectionSummary } from '@/components/selection-summary'
 import { trackCta } from '@/lib/analytics'
-import { TELEGRAM_URL } from '@/lib/content'
+import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
 
-export function LicenseRequired() {
+export function LicenseRequired({ email }: { email?: string }) {
   const { t } = useLanguage()
+  const { selection } = useSelection()
   const l = t.license
+  const chosen = hasSelection(selection) && selection.networks.length > 0
 
   return (
-    <div className="pub hero-glow min-h-screen">
-      <div className="mx-auto flex max-w-lg justify-end px-5 pt-5">
-        <LanguageToggle />
-      </div>
-      <main className="flex items-center justify-center px-5 py-12">
-        <section className="card-premium w-full max-w-lg rounded-2xl p-8 sm:p-10" aria-labelledby="license-title">
-          <p className="eyebrow">{l.eyebrow}</p>
-          <h1 id="license-title" className="font-display mt-4 text-3xl font-bold leading-tight text-foreground text-balance">
-            {l.title}
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{l.text}</p>
-
-          <h2 className="font-display mt-8 text-sm font-semibold text-foreground">{l.stepsTitle}</h2>
-          <ol className="mt-3 space-y-3">
-            {l.steps.map((step, i) => (
-              <li key={step} className="flex gap-3 text-sm text-foreground/85">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-xs font-bold text-gold">
-                  {i + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={TELEGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackCta('cta_telegram', 'license-required')}
-              className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
-            >
-              <Send className="size-4" aria-hidden="true" />
-              {t.cta.talk}
-            </a>
-            <Link href="/plans" className="btn-ghost inline-flex flex-1 items-center justify-center rounded-full px-6 py-3 text-sm font-medium">
-              {l.plans}
-            </Link>
-          </div>
-          <Link href="/" className="mt-5 block text-center text-sm text-muted-foreground hover:text-foreground">
-            {l.home}
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-white/[0.08]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
+          <Link href="/" aria-label="BULLION">
+            <BullionWordmark />
           </Link>
-        </section>
+          <LanguageToggle />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
+        <p className="eyebrow">{l.eyebrow}</p>
+        <h1 className="font-display mt-3 text-3xl font-extrabold leading-tight text-foreground sm:text-4xl">{l.title}</h1>
+        <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-muted-foreground">{l.text}</p>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <section aria-labelledby="next-steps" className="card-premium rounded-2xl p-7">
+            <h2 id="next-steps" className="font-display text-lg font-bold text-foreground">
+              {l.stepsTitle}
+            </h2>
+            <ol className="mt-6 space-y-5">
+              {l.steps.map((step, i) => {
+                const done = i === 0
+                const current = i === 1
+                return (
+                  <li key={step.title} className="flex gap-4">
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                        done
+                          ? 'border-gold bg-gold text-background'
+                          : current
+                            ? 'border-gold/60 bg-gold/10 text-gold'
+                            : 'border-white/15 text-muted-foreground'
+                      }`}
+                    >
+                      {done ? <Check className="size-4" aria-hidden="true" /> : i + 1}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {step.title}
+                        <span className="sr-only"> — {done ? l.done : current ? l.next : ''}</span>
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+
+          <aside className="space-y-6">
+            <section className="card-premium rounded-2xl p-7">
+              <div className="flex items-center gap-3">
+                <Clock className="size-5 text-gold" aria-hidden="true" />
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{l.statusLabel}</p>
+                  <p className="font-display text-base font-bold text-foreground">{l.statusPending}</p>
+                </div>
+              </div>
+              {email ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {l.signedInAs} <span className="break-all font-medium text-foreground">{email}</span>
+                </p>
+              ) : null}
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{l.statusNote}</p>
+            </section>
+
+            <section className="card-premium rounded-2xl p-7">
+              <h2 className="font-display text-base font-bold text-foreground">{l.selectionTitle}</h2>
+              {chosen ? (
+                <div className="mt-4">
+                  <SelectionSummary selection={selection} showNote={false} />
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">{l.selectionEmpty}</p>
+              )}
+              <Link
+                href="/plans#configurator"
+                className="mt-4 inline-block text-sm font-medium text-gold hover:text-gold-light"
+              >
+                {chosen ? l.changeSelection : l.configure} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+
+            <div className="flex flex-col gap-3">
+              <a
+                href={buildTelegramLink(selection, t.config.message, email)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackCta('cta_telegram', 'license-required')}
+                className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              >
+                <Send className="size-4" aria-hidden="true" />
+                {l.telegram}
+              </a>
+              <div className="flex gap-3">
+                <Link href="/plans" className="btn-ghost flex-1 rounded-full px-4 py-3 text-center text-sm font-medium">
+                  {l.plans}
+                </Link>
+                <Link href="/" className="btn-ghost flex-1 rounded-full px-4 py-3 text-center text-sm font-medium">
+                  {l.home}
+                </Link>
+              </div>
+            </div>
+          </aside>
+        </div>
       </main>
     </div>
   )

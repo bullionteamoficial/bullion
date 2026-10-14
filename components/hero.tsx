@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 
@@ -32,7 +32,16 @@ export function Hero() {
             </CtaLink>
           </div>
 
-          <ul className="mt-9 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            {h.micro.map((item) => (
+              <li key={item} className="flex items-center gap-1.5">
+                <Check className="size-3.5 text-gold" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <ul className="mt-8 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
             {h.chips.map((chip) => (
               <li
                 key={chip}

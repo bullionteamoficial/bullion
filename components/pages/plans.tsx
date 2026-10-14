@@ -1,6 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
+import { Configurator } from '@/components/configurator'
 import { CtaLink } from '@/components/cta-link'
 import { FinalCta } from '@/components/final-cta'
 import { useLanguage } from '@/components/language-provider'
@@ -29,6 +30,8 @@ export function PlansPage() {
   return (
     <>
       <PageHeader eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+
+      <Configurator location="plans-configurator" />
 
       <section className="py-16 sm:py-20" aria-labelledby="plans-networks">
         <Container>
