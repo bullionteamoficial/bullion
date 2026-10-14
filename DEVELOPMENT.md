@@ -105,6 +105,41 @@ Use DEV-only identities. Cleanup requires a separately reviewed DEV-only procedu
 The automated `pnpm db:test` suite remains local and rollback-based; CI never contacts
 BULLION DEV or Production.
 
+## GitHub Actions deployment to BULLION DEV
+
+The manual workflow `.github/workflows/deploy-bullion-dev.yml` can run from
+`v0/admin-license-management-backend`; merging to `main` is not required. It defaults
+to `dry-run`, has read-only repository permissions, serializes remote migration runs,
+and calls the same guarded deployment script.
+
+Configure these GitHub Actions secrets for DEV only under **GitHub repository →
+Settings → Secrets and variables → Actions → New repository secret**:
+
+- `BULLION_DEV_SUPABASE_ACCESS_TOKEN`: create a personal access token from Supabase
+  account settings → Access Tokens. It must belong to an account authorized for
+  BULLION DEV. Never use or store a Production-specific token.
+- `BULLION_DEV_SUPABASE_DB_PASSWORD`: the database password for BULLION DEV, available
+  from the DEV project connection settings. Never use the Production password.
+
+Secret values are passed only as masked environment variables and are never printed.
+For stronger apply protection, create the GitHub Environment
+`bullion-dev-migrations` under **Settings → Environments**, add required reviewers,
+and prevent self-review where the repository plan supports it. The `apply` job uses
+this environment; the default `dry-run` job does not need approval.
+
+To run the non-mutating inspection from GitHub:
+
+1. Open **Actions → BULLION DEV migrations → Run workflow**.
+2. Select branch `v0/admin-license-management-backend`.
+3. Keep `mode` set to `dry-run` and leave confirmation empty.
+4. Run the workflow and inspect the pending migration output. The script invokes
+   `supabase db push --linked --dry-run`; it does not apply migrations.
+
+To apply only after a separate authorization, select `apply` and enter exactly
+`APPLY_TO_BULLION_DEV_vzljvvgmfohuhaohxvjg`. GitHub Environment approval is the
+additional guard. The script independently validates both the supplied and linked
+project references immediately before `db push`.
+
 ## CI isolation
 
-GitHub Actions starts a fresh local Supabase stack, resets it from repository migrations, creates disposable Auth users, and runs database tests. No Supabase secrets or remote project references are required. The application job uses non-secret local placeholders only for build-time public configuration.
+GitHub Actions starts a fresh local Supabase stack, resets it from repository migrations, creates disposable Auth users, and runs database tests. No Supabase secrets or remote project references are required. The application job uses non-secret local placeholders only for build-time public configuration. The validation workflow remains separate from the manual remote DEV workflow.
