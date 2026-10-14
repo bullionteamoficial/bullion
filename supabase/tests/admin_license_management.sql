@@ -1,7 +1,27 @@
 -- Run only against an isolated Supabase branch with disposable confirmed users.
 -- Never run this suite in Production: ROLLBACK does not make arbitrary tests safe
 -- against triggers, external integrations, concurrent sessions, or mistakes.
--- Required session settings: test.admin_id, test.non_admin_id, test.client_id.
+-- Required psql variables: admin_id, non_admin_id, client_id.
+
+\if :{?admin_id}
+\else
+  \echo 'missing required psql variable: admin_id'
+  \quit 2
+\endif
+\if :{?non_admin_id}
+\else
+  \echo 'missing required psql variable: non_admin_id'
+  \quit 2
+\endif
+\if :{?client_id}
+\else
+  \echo 'missing required psql variable: client_id'
+  \quit 2
+\endif
+
+select set_config('test.admin_id', :'admin_id', false);
+select set_config('test.non_admin_id', :'non_admin_id', false);
+select set_config('test.client_id', :'client_id', false);
 
 begin;
 
