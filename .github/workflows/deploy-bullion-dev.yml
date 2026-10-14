@@ -1,0 +1,120 @@
+name: BULLION DEV migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Remote operation to perform against BULLION DEV
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+          - apply
+      apply_confirmation:
+        description: For apply only, enter APPLY_TO_BULLION_DEV_vzljvvgmfohuhaohxvjg
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bullion-dev-migrations
+  cancel-in-progress: false
+
+env:
+  BULLION_DEV_PROJECT_REF: vzljvvgmfohuhaohxvjg
+  EXPECTED_BULLION_DEV_PROJECT_REF: vzljvvgmfohuhaohxvjg
+  SUPABASE_CLI_VERSION: 2.120.0
+
+jobs:
+  dry-run:
+    if: inputs.mode == 'dry-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Validate approved DEV target
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${BULLION_DEV_PROJECT_REF}" == "${EXPECTED_BULLION_DEV_PROJECT_REF}" ]]
+          [[ "${BULLION_DEV_PROJECT_REF}" == "vzljvvgmfohuhaohxvjg" ]]
+
+      - name: Link approved BULLION DEV project
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.BULLION_DEV_SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.BULLION_DEV_SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          supabase link --project-ref "${BULLION_DEV_PROJECT_REF}"
+          [[ "$(tr -d '[:space:]' < supabase/.temp/project-ref)" == "${EXPECTED_BULLION_DEV_PROJECT_REF}" ]] || {
+            echo "Linked project does not match the approved BULLION DEV project." >&2
+            exit 1
+          }
+
+      - name: Inspect pending BULLION DEV migrations without applying
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.BULLION_DEV_SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.BULLION_DEV_SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --dry-run
+
+  apply:
+    if: inputs.mode == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: bullion-dev-migrations
+    steps:
+      - name: Require exact apply confirmation
+        shell: bash
+        env:
+          PROVIDED_CONFIRMATION: ${{ inputs.apply_confirmation }}
+        run: |
+          set -euo pipefail
+          expected="APPLY_TO_BULLION_DEV_${EXPECTED_BULLION_DEV_PROJECT_REF}"
+          [[ "${BULLION_DEV_PROJECT_REF}" == "${EXPECTED_BULLION_DEV_PROJECT_REF}" ]]
+          [[ "${BULLION_DEV_PROJECT_REF}" == "vzljvvgmfohuhaohxvjg" ]]
+          [[ "${PROVIDED_CONFIRMATION}" == "${expected}" ]] || {
+            echo "Apply confirmation is missing or invalid." >&2
+            exit 1
+          }
+
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Link approved BULLION DEV project
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.BULLION_DEV_SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.BULLION_DEV_SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          supabase link --project-ref "${BULLION_DEV_PROJECT_REF}"
+          [[ "$(tr -d '[:space:]' < supabase/.temp/project-ref)" == "${EXPECTED_BULLION_DEV_PROJECT_REF}" ]] || {
+            echo "Linked project does not match the approved BULLION DEV project." >&2
+            exit 1
+          }
+
+      - name: Apply migrations to approved BULLION DEV only
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.BULLION_DEV_SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.BULLION_DEV_SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked
