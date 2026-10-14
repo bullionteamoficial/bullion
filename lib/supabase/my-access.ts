@@ -1,6 +1,8 @@
 import 'server-only'
 
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { ENVIRONMENT_PENDING_PATH, isMissingSchemaError } from '@/lib/supabase/schema-status'
 import type { AccessState } from '@/lib/control-center-shared'
 
 export type MyAccess = {
@@ -27,6 +29,7 @@ export type MyAccess = {
 export async function getMyAccess(): Promise<MyAccess | null> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('get_my_access')
+  if (isMissingSchemaError(error)) redirect(ENVIRONMENT_PENDING_PATH)
   if (error || !Array.isArray(data) || data.length === 0) return null
   const row = data[0] as MyAccess
   return { ...row, hit_target_usd: Number(row.hit_target_usd) }
