@@ -21,13 +21,29 @@ import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
 import { MAX_EVENTS_PERSISTED } from '@/lib/simulation'
 import { formatClock, formatCount } from '@/lib/utils'
 
+export interface DashboardAccess {
+  networks: string[]
+  powers: number[]
+  hit_target_usd: number
+  withdrawals_enabled: boolean
+  withdrawals_note: string | null
+  show_history: boolean
+  allow_export: boolean
+  show_terminal: boolean
+}
+
 interface DashboardProps {
   username: string
+  access?: DashboardAccess
   onLogout: () => void
   onClearData: () => void
 }
 
-export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
+export function Dashboard({ username, access, onLogout, onClearData }: DashboardProps) {
+  const showTerminal = access?.show_terminal ?? true
+  const showHistory = access?.show_history ?? true
+  const allowExport = access?.allow_export ?? true
+  const withdrawalsEnabled = access?.withdrawals_enabled ?? true
   const sim = useSimulation()
   const { state } = sim
   const [detailId, setDetailId] = useState<string | null>(null)
@@ -132,21 +148,40 @@ export function Dashboard({ username, onLogout, onClearData }: DashboardProps) {
           <SimulationData status={state.status} speed={state.speed} hitCount={state.validEvents} />
         </div>
 
-        <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} />
+        {access ? (
+          <section
+            aria-label="Tu licencia"
+            className="glass-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-[11px] uppercase tracking-widest text-dim"
+          >
+            <span>Redes: <span className="text-ink">{access.networks.length > 0 ? access.networks.join(' · ') : 'Todas'}</span></span>
+            <span>Poderes: <span className="text-ink">{access.powers.length > 0 ? access.powers.map((p) => `x${p}`).join(' · ') : 'x1'}</span></span>
+            <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
+            {!withdrawalsEnabled ? (
+              <span className="normal-case tracking-normal text-amber-300">
+                {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
+              </span>
+            ) : null}
+          </section>
+        ) : null}
 
-        <EventHistory
-          events={state.events}
-          totalEvents={state.totalEvents}
-          totalSimulatedValue={state.totalSimulatedValue}
-          onView={setDetailId}
-          onToggleReviewed={sim.toggleReviewed}
-          onWithdraw={(id) => {
-            setWithdrawId(id)
-            setWithdrawAddress('')
-          }}
-          onExportJson={exportJson}
-          onExportCsv={exportCsv}
-        />
+        {showTerminal ? <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} /> : null}
+
+        {showHistory ? (
+          <EventHistory
+            events={state.events}
+            totalEvents={state.totalEvents}
+            totalSimulatedValue={state.totalSimulatedValue}
+            onView={setDetailId}
+            onToggleReviewed={sim.toggleReviewed}
+            onWithdraw={(id) => {
+              if (!withdrawalsEnabled) return
+              setWithdrawId(id)
+              setWithdrawAddress('')
+            }}
+            onExportJson={() => allowExport && exportJson()}
+            onExportCsv={() => allowExport && exportCsv()}
+          />
+        ) : null}
 
         <footer className="px-2 pb-2 text-center text-[10px] uppercase leading-relaxed tracking-widest text-dim">
           Bullion Digital Activity Lab · HITS history {MAX_EVENTS_PERSISTED}
