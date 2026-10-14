@@ -15,6 +15,10 @@ begin
 end
 $$;
 
+revoke all privileges on table public.profiles from anon;
+revoke all privileges on table public.profiles from authenticated;
+grant select on table public.profiles to authenticated;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
