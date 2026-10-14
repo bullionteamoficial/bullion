@@ -17,9 +17,9 @@ stable
 security definer
 set search_path = ''
 as $$
-  with params as (
+  with raw_params as (
     select
-      greatest(coalesce(p_page, 1)::bigint, 1::bigint) as page,
+      greatest(coalesce(p_page, 1)::bigint, 1::bigint) as requested_page,
       least(greatest(coalesce(p_page_size, 25), 1), 100)::bigint as page_size,
       nullif(lower(trim(coalesce(p_search, ''))), '') as search,
       case lower(trim(coalesce(p_status, 'all')))
@@ -31,8 +31,14 @@ as $$
         else 'all'
       end as status
   ),
-  -- Priority matches access semantics: active > future > expired > revoked > none.
-  -- Active is computed across every license, so historical rows cannot hide access.
+  params as (
+    select
+      least(requested_page, 9223372036854775807::bigint / page_size) as page,
+      page_size,
+      search,
+      status
+    from raw_params
+  ),
   license_facts as (
     select
       l.user_id,
@@ -49,7 +55,9 @@ as $$
         and l.expires_at <= now()
       ) as has_expired,
       bool_or(l.status <> 'active') as has_revoked,
-      (array_agg(l.expires_at order by l.expires_at asc nulls last) filter (where l.status = 'active' and l.starts_at <= now() and (l.expires_at is null or l.expires_at > now())))[1] as active_expires_at
+      (array_agg(l.expires_at order by l.expires_at asc nulls last) filter (where l.status = 'active' and l.starts_at <= now() and (l.expires_at is null or l.expires_at > now())))[1] as active_expires_at,
+      (array_agg(l.expires_at order by l.starts_at asc, l.expires_at asc nulls last) filter (where l.status = 'active' and l.starts_at > now()))[1] as future_expires_at,
+      (array_agg(l.expires_at order by l.expires_at desc nulls last) filter (where l.status = 'active' and l.starts_at <= now() and l.expires_at is not null and l.expires_at <= now()))[1] as expired_expires_at
     from public.licenses l
     group by l.user_id
   ),
@@ -65,7 +73,12 @@ as $$
         when coalesce(lf.has_revoked, false) then 'revoked'
         else 'none'
       end as license_status,
-      lf.active_expires_at as expires_at
+      case
+        when coalesce(lf.has_active, false) then lf.active_expires_at
+        when coalesce(lf.has_future, false) then lf.future_expires_at
+        when coalesce(lf.has_expired, false) then lf.expired_expires_at
+        else null
+      end as expires_at
     from auth.users u
     left join license_facts lf on lf.user_id = u.id
     where public.is_admin()
@@ -85,7 +98,7 @@ as $$
   from counted c
   cross join params p
   order by c.registered_at desc, c.user_id desc
-  offset least((p.page - 1) * p.page_size, 9223372036854775807::bigint)
+  offset ((p.page - 1) * p.page_size)
   limit p.page_size;
 $$;
 
@@ -108,28 +121,35 @@ as $$
         and l.starts_at <= now()
         and (l.expires_at is null or l.expires_at > now())
       ) as has_active,
+      bool_or(l.status = 'active' and l.starts_at > now()) as has_future,
       bool_or(
         l.status = 'active'
         and l.starts_at <= now()
         and l.expires_at is not null
         and l.expires_at <= now()
-      ) as has_expired
+      ) as has_expired,
+      bool_or(l.status <> 'active') as has_revoked
     from public.licenses l
     group by l.user_id
   ),
   classified as (
     select
       u.id,
-      coalesce(lf.has_active, false) as has_active,
-      coalesce(lf.has_expired, false) as has_expired
+      case
+        when coalesce(lf.has_active, false) then 'active'
+        when coalesce(lf.has_future, false) then 'future'
+        when coalesce(lf.has_expired, false) then 'expired'
+        when coalesce(lf.has_revoked, false) then 'revoked'
+        else 'none'
+      end as license_status
     from auth.users u
     left join license_facts lf on lf.user_id = u.id
     where public.is_admin()
   )
   select
     count(*)::bigint,
-    count(*) filter (where has_active)::bigint,
-    count(*) filter (where not has_active and has_expired)::bigint
+    count(*) filter (where license_status = 'active')::bigint,
+    count(*) filter (where license_status = 'expired')::bigint
   from classified;
 $$;
 

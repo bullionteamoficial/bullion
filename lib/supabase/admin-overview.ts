@@ -35,7 +35,21 @@ export async function getAdminOverview(search: string, status: LicenseStatus, pa
     active_licenses?: number
     expired_licenses?: number
   }
-  const totalFiltered = rows[0]?.total_filtered ?? 0
+
+  let totalFiltered = rows[0]?.total_filtered
+  if (totalFiltered === undefined && page > 1) {
+    const { data: firstPage, error: firstPageError } = await supabase.rpc('admin_license_overview', {
+      p_search: search || null,
+      p_status: status,
+      p_page: 1,
+      p_page_size: ADMIN_PAGE_SIZE,
+    })
+    if (firstPageError) throw new Error('Unable to determine filtered client count')
+    totalFiltered = ((firstPage ?? []) as AdminClient[])[0]?.total_filtered ?? 0
+  }
+
+  totalFiltered ??= 0
+  const pageEnd = Math.min(Number.MAX_SAFE_INTEGER, page * ADMIN_PAGE_SIZE)
 
   return {
     rows,
@@ -44,6 +58,7 @@ export async function getAdminOverview(search: string, status: LicenseStatus, pa
       activeLicenses: metrics.active_licenses ?? 0,
       expiredLicenses: metrics.expired_licenses ?? 0,
     },
-    hasNextPage: totalFiltered > page * ADMIN_PAGE_SIZE,
+    totalFiltered,
+    hasNextPage: totalFiltered > pageEnd,
   }
 }
