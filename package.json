@@ -12,6 +12,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --local",
     "db:test": "bash scripts/test-admin-license-rpcs.sh",
+    "db:dev:dry-run": "bash scripts/deploy-bullion-dev.sh dry-run",
+    "db:dev:apply": "bash scripts/deploy-bullion-dev.sh apply",
     "validate": "pnpm typecheck && pnpm build"
   },
   "dependencies": {

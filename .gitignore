@@ -12,6 +12,9 @@ __v0_jsx-dev-runtime.ts
 .env.production
 supabase/.branches/
 supabase/.temp/
+.env
+.env.*
+!.env.example
 
 # Common ignores
 node_modules
