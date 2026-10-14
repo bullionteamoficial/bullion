@@ -4,22 +4,37 @@ export function SectionHeading({
   eyebrow,
   title,
   subtitle,
-  align = 'center',
+  align = 'left',
+  as: Tag = 'h2',
 }: {
   eyebrow: string
   title: string
   subtitle?: string
-  align?: 'center' | 'left'
+  align?: 'left' | 'center'
+  as?: 'h1' | 'h2'
 }) {
+  const centered = align === 'center'
   return (
-    <Reveal className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
-      <p className="eyebrow mb-4">{eyebrow}</p>
-      <h2 className="font-display text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+    <Reveal className={`max-w-2xl ${centered ? 'mx-auto text-center' : ''}`}>
+      <p className="eyebrow">{eyebrow}</p>
+      <Tag className="font-display mt-4 text-3xl font-bold leading-tight tracking-tight text-foreground text-balance sm:text-4xl">
         {title}
-      </h2>
-      {subtitle && (
-        <p className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{subtitle}</p>
-      )}
+      </Tag>
+      {subtitle && <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">{subtitle}</p>}
     </Reveal>
   )
+}
+
+export function PageHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
+  return (
+    <div className="hero-glow border-b border-white/[0.06] px-5 pb-14 pt-32 sm:px-8 sm:pt-36">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} as="h1" />
+      </div>
+    </div>
+  )
+}
+
+export function Container({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`mx-auto max-w-7xl px-5 sm:px-8 ${className}`}>{children}</div>
 }

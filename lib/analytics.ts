@@ -1,0 +1,18 @@
+import { track } from '@vercel/analytics'
+
+export type CtaEvent =
+  | 'cta_create_account'
+  | 'cta_login'
+  | 'cta_telegram'
+  | 'cta_how_it_works'
+  | 'cta_plans'
+  | 'cta_before_start'
+  | 'cta_help'
+
+export function trackCta(event: CtaEvent, location: string) {
+  try {
+    track(event, { location })
+  } catch {
+    // Analytics must never block navigation.
+  }
+}
