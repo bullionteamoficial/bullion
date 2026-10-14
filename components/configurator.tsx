@@ -1,0 +1,219 @@
+'use client'
+
+import { useState } from 'react'
+import { Check, ChevronDown, Send } from 'lucide-react'
+import { CtaLink } from '@/components/cta-link'
+import { useLanguage } from '@/components/language-provider'
+import { Reveal } from '@/components/reveal'
+import { Container, SectionHeading } from '@/components/section-heading'
+import { SelectionSummary } from '@/components/selection-summary'
+import { trackCta } from '@/lib/analytics'
+import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS } from '@/lib/content'
+import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
+
+function Checkmark({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+        active ? 'border-gold bg-gold text-black' : 'border-white/20 text-transparent'
+      }`}
+    >
+      <Check className="size-3" strokeWidth={3} />
+    </span>
+  )
+}
+
+export function Configurator({ location = 'configurator', headingAs = 'h2' }: { location?: string; headingAs?: 'h1' | 'h2' }) {
+  const { t } = useLanguage()
+  const c = t.config
+  const { selection, toggleNetwork, togglePower, clear } = useSelection()
+  const [explainOpen, setExplainOpen] = useState(false)
+  const isMulti = selection.networks.includes('MULTI')
+  const individualCount = isMulti ? 0 : selection.networks.length
+  const hasNetwork = selection.networks.length > 0
+
+  return (
+    <section id="configurator" className="section-rule scroll-mt-20 py-20 sm:py-24" aria-labelledby="configurator-title">
+      <Container>
+        <div id="configurator-title">
+          <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} as={headingAs} />
+        </div>
+
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          <div className="space-y-10">
+            <fieldset>
+              <legend className="font-display text-lg font-semibold text-foreground">1. {c.networksTitle}</legend>
+              <p className="mt-1 text-sm text-muted-foreground">{c.networksHint}</p>
+
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {NETWORKS.map((net) => {
+                  const active = selection.networks.includes(net.symbol)
+                  return (
+                    <li key={net.key}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        disabled={isMulti}
+                        onClick={() => toggleNetwork(net.symbol)}
+                        className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                          active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/[0.08] bg-surface/60 hover:border-white/20'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex size-10 shrink-0 items-center justify-center rounded-xl border text-base font-bold"
+                          style={{ color: `rgb(${net.tint})`, borderColor: `rgb(${net.tint} / 0.4)`, background: `rgb(${net.tint} / 0.1)` }}
+                        >
+                          {net.glyph}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-display text-sm font-semibold text-foreground">{net.name}</span>
+                          <span className="block font-mono text-xs text-muted-foreground">
+                            {net.symbol} · ${PLAN_PRICE}
+                            {c.perMonth}
+                          </span>
+                        </span>
+                        <Checkmark active={active || isMulti} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              <button
+                type="button"
+                aria-pressed={isMulti}
+                onClick={() => toggleNetwork('MULTI')}
+                className={`mt-3 flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-colors ${
+                  isMulti
+                    ? 'border-gold/70 bg-gradient-to-br from-gold/[0.16] to-gold/[0.04]'
+                    : 'border-gold/30 bg-gradient-to-br from-gold/[0.08] to-transparent hover:border-gold/50'
+                }`}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-base font-bold text-foreground">{c.multiTitle}</span>
+                    <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-gold">
+                      {c.multiBadge}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{c.multiText}</span>
+                </span>
+                <span className="font-display text-xl font-extrabold text-foreground">
+                  ${MULTI_CHAIN_PRICE}
+                  <span className="text-xs font-medium text-muted-foreground">{c.perMonth}</span>
+                </span>
+                <Checkmark active={isMulti} />
+              </button>
+
+              {individualCount >= 5 && (
+                <p role="status" className="mt-3 rounded-xl border border-gold/30 bg-gold/[0.06] p-3 text-xs leading-relaxed text-foreground/90">
+                  {c.multiTip}
+                </p>
+              )}
+            </fieldset>
+
+            <fieldset>
+              <legend className="font-display text-lg font-semibold text-foreground">2. {c.powersTitle}</legend>
+              <p className="mt-1 text-sm text-muted-foreground">{c.powersHint}</p>
+
+              <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <li>
+                  <div className="flex h-full flex-col justify-center rounded-2xl border border-white/[0.12] bg-white/[0.03] p-4">
+                    <span className="font-display text-xl font-extrabold text-foreground">x1</span>
+                    <span className="mt-0.5 text-xs font-medium text-gold">{c.included}</span>
+                  </div>
+                </li>
+                {POWER_MULTIPLIERS.map((power) => {
+                  const active = selection.powers.includes(power)
+                  return (
+                    <li key={power}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => togglePower(power)}
+                        className={`flex h-full w-full flex-col rounded-2xl border p-4 text-left transition-colors ${
+                          active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/[0.08] bg-surface/60 hover:border-white/20'
+                        }`}
+                      >
+                        <span className="flex items-center justify-between">
+                          <span className="font-display text-xl font-extrabold text-foreground">{power}</span>
+                          <Checkmark active={active} />
+                        </span>
+                        <span className="mt-0.5 text-xs text-muted-foreground">{c.onRequest}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              <button
+                type="button"
+                aria-expanded={explainOpen}
+                aria-controls="power-explain"
+                onClick={() => setExplainOpen((v) => !v)}
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm text-gold hover:text-gold-light"
+              >
+                {explainOpen ? c.powerLess : c.powerMore}
+                <ChevronDown className={`size-4 transition-transform ${explainOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {explainOpen && (
+                <ul id="power-explain" className="mt-1 space-y-2 text-sm leading-relaxed text-muted-foreground">
+                  {c.powerExplain.map((line) => (
+                    <li key={line} className="flex gap-3">
+                      <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+          </div>
+
+          <Reveal className="lg:sticky lg:top-24">
+            <aside aria-labelledby="summary-title" className="rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/[0.08] via-surface/80 to-surface/80 p-6 sm:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <h3 id="summary-title" className="font-display text-lg font-bold text-foreground">
+                  {c.summaryTitle}
+                </h3>
+                {hasSelection(selection) && (
+                  <button type="button" onClick={clear} className="min-h-11 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    {c.clear}
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-4" aria-live="polite">
+                {hasNetwork ? (
+                  <SelectionSummary selection={selection} />
+                ) : (
+                  <p className="rounded-xl border border-dashed border-white/15 p-5 text-sm leading-relaxed text-muted-foreground">{c.summaryEmpty}</p>
+                )}
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3">
+                <CtaLink href="/register" event="cta_configurator_register" location={location}>
+                  {c.register}
+                </CtaLink>
+                <a
+                  href={buildTelegramLink(selection, { ...c.message, powersNone: c.message.powersNone }, null)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackCta('cta_configurator_telegram', location)}
+                  className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+                >
+                  <Send className="size-4" aria-hidden="true" />
+                  {c.telegram}
+                </a>
+              </div>
+
+              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{c.saved}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{c.disclaimer}</p>
+            </aside>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
+  )
+}

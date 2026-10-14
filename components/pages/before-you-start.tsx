@@ -5,6 +5,7 @@ import { FinalCta } from '@/components/final-cta'
 import { useLanguage } from '@/components/language-provider'
 import { Container, PageHeader } from '@/components/section-heading'
 import { ActivationNote, StepList } from '@/components/start-steps'
+import { StatusBoard } from '@/components/status-board'
 
 function Bullets({ items, icon: Icon = Check }: { items: readonly string[]; icon?: typeof Check }) {
   return (
@@ -66,6 +67,8 @@ export function BeforeYouStartPage() {
           </div>
         </Container>
       </section>
+
+      <StatusBoard />
 
       <FinalCta location="before-you-start" />
     </>

@@ -1,7 +1,8 @@
 import { Benefits } from '@/components/benefits'
+import { Configurator } from '@/components/configurator'
+import { DashboardPreview } from '@/components/dashboard-preview'
 import { FinalCta } from '@/components/final-cta'
 import { Hero } from '@/components/hero'
-import { NetworksPowers } from '@/components/networks-powers'
 import { StartSteps } from '@/components/start-steps'
 import { FaqPreview, Trust } from '@/components/trust-faq'
 
@@ -9,8 +10,9 @@ export default function Page() {
   return (
     <>
       <Hero />
+      <Configurator location="home-configurator" />
+      <DashboardPreview />
       <Benefits />
-      <NetworksPowers />
       <StartSteps />
       <Trust />
       <FaqPreview />

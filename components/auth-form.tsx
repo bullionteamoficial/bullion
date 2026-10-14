@@ -3,10 +3,12 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { ArrowRight, Check, LoaderCircle, Send } from 'lucide-react'
+import { ArrowRight, Check, LoaderCircle, MailCheck, Send } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
+import { SelectionSummary } from '@/components/selection-summary'
 import { trackCta } from '@/lib/analytics'
+import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
 import { TELEGRAM_URL } from '@/lib/content'
 import { createClient, getAuthError, authRedirectUrl, isValidEmail, isValidPassword } from '@/lib/supabase/client'
 
@@ -21,6 +23,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sentTo, setSentTo] = useState('')
+  const { selection } = useSelection()
+  const chosen = hasSelection(selection) && selection.networks.length > 0
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,7 +44,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setLoading(false)
     if (result.error) return setError(getAuthError(result.error, a.errors.generic))
     if (mode === 'register' && !result.data.session) {
-      setNotice(a.errors.created)
+      setSentTo(email)
       return
     }
     router.replace('/dashboard')
@@ -57,6 +62,44 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-6 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1fr_0.85fr] lg:items-stretch lg:pt-12">
+        {sentTo ? (
+          <div className="card-premium order-1 rounded-2xl p-7 sm:p-10">
+            <span className="flex size-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold">
+              <MailCheck className="size-6" aria-hidden="true" />
+            </span>
+            <h1 className="font-display mt-6 text-3xl font-bold text-foreground">{a.success.title}</h1>
+            <p role="status" className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {a.success.text} <span className="break-all font-medium text-foreground">{sentTo}</span>.
+            </p>
+            <h2 className="font-display mt-8 text-sm font-semibold text-foreground">{a.success.stepsTitle}</h2>
+            <ol className="mt-3 space-y-3">
+              {a.success.steps.map((step, i) => (
+                <li key={step} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-xs font-bold text-gold">
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-xs text-muted-foreground">{a.success.spam}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/login" className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
+                {a.success.login}
+              </Link>
+              <a
+                href={buildTelegramLink(selection, t.config.message, sentTo)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackCta('cta_telegram', 'register-success')}
+                className="btn-ghost inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+              >
+                <Send className="size-4" aria-hidden="true" />
+                {a.panelTelegram}
+              </a>
+            </div>
+          </div>
+        ) : (
         <div className="card-premium order-1 rounded-2xl p-7 sm:p-10">
           <p className="eyebrow">{isLogin ? a.loginEyebrow : a.registerEyebrow}</p>
           <h1 className="font-display mt-4 text-3xl font-bold text-foreground">
@@ -129,6 +172,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {a.back}
           </Link>
         </div>
+        )}
 
         {!isLogin && (
           <aside className="order-2 rounded-2xl border border-white/[0.08] bg-surface/60 p-7 sm:p-10" aria-labelledby="auth-panel-title">
@@ -144,6 +188,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 </li>
               ))}
             </ul>
+            <div className="mt-8 rounded-xl border border-gold/25 bg-gold/[0.05] p-5">
+              <p className="font-display text-sm font-semibold text-foreground">{a.panelSelection}</p>
+              {chosen ? (
+                <div className="mt-4">
+                  <SelectionSummary selection={selection} showNote={false} />
+                </div>
+              ) : null}
+              <Link href="/plans#configurator" className="mt-4 inline-block text-sm font-medium text-gold hover:text-gold-light">
+                {chosen ? a.panelChange : a.panelChoose} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
             <div className="mt-8 flex flex-col gap-3">
               <Link href="/before-you-start" className="text-sm font-medium text-gold hover:text-gold-light">
                 {a.panelLink} <span aria-hidden="true">→</span>

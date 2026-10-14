@@ -8,6 +8,9 @@ export type CtaEvent =
   | 'cta_plans'
   | 'cta_before_start'
   | 'cta_help'
+  | 'cta_configurator_register'
+  | 'cta_configurator_telegram'
+  | 'cta_license_telegram'
 
 export function trackCta(event: CtaEvent, location: string) {
   try {
