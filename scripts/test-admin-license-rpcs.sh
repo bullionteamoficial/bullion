@@ -43,8 +43,11 @@ CLIENT_ID="$(create_user client)"
 
 # Promote only the disposable local fixture. Production credentials are never read.
 docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
-  -v admin_id="${ADMIN_ID}" \
-  -c "update public.profiles set role = 'admin' where id = :'admin_id'::uuid" >/dev/null
+  -v admin_id="${ADMIN_ID}" >/dev/null <<'SQL'
+update public.profiles
+set role = 'admin'
+where id = :'admin_id'::uuid;
+SQL
 
 docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
   -v admin_id="${ADMIN_ID}" \
