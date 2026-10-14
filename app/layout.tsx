@@ -9,13 +9,16 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' })
 
 export const metadata: Metadata = {
-  title: 'BULLION — Digital Mining Infrastructure, Built for the Next Era',
+  title: {
+    default: 'BULLION — Professional mining software, licensed by Network',
+    template: '%s | BULLION',
+  },
   description:
-    'Access professional-grade cryptocurrency software and infrastructure through a simple, transparent platform. Explore Bullion Powers, supported networks and flexible licensing.',
+    'Professional digital mining software on six Networks, from $40/month with Power x1 included. Add Powers x2, x4, x8 or x12 and manage everything from one Dashboard.',
   openGraph: {
-    title: 'BULLION — Digital Mining Infrastructure',
+    title: 'BULLION — Professional mining software, licensed by Network',
     description:
-      'Professional-grade cryptocurrency software and infrastructure. Explore Bullion Powers x2, x4, x8 and x12.',
+      'Six Networks from $40/month, Power x1 included, optional Powers and a single Dashboard.',
     images: ['/images/bullion-mask.png'],
   },
   icons: {

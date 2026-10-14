@@ -497,3 +497,41 @@ section[id] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Public site scope: restores the BULLION black and gold identity and readable type
+   without touching the Dashboard theme defined above. */
+.pub {
+  --background: #08080a;
+  --foreground: #f4f1ea;
+  --muted-foreground: #a3a3ad;
+  --border: rgb(255 255 255 / 0.1);
+  --card: #0e0e11;
+  --card-foreground: #f4f1ea;
+  background: #08080a;
+  color: #f4f1ea;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: normal;
+}
+.pub .font-display {
+  font-family: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+.pub .font-mono,
+.pub .eyebrow {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+.pub .auth-input {
+  background: rgb(0 0 0 / 0.4);
+  font-family: inherit;
+}
+.pub :focus-visible {
+  outline: 2px solid #d4ab5a;
+  outline-offset: 3px;
+}
+.pub .hero-glow {
+  background:
+    radial-gradient(60% 55% at 72% 42%, rgb(212 171 90 / 0.16), transparent 70%),
+    radial-gradient(40% 40% at 10% 0%, rgb(212 171 90 / 0.07), transparent 70%);
+}
+.pub .section-rule {
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+}

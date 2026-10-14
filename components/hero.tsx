@@ -2,75 +2,60 @@
 
 import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
+import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 
 export function Hero() {
   const { t } = useLanguage()
+  const h = t.hero
 
   return (
-    <section id="top" className="relative isolate overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(60% 50% at 72% 45%, rgb(212 171 90 / 0.10) 0%, transparent 70%), radial-gradient(40% 40% at 10% 100%, rgb(255 255 255 / 0.03) 0%, transparent 70%)',
-        }}
-      />
-
-      <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pt-16 sm:px-8 lg:flex-row lg:items-center">
-        <div className="relative z-10 order-2 pb-16 pt-2 lg:order-1 lg:w-[52%] lg:py-24">
-          <p className="eyebrow mb-6 flex items-center gap-3">
-            <span className="h-px w-8 bg-gold/70" aria-hidden="true" />
-            {t.hero.eyebrow}
+    <section className="hero-glow relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:pb-20 lg:pt-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+        <div>
+          <p className="eyebrow flex items-center gap-3">
+            <span className="h-px w-8 bg-gold" aria-hidden="true" />
+            {h.eyebrow}
           </p>
-          <h1 className="font-display text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl xl:text-7xl">
-            {t.hero.title1} <span className="text-gold-gradient">{t.hero.title2}</span>
+          <h1 className="font-display mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground text-balance sm:text-5xl lg:text-6xl">
+            {h.title1} <span className="text-gold-gradient">{h.title2}</span>
           </h1>
-          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t.hero.text}
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#networks"
-              className="btn-gold group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
-            >
-              {t.hero.cta1}
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="#powers"
-              className="btn-ghost inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium text-foreground"
-            >
-              {t.hero.cta2}
-            </a>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">{h.text}</p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <CtaLink href="/register" event="cta_create_account" location="hero" className="sm:px-8">
+              {t.cta.start}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </CtaLink>
+            <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
+              {t.cta.how}
+            </CtaLink>
           </div>
+
+          <ul className="mt-9 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
+            {h.chips.map((chip) => (
+              <li
+                key={chip}
+                className="rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-foreground/85"
+              >
+                {chip}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="relative order-1 h-[340px] sm:h-[440px] lg:absolute lg:inset-y-0 lg:right-0 lg:order-2 lg:h-auto lg:w-[62%]">
-          <div
-            className="absolute inset-0"
-            style={{
-              maskImage: 'radial-gradient(closest-side at 50% 50%, #000 55%, transparent 100%)',
-              WebkitMaskImage: 'radial-gradient(closest-side at 50% 50%, #000 55%, transparent 100%)',
-            }}
-          >
-            <Image
-              src="/images/bullion-mask.png"
-              alt={t.hero.maskAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 62vw, 100vw"
-              className="scale-[1.35] object-cover object-center mix-blend-screen sm:scale-110 lg:scale-100"
-            />
-          </div>
+        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+          <Image
+            src="/images/bullion-mask.png"
+            alt={h.maskAlt}
+            width={1408}
+            height={768}
+            priority
+            sizes="(min-width: 1024px) 50vw, 90vw"
+            className="h-auto w-full [mask-image:radial-gradient(ellipse_62%_68%_at_50%_50%,#000_58%,transparent_100%)]"
+          />
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background"
-      />
     </section>
   )
 }

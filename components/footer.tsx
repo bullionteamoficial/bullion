@@ -1,73 +1,60 @@
 'use client'
 
+import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark } from '@/components/navbar'
 import { TELEGRAM_URL } from '@/lib/content'
 
-const linkClass = 'text-sm text-muted-foreground transition-colors hover:text-gold-light'
+const linkClass = 'inline-flex py-1 text-sm text-muted-foreground transition-colors hover:text-gold-light'
 
 export function Footer() {
-  const { t, lang, setLang } = useLanguage()
+  const { t } = useLanguage()
   const f = t.footer
 
   return (
-    <footer className="border-t border-white/[0.07] bg-surface/60 px-5 pb-10 pt-16 sm:px-8">
+    <footer className="border-t border-white/[0.07] bg-surface/60 px-5 pb-28 pt-14 sm:px-8 lg:pb-10">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="lg:col-span-2">
-            <a href="#top" aria-label="BULLION">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Link href="/" aria-label="BULLION">
               <BullionWordmark />
-            </a>
+            </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">{f.tagline}</p>
           </div>
 
           <nav aria-label={f.product}>
-            <h3 className="eyebrow mb-5">{f.product}</h3>
-            <ul className="space-y-3">
-              <li><a className={linkClass} href="#how-it-works">{t.nav.howItWorks}</a></li>
-              <li><a className={linkClass} href="#networks">{t.nav.networks}</a></li>
-              <li><a className={linkClass} href="#powers">{t.nav.powers}</a></li>
-              <li><a className={linkClass} href="#pricing">{t.nav.pricing}</a></li>
-              <li><a className={linkClass} href="#faq">{t.nav.faq}</a></li>
+            <h2 className="eyebrow mb-4">{f.product}</h2>
+            <ul>
+              <li><Link className={linkClass} href="/how-it-works">{t.nav.howItWorks}</Link></li>
+              <li><Link className={linkClass} href="/plans">{t.nav.plans}</Link></li>
+              <li><Link className={linkClass} href="/before-you-start">{t.nav.before}</Link></li>
             </ul>
           </nav>
 
           <nav aria-label={f.support}>
-            <h3 className="eyebrow mb-5">{f.support}</h3>
-            <ul className="space-y-3">
-              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.bullionTeam}</a></li>
-              <li><a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">{f.telegram}</a></li>
+            <h2 className="eyebrow mb-4">{f.support}</h2>
+            <ul>
+              <li><Link className={linkClass} href="/help">{t.nav.help}</Link></li>
+              <li><Link className={linkClass} href="/contact">{t.nav.contact}</Link></li>
+              <li>
+                <a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  {f.bullionTeam}
+                </a>
+              </li>
             </ul>
           </nav>
 
-          <nav aria-label={f.legal}>
-            <h3 className="eyebrow mb-5">{f.legal}</h3>
-            <ul className="space-y-3">
-              <li><a className={linkClass} href="#top">{f.terms}</a></li>
-              <li><a className={linkClass} href="#top">{f.privacy}</a></li>
-              <li><a className={linkClass} href="#top">{f.risk}</a></li>
+          <nav aria-label={f.account}>
+            <h2 className="eyebrow mb-4">{f.account}</h2>
+            <ul>
+              <li><Link className={linkClass} href="/register">{t.nav.createAccount}</Link></li>
+              <li><Link className={linkClass} href="/login">{t.nav.login}</Link></li>
             </ul>
           </nav>
-
-          <div>
-            <h3 className="eyebrow mb-5">{f.language}</h3>
-            <ul className="space-y-3">
-              <li>
-                <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} className={`${linkClass} ${lang === 'en' ? '!text-gold' : ''}`}>
-                  English
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => setLang('es')} aria-pressed={lang === 'es'} className={`${linkClass} ${lang === 'es' ? '!text-gold' : ''}`}>
-                  Español
-                </button>
-              </li>
-            </ul>
-          </div>
         </div>
 
-        <div className="gold-line mt-14" />
-        <div className="mt-8 flex flex-col gap-3 text-xs text-muted-foreground/80 md:flex-row md:items-center md:justify-between">
+        <div className="gold-line mt-12" />
+        <div className="mt-8 flex flex-col gap-3 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>{f.rights}</p>
           <p className="max-w-xl md:text-right">{f.disclaimer}</p>
         </div>
