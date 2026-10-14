@@ -56,7 +56,7 @@ begin
     raise exception 'duration must be between 1 and 3650 days' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
 
   -- The partial unique index permits at most one stored active row. Lock that row
   -- after the per-user advisory lock so an elapsed row can be normalized atomically.
@@ -149,7 +149,7 @@ begin
   end if;
 
   -- Every operation locks user first, then the license row, avoiding inversion.
-  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
 
   select l.* into v_previous
   from public.licenses l
@@ -237,7 +237,7 @@ begin
     raise exception 'license not found' using errcode = 'P0002';
   end if;
 
-  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
 
   select l.* into v_previous
   from public.licenses l
