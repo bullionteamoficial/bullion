@@ -12,7 +12,7 @@ create table if not exists public.admin_license_audit (
   admin_user_id uuid not null,
   client_user_id uuid not null,
   license_id uuid not null,
-  operation text not null check (operation in ('activate', 'renew', 'revoke')),
+  operation text not null check (operation in ('activate', 'expire', 'renew', 'revoke')),
   occurred_at timestamptz not null default now(),
   previous_values jsonb,
   new_values jsonb not null
@@ -41,6 +41,7 @@ set search_path = ''
 as $$
 declare
   v_admin_id uuid := auth.uid();
+  v_previous public.licenses;
   v_license public.licenses;
 begin
   if v_admin_id is null or not public.is_admin() then
@@ -57,14 +58,39 @@ begin
 
   perform pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
 
-  -- Match the repository unique index, not only effective access at now().
-  if exists (
-    select 1
-    from public.licenses l
-    where l.user_id = p_user_id
-      and l.status = 'active'
-  ) then
-    raise exception 'user already has an active license row; renew it instead' using errcode = '23505';
+  -- The partial unique index permits at most one stored active row. Lock that row
+  -- after the per-user advisory lock so an elapsed row can be normalized atomically.
+  select l.* into v_previous
+  from public.licenses l
+  where l.user_id = p_user_id
+    and l.status = 'active'
+  for update;
+
+  if found then
+    if v_previous.expires_at is null
+      or v_previous.starts_at > pg_catalog.now()
+      or v_previous.expires_at > pg_catalog.now()
+    then
+      raise exception 'user already has an active license row; renew it instead' using errcode = '23505';
+    end if;
+
+    -- 'expired' is allowed by the real licenses_status_check constraint. Preserve
+    -- the historical row and free the unique active slot before inserting the new one.
+    update public.licenses
+    set status = 'expired'
+    where id = v_previous.id
+    returning * into v_license;
+
+    insert into public.admin_license_audit (
+      admin_user_id, client_user_id, license_id, operation, previous_values, new_values
+    ) values (
+      v_admin_id,
+      p_user_id,
+      v_license.id,
+      'expire',
+      pg_catalog.to_jsonb(v_previous),
+      pg_catalog.to_jsonb(v_license)
+    );
   end if;
 
   insert into public.licenses (user_id, status, starts_at, expires_at)

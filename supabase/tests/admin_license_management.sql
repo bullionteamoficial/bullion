@@ -133,7 +133,65 @@ begin
 end;
 $$;
 
--- Convert the first fixture to revoked so an expired fixture can be renewed.
+-- A stored active row whose expiration elapsed is preserved as history, normalized
+-- to the valid 'expired' status, audited, and replaced by exactly one active row.
+do $$
+declare
+  v_old_license_id uuid;
+  v_new_license_id uuid;
+begin
+  select id into strict v_old_license_id
+  from public.licenses
+  where user_id = current_setting('test.client_id')::uuid
+    and status = 'active';
+
+  update public.licenses
+  set starts_at = now() - interval '40 days',
+      expires_at = now() - interval '10 days'
+  where id = v_old_license_id;
+
+  select (public.admin_activate_license(current_setting('test.client_id')::uuid, 30)).id
+  into strict v_new_license_id;
+
+  if v_new_license_id = v_old_license_id then
+    raise exception 'activation reused the elapsed historical license';
+  end if;
+
+  if (select count(*) from public.licenses
+      where user_id = current_setting('test.client_id')::uuid and status = 'active') <> 1 then
+    raise exception 'activation did not preserve exactly one stored active row';
+  end if;
+
+  if not exists (
+    select 1 from public.licenses
+    where id = v_old_license_id and status = 'expired'
+  ) then
+    raise exception 'elapsed active license was not preserved as expired history';
+  end if;
+
+  if not exists (
+    select 1 from public.admin_license_audit
+    where license_id = v_old_license_id
+      and operation = 'expire'
+      and previous_values ->> 'status' = 'active'
+      and new_values ->> 'status' = 'expired'
+  ) then
+    raise exception 'automatic expiration audit record is incomplete';
+  end if;
+
+  if not exists (
+    select 1 from public.admin_license_audit
+    where license_id = v_new_license_id
+      and operation = 'activate'
+      and previous_values is null
+      and new_values ->> 'status' = 'active'
+  ) then
+    raise exception 'replacement activation audit record is incomplete';
+  end if;
+end;
+$$;
+
+-- Convert the replacement fixture to revoked so an expired fixture can be renewed.
 update public.licenses
 set status = 'revoked'
 where user_id = current_setting('test.client_id')::uuid

@@ -38,6 +38,14 @@
 --   and operation = 'activate';
 -- Expected: 1.
 --
+-- ELAPSED ACTIVE VARIANT:
+-- Replace the cleanup precondition with one historical row whose status remains
+-- 'active', starts_at is in the past, and expires_at is in the past. Repeat the
+-- simultaneous activation calls. Session A must normalize that row to 'expired',
+-- add one 'expire' audit and one new active license. Session B must wait, then fail
+-- with unique_violation. Verify: exactly one stored active row, the historical row
+-- remains with status='expired', one expire audit, and one activation audit.
+--
 -- Repeat the same interleaving with renew/renew and renew/revoke calls for the
 -- same license. Session B must wait at the per-user advisory lock. Operations
 -- then serialize in lock order: advisory user lock first, license row lock second.
