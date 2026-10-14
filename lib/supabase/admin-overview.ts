@@ -12,9 +12,7 @@ export type AdminClient = {
   registered_at: string
   license_status: Exclude<LicenseStatus, 'all'>
   expires_at: string | null
-  total_clients: number
-  active_licenses: number
-  expired_licenses: number
+  total_filtered: number
 }
 
 export async function getAdminOverview(search: string, status: LicenseStatus, page: number) {
@@ -28,16 +26,24 @@ export async function getAdminOverview(search: string, status: LicenseStatus, pa
 
   if (error) throw new Error('Unable to load administrative overview')
 
+  const { data: metricData, error: metricError } = await supabase.rpc('admin_license_metrics')
+  if (metricError) throw new Error('Unable to load administrative metrics')
+
   const rows = (data ?? []) as AdminClient[]
-  const metrics = rows[0]
+  const metrics = (metricData?.[0] ?? {}) as {
+    total_clients?: number
+    active_licenses?: number
+    expired_licenses?: number
+  }
+  const totalFiltered = rows[0]?.total_filtered ?? 0
 
   return {
     rows,
     metrics: {
-      totalClients: metrics?.total_clients ?? 0,
-      activeLicenses: metrics?.active_licenses ?? 0,
-      expiredLicenses: metrics?.expired_licenses ?? 0,
+      totalClients: metrics.total_clients ?? 0,
+      activeLicenses: metrics.active_licenses ?? 0,
+      expiredLicenses: metrics.expired_licenses ?? 0,
     },
-    hasNextPage: rows.length === ADMIN_PAGE_SIZE,
+    hasNextPage: totalFiltered > page * ADMIN_PAGE_SIZE,
   }
 }
