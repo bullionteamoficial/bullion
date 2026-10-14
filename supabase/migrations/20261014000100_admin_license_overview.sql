@@ -96,10 +96,15 @@ as $$
   )
   select c.user_id, c.email, c.registered_at, c.license_status, c.expires_at, c.total_filtered
   from counted c
-  cross join params p
   order by c.registered_at desc, c.user_id desc
-  offset ((p.page - 1) * p.page_size)
-  limit p.page_size;
+  offset (
+    select (p.page - 1) * p.page_size
+    from params p
+  )
+  limit (
+    select p.page_size
+    from params p
+  );
 $$;
 
 create or replace function public.admin_license_metrics()
