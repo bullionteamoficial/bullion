@@ -1,9 +1,21 @@
--- Run only against an isolated Supabase branch with three confirmed test users.
--- Before running, configure these session settings with UUIDs from that branch:
---   test.admin_id, test.non_admin_id, test.client_id
--- The transaction is always rolled back.
+-- Run only against an isolated Supabase branch with disposable confirmed users.
+-- Never run this suite in Production: ROLLBACK does not make arbitrary tests safe
+-- against triggers, external integrations, concurrent sessions, or mistakes.
+-- Required session settings: test.admin_id, test.non_admin_id, test.client_id.
 
 begin;
+
+-- Seed an isolated fixture before impersonating the non-admin caller.
+delete from public.licenses
+where user_id = current_setting('test.client_id')::uuid;
+
+insert into public.licenses (user_id, status, starts_at, expires_at)
+values (
+  current_setting('test.client_id')::uuid,
+  'expired',
+  now() - interval '40 days',
+  now() - interval '10 days'
+);
 
 select set_config(
   'request.jwt.claims',
@@ -11,14 +23,35 @@ select set_config(
   true
 );
 
+-- A normal authenticated user cannot call any management operation.
 do $$
+declare
+  v_license_id uuid;
 begin
+  select id into v_license_id
+  from public.licenses
+  where user_id = current_setting('test.client_id')::uuid
+  limit 1;
+
   begin
     perform public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
     raise exception 'expected non-admin activation to fail';
-  exception
-    when insufficient_privilege then null;
+  exception when insufficient_privilege then null;
   end;
+
+  if v_license_id is not null then
+    begin
+      perform public.admin_renew_license(v_license_id, 30);
+      raise exception 'expected non-admin renewal to fail';
+    exception when insufficient_privilege then null;
+    end;
+
+    begin
+      perform public.admin_revoke_license(v_license_id);
+      raise exception 'expected non-admin revocation to fail';
+    exception when insufficient_privilege then null;
+    end;
+  end if;
 end;
 $$;
 
@@ -28,79 +61,85 @@ select set_config(
   true
 );
 
+-- Cleanup is acceptable only because test.client_id is a disposable isolated user.
 delete from public.licenses
 where user_id = current_setting('test.client_id')::uuid;
 
 select public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
 
 do $$
+declare
+  v_license_id uuid;
 begin
-  if not exists (
-    select 1
-    from public.licenses
-    where user_id = current_setting('test.client_id')::uuid
-      and status = 'active'
-      and starts_at <= now()
-      and expires_at > now()
-  ) then
-    raise exception 'activation did not create an active license';
-  end if;
+  select id into strict v_license_id
+  from public.licenses
+  where user_id = current_setting('test.client_id')::uuid
+    and status = 'active';
 
   if not exists (
-    select 1
-    from public.admin_license_audit
-    where client_user_id = current_setting('test.client_id')::uuid
+    select 1 from public.admin_license_audit
+    where license_id = v_license_id
+      and admin_user_id = current_setting('test.admin_id')::uuid
       and operation = 'activate'
       and previous_values is null
-      and new_values is not null
+      and new_values ->> 'status' = 'active'
   ) then
-    raise exception 'activation audit record missing';
+    raise exception 'activation audit record is incomplete';
   end if;
 end;
 $$;
 
+-- Both the RPC check and the repository unique index reject duplicates.
 do $$
 begin
   begin
     perform public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
     raise exception 'expected duplicate activation to fail';
-  exception
-    when unique_violation then null;
+  exception when unique_violation then null;
   end;
 end;
 $$;
 
+-- A current active license extends from its existing expiration.
 do $$
 declare
   v_license_id uuid;
   v_old_expiry timestamptz;
   v_new_expiry timestamptz;
 begin
-  select id, expires_at
-  into v_license_id, v_old_expiry
+  select id, expires_at into strict v_license_id, v_old_expiry
   from public.licenses
   where user_id = current_setting('test.client_id')::uuid
-    and status = 'active'
-  order by created_at desc
-  limit 1;
+    and status = 'active';
 
   perform public.admin_renew_license(v_license_id, 10);
 
-  select expires_at into v_new_expiry
-  from public.licenses
-  where id = v_license_id;
+  select expires_at into strict v_new_expiry
+  from public.licenses where id = v_license_id;
 
   if v_new_expiry <> v_old_expiry + interval '10 days' then
-    raise exception 'current license was not extended from its existing expiry';
+    raise exception 'active renewal did not extend existing expiration';
+  end if;
+
+  if not exists (
+    select 1 from public.admin_license_audit
+    where license_id = v_license_id
+      and operation = 'renew'
+      and previous_values ->> 'expires_at' is not null
+      and new_values ->> 'expires_at' is not null
+  ) then
+    raise exception 'renewal audit record is incomplete';
   end if;
 end;
 $$;
 
+-- Convert the first fixture to revoked so an expired fixture can be renewed.
 update public.licenses
 set status = 'revoked'
 where user_id = current_setting('test.client_id')::uuid
   and status = 'active';
 
+-- An expired row renews from now and becomes effective for getActiveLicense().
 do $$
 declare
   v_license_id uuid;
@@ -112,83 +151,36 @@ begin
     'expired',
     now() - interval '40 days',
     now() - interval '10 days'
-  )
-  returning id into v_license_id;
+  ) returning id into v_license_id;
 
   perform public.admin_renew_license(v_license_id, 15);
 
-  select expires_at into v_expiry
-  from public.licenses
-  where id = v_license_id;
+  select expires_at into strict v_expiry
+  from public.licenses where id = v_license_id and status = 'active';
 
   if v_expiry < now() + interval '14 days 23 hours' then
-    raise exception 'expired license was not renewed from the current time';
+    raise exception 'expired renewal did not use current time as its base';
   end if;
 end;
 $$;
 
-update public.licenses
-set status = 'revoked'
-where user_id = current_setting('test.client_id')::uuid
-  and status = 'active';
-
+-- Revocation changes status, records audit, and reports no remaining access.
 do $$
 declare
   v_license_id uuid;
+  v_remaining bigint;
 begin
-  insert into public.licenses (user_id, status, starts_at, expires_at)
-  values (
-    current_setting('test.client_id')::uuid,
-    'revoked',
-    now() - interval '1 day',
-    now() + interval '29 days'
-  )
-  returning id into v_license_id;
-
-  begin
-    perform public.admin_renew_license(v_license_id, 30);
-    raise exception 'expected revoked renewal to fail';
-  exception
-    when invalid_parameter_value then null;
-  end;
-end;
-$$;
-
-do $$
-declare
-  v_license_id uuid;
-begin
-  insert into public.licenses (user_id, status, starts_at, expires_at)
-  values (
-    current_setting('test.client_id')::uuid,
-    'active',
-    now() - interval '1 day',
-    null
-  )
-  returning id into v_license_id;
-
-  begin
-    perform public.admin_renew_license(v_license_id, 30);
-    raise exception 'expected non-expiring renewal to fail';
-  exception
-    when invalid_parameter_value then null;
-  end;
-end;
-$$;
-
-do $$
-declare
-  v_license_id uuid;
-begin
-  select id into v_license_id
+  select id into strict v_license_id
   from public.licenses
   where user_id = current_setting('test.client_id')::uuid
-    and status = 'active'
-    and expires_at is not null
-  order by created_at
-  limit 1;
+    and status = 'active';
 
-  perform public.admin_revoke_license(v_license_id);
+  select r.remaining_active_licenses into strict v_remaining
+  from public.admin_revoke_license(v_license_id) r;
+
+  if v_remaining <> 0 then
+    raise exception 'revocation reported unexpected remaining access';
+  end if;
 
   if not exists (
     select 1 from public.licenses where id = v_license_id and status = 'revoked'
@@ -197,22 +189,73 @@ begin
   end if;
 
   if not exists (
-    select 1
-    from public.admin_license_audit
+    select 1 from public.admin_license_audit
     where license_id = v_license_id
       and operation = 'revoke'
-      and previous_values is not null
-      and new_values is not null
+      and previous_values ->> 'status' = 'active'
+      and new_values ->> 'status' = 'revoked'
   ) then
-    raise exception 'revocation audit record missing';
+    raise exception 'revocation audit record is incomplete';
   end if;
 end;
 $$;
 
--- Concurrency test (run in two sessions on an isolated branch):
--- 1. Begin both transactions with the same test.client_id and authenticated admin claims.
--- 2. Call admin_activate_license(test.client_id, 30) simultaneously.
--- 3. Exactly one call must succeed; the other must fail after the advisory lock is released.
--- 4. Verify that one current active license and one activation audit row exist, then roll back.
+-- Revoked and non-expiring licenses cannot be renewed.
+do $$
+declare
+  v_revoked_id uuid;
+  v_non_expiring_id uuid;
+begin
+  select id into strict v_revoked_id
+  from public.licenses
+  where user_id = current_setting('test.client_id')::uuid
+    and status = 'revoked'
+  order by updated_at desc
+  limit 1;
+
+  begin
+    perform public.admin_renew_license(v_revoked_id, 30);
+    raise exception 'expected revoked renewal to fail';
+  exception when invalid_parameter_value then null;
+  end;
+
+  insert into public.licenses (user_id, status, starts_at, expires_at)
+  values (current_setting('test.client_id')::uuid, 'active', now(), null)
+  returning id into v_non_expiring_id;
+
+  begin
+    perform public.admin_renew_license(v_non_expiring_id, 30);
+    raise exception 'expected non-expiring renewal to fail';
+  exception when invalid_parameter_value then null;
+  end;
+end;
+$$;
+
+-- Failed mutations are atomic: no audit row survives a rejected duplicate.
+do $$
+declare
+  v_before bigint;
+  v_after bigint;
+begin
+  select count(*) into v_before
+  from public.admin_license_audit
+  where client_user_id = current_setting('test.client_id')::uuid
+    and operation = 'activate';
+
+  begin
+    perform public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
+  exception when unique_violation then null;
+  end;
+
+  select count(*) into v_after
+  from public.admin_license_audit
+  where client_user_id = current_setting('test.client_id')::uuid
+    and operation = 'activate';
+
+  if v_after <> v_before then
+    raise exception 'failed activation left an audit record';
+  end if;
+end;
+$$;
 
 rollback;

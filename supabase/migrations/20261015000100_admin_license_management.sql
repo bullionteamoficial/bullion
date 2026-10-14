@@ -1,7 +1,11 @@
--- Concurrency is enforced by transaction-scoped advisory locks in the RPCs.
--- This legacy index treats elapsed rows with status='active' as current and would
--- prevent a new activation without rewriting license history.
-drop index if exists public.licenses_one_active_per_user_idx;
+-- This migration intentionally preserves licenses_one_active_per_user_idx.
+-- The repository defines it as UNIQUE (user_id) WHERE status = 'active', which
+-- provides database-level protection even when a writer does not use these RPCs.
+-- All three RPCs also take the same transaction-scoped advisory lock, keyed by
+-- user_id, before locking or changing license rows. Direct writes by a table
+-- owner, service role, another SECURITY DEFINER function, or a future privileged
+-- backend can bypass the advisory-lock protocol; the unique index remains the
+-- final guard against duplicate rows whose stored status is 'active'.
 
 create table if not exists public.admin_license_audit (
   id bigint generated always as identity primary key,
@@ -24,6 +28,7 @@ alter table public.admin_license_audit enable row level security;
 revoke all privileges on table public.admin_license_audit from public;
 revoke all privileges on table public.admin_license_audit from anon;
 revoke all privileges on table public.admin_license_audit from authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.licenses from authenticated;
 
 create or replace function public.admin_activate_license(
   p_user_id uuid,
@@ -50,32 +55,31 @@ begin
     raise exception 'duration must be between 1 and 3650 days' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
 
+  -- Match the repository unique index, not only effective access at now().
   if exists (
     select 1
     from public.licenses l
     where l.user_id = p_user_id
       and l.status = 'active'
-      and l.starts_at <= now()
-      and (l.expires_at is null or l.expires_at > now())
   ) then
-    raise exception 'user already has an active license' using errcode = '23505';
+    raise exception 'user already has an active license row; renew it instead' using errcode = '23505';
   end if;
 
   insert into public.licenses (user_id, status, starts_at, expires_at)
-  values (p_user_id, 'active', now(), now() + make_interval(days => p_duration_days))
+  values (
+    p_user_id,
+    'active',
+    pg_catalog.now(),
+    pg_catalog.now() + pg_catalog.make_interval(days => p_duration_days)
+  )
   returning * into v_license;
 
   insert into public.admin_license_audit (
     admin_user_id, client_user_id, license_id, operation, previous_values, new_values
   ) values (
-    v_admin_id,
-    p_user_id,
-    v_license.id,
-    'activate',
-    null,
-    to_jsonb(v_license)
+    v_admin_id, p_user_id, v_license.id, 'activate', null, pg_catalog.to_jsonb(v_license)
   );
 
   return v_license;
@@ -93,6 +97,7 @@ set search_path = ''
 as $$
 declare
   v_admin_id uuid := auth.uid();
+  v_user_id uuid;
   v_previous public.licenses;
   v_license public.licenses;
   v_base timestamptz;
@@ -109,26 +114,37 @@ begin
     raise exception 'duration must be between 1 and 3650 days' using errcode = '22023';
   end if;
 
+  select l.user_id into v_user_id
+  from public.licenses l
+  where l.id = p_license_id;
+
+  if not found then
+    raise exception 'license not found' using errcode = 'P0002';
+  end if;
+
+  -- Every operation locks user first, then the license row, avoiding inversion.
+  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
+
   select l.* into v_previous
   from public.licenses l
   where l.id = p_license_id
+    and l.user_id = v_user_id
   for update;
 
   if not found then
     raise exception 'license not found' using errcode = 'P0002';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended(v_previous.user_id::text, 0));
-
-  if v_previous.status = 'revoked' then
-    raise exception 'revoked licenses cannot be renewed' using errcode = '22023';
+  -- These are the only renewable states in the repository constraint.
+  -- getActiveLicense() recognizes effective access only when status='active',
+  -- starts_at <= now(), and expires_at is null or in the future.
+  if v_previous.status not in ('active', 'expired') then
+    raise exception 'only active or expired licenses can be renewed' using errcode = '22023';
   end if;
 
   if v_previous.expires_at is null then
     raise exception 'licenses without expiration do not require renewal' using errcode = '22023';
   end if;
-
-  v_base := greatest(v_previous.expires_at, now());
 
   if exists (
     select 1
@@ -136,16 +152,16 @@ begin
     where l.user_id = v_previous.user_id
       and l.id <> v_previous.id
       and l.status = 'active'
-      and l.starts_at <= now()
-      and (l.expires_at is null or l.expires_at > now())
   ) then
-    raise exception 'user has another active license' using errcode = '23505';
+    raise exception 'user has another active license row' using errcode = '23505';
   end if;
+
+  v_base := greatest(v_previous.expires_at, pg_catalog.now());
 
   update public.licenses
   set status = 'active',
-      starts_at = least(v_previous.starts_at, now()),
-      expires_at = v_base + make_interval(days => p_duration_days)
+      starts_at = least(v_previous.starts_at, pg_catalog.now()),
+      expires_at = v_base + pg_catalog.make_interval(days => p_duration_days)
   where id = p_license_id
   returning * into v_license;
 
@@ -156,8 +172,8 @@ begin
     v_license.user_id,
     v_license.id,
     'renew',
-    to_jsonb(v_previous),
-    to_jsonb(v_license)
+    pg_catalog.to_jsonb(v_previous),
+    pg_catalog.to_jsonb(v_license)
   );
 
   return v_license;
@@ -175,6 +191,7 @@ set search_path = ''
 as $$
 declare
   v_admin_id uuid := auth.uid();
+  v_user_id uuid;
   v_previous public.licenses;
   v_license public.licenses;
 begin
@@ -186,16 +203,25 @@ begin
     raise exception 'invalid license' using errcode = '22023';
   end if;
 
-  select l.* into v_previous
+  select l.user_id into v_user_id
   from public.licenses l
-  where l.id = p_license_id
-  for update;
+  where l.id = p_license_id;
 
   if not found then
     raise exception 'license not found' using errcode = 'P0002';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended(v_previous.user_id::text, 0));
+  perform pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::text, 0));
+
+  select l.* into v_previous
+  from public.licenses l
+  where l.id = p_license_id
+    and l.user_id = v_user_id
+  for update;
+
+  if not found then
+    raise exception 'license not found' using errcode = 'P0002';
+  end if;
 
   if v_previous.status = 'revoked' then
     raise exception 'license is already revoked' using errcode = '22023';
@@ -213,31 +239,36 @@ begin
     v_license.user_id,
     v_license.id,
     'revoke',
-    to_jsonb(v_previous),
-    to_jsonb(v_license)
+    pg_catalog.to_jsonb(v_previous),
+    pg_catalog.to_jsonb(v_license)
   );
 
   return query
-  select
-    v_license,
-    count(*)::bigint
+  select v_license, count(*)::bigint
   from public.licenses l
   where l.user_id = v_license.user_id
     and l.id <> v_license.id
     and l.status = 'active'
-    and l.starts_at <= now()
-    and (l.expires_at is null or l.expires_at > now());
+    and l.starts_at <= pg_catalog.now()
+    and (l.expires_at is null or l.expires_at > pg_catalog.now());
 end;
 $$;
 
+alter function public.admin_activate_license(uuid, integer) owner to postgres;
+alter function public.admin_renew_license(uuid, integer) owner to postgres;
+alter function public.admin_revoke_license(uuid) owner to postgres;
+
 revoke all on function public.admin_activate_license(uuid, integer) from public;
 revoke all on function public.admin_activate_license(uuid, integer) from anon;
+revoke all on function public.admin_activate_license(uuid, integer) from authenticated;
 grant execute on function public.admin_activate_license(uuid, integer) to authenticated;
 
 revoke all on function public.admin_renew_license(uuid, integer) from public;
 revoke all on function public.admin_renew_license(uuid, integer) from anon;
+revoke all on function public.admin_renew_license(uuid, integer) from authenticated;
 grant execute on function public.admin_renew_license(uuid, integer) to authenticated;
 
 revoke all on function public.admin_revoke_license(uuid) from public;
 revoke all on function public.admin_revoke_license(uuid) from anon;
+revoke all on function public.admin_revoke_license(uuid) from authenticated;
 grant execute on function public.admin_revoke_license(uuid) to authenticated;
