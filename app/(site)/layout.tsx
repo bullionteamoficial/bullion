@@ -1,8 +1,12 @@
+import { createClient } from '@/lib/supabase/server'
 import { Footer } from '@/components/footer'
 import { MobileCtaBar } from '@/components/mobile-cta-bar'
 import { Navbar } from '@/components/navbar'
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const email = user?.email ?? null
   return (
     <div className="pub min-h-screen">
       <a
@@ -11,10 +15,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar initialEmail={email} />
       <main id="main">{children}</main>
       <Footer />
-      <MobileCtaBar />
+      <MobileCtaBar authenticated={Boolean(user)} />
     </div>
   )
 }
