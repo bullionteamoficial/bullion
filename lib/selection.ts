@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useSyncExternalStore } from 'react'
-import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, TELEGRAM_URL } from '@/lib/content'
+import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_X2_PRICE, POWER_MULTIPLIERS, TELEGRAM_URL } from '@/lib/content'
 
 export type NetworkChoice = (typeof NETWORKS)[number]['symbol'] | 'MULTI'
 export type PowerChoice = (typeof POWER_MULTIPLIERS)[number]
@@ -142,7 +142,8 @@ export function buildTelegramLink(selection: Selection, labels: MessageLabels, e
       ? labels.multi
       : sortNetworks(selection.networks).join(', ')
     lines.push(`${labels.networks}: ${names}`)
-    lines.push(`${labels.total}: USD ${networkTotal(selection)}`)
+    lines.push(`${labels.total}: USD ${networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)}`)
+    if (selection.powers.some((power) => power !== 'x2')) lines.push('Other Powers: price on request')
   }
   const powers = sortPowers(selection.powers)
   lines.push(`${labels.powers}: ${powers.length > 0 ? `x1 + ${powers.join(', ')}` : labels.powersNone}`)
