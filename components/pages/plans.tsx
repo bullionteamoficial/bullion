@@ -7,7 +7,7 @@ import { FinalCta } from '@/components/final-cta'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, PageHeader, SectionHeading } from '@/components/section-heading'
-import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, TELEGRAM_URL } from '@/lib/content'
+import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE, TELEGRAM_URL } from '@/lib/content'
 
 function CheckList({ items }: { items: readonly string[] }) {
   return (
@@ -117,6 +117,7 @@ export function PlansPage() {
                       {power === 'x1' ? n.included : power === 'x12' ? p.highest : n.additional}
                     </p>
                     <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{p.powerCards[power]}</p>
+                    {power === 'x2' && <p className="mt-3 text-sm font-bold text-gold">+${POWER_X2_PRICE}{n.perMonth}</p>}
                   </article>
                 </Reveal>
               </li>
