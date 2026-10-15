@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Pause, Play, RotateCw, Wallet } from 'lucide-react'
+import { Activity, Check, Pause, Play, RotateCw, Wallet } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
@@ -53,6 +53,18 @@ export function DashboardPreview() {
               </div>
 
               <div className="space-y-4 p-4 sm:p-5" aria-hidden="true">
+                <div className="rounded-xl border border-gold/20 bg-gold/[0.04] p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs text-gold"><Activity className="size-4 motion-safe:animate-pulse" />{t.nav.language === 'Idioma' ? 'Actividad del software · DEMO' : 'Software activity · DEMO'}</span>
+                    <span className="font-mono text-[0.65rem] text-muted-foreground">BTC · ETH · SOL</span>
+                  </div>
+                  <div className="flex h-12 items-end gap-1 overflow-hidden">
+                    {Array.from({ length: 36 }, (_, i) => (
+                      <span key={i} className="min-w-0 flex-1 origin-bottom rounded-t-sm bg-gold/70 motion-safe:animate-pulse" style={{ height: `${18 + ((i * 37 + 11) % 78)}%`, animationDelay: `${(i % 11) * 130}ms`, animationDuration: `${850 + (i % 7) * 180}ms` }} />
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[0.65rem] text-muted-foreground">{t.nav.language === 'Idioma' ? 'Simulación visual automática. No representa actividad ni resultados reales.' : 'Automatic visual simulation. Does not represent actual activity or results.'}</p>
+                </div>
                 <div className="flex items-center gap-2 text-xs">
                   <span className="text-muted-foreground">{p.status}</span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 font-medium text-emerald-300">
