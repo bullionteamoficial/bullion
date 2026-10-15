@@ -20,7 +20,11 @@ export function ReviewForm({ request, returnTo }: { request: AccessRequest; retu
       </div>
 
       <fieldset className="space-y-2 text-sm text-muted-foreground">
-        <legend className="eyebrow mb-2">Al aprobar</legend>
+        <legend className="eyebrow mb-2">Al aprobar (una sola operación)</legend>
+        <label className="flex items-start gap-2 text-foreground">
+          <input type="checkbox" name="paymentConfirmed" className="mt-1 accent-gold" />
+          <span>Confirmo manualmente que el pago fue recibido (obligatorio para asignar y activar)</span>
+        </label>
         <label className="flex items-start gap-2">
           <input type="checkbox" name="applyRequested" defaultChecked className="mt-1 accent-gold" />
           <span>
@@ -28,8 +32,8 @@ export function ReviewForm({ request, returnTo }: { request: AccessRequest; retu
           </span>
         </label>
         <label className="flex items-start gap-2">
-          <input type="checkbox" name="activate" className="mt-1 accent-gold" />
-          <span>Activar también la licencia por</span>
+          <input type="checkbox" name="activate" defaultChecked className="mt-1 accent-gold" />
+          <span>Activar la licencia por</span>
         </label>
         <div className="flex items-center gap-2 pl-6">
           <label htmlFor={`${id}-days`} className="sr-only">

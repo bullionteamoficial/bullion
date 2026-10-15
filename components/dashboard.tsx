@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
+import { Activity, CheckCircle2, Clock, Gauge } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
@@ -16,17 +16,18 @@ import { SimulationData } from '@/components/simulation-data'
 import { TerminalPanel } from '@/components/terminal-panel'
 import { ToastNotification } from '@/components/toast-notification'
 import { Waveform } from '@/components/waveform'
+import { REQUEST_NOTICES, UpgradeRequestModal } from '@/components/upgrade-request-modal'
 import { useSimulation } from '@/hooks/use-simulation'
+import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
 import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
 import { MAX_EVENTS_PERSISTED } from '@/lib/simulation'
-import { formatClock, formatCount } from '@/lib/utils'
+import { cn, formatClock, formatCount } from '@/lib/utils'
 
 export interface DashboardAccess {
   networks: string[]
   powers: number[]
-  hit_target_usd: number
-  withdrawals_enabled: boolean
-  withdrawals_note: string | null
+  license_expires_at?: string | null
+  request_status?: 'pending' | 'approved' | 'rejected' | null
   show_history: boolean
   allow_export: boolean
   show_terminal: boolean
@@ -35,22 +36,34 @@ export interface DashboardAccess {
 interface DashboardProps {
   username: string
   access?: DashboardAccess
+  requestNotice?: string
   onLogout: () => void
   onClearData: () => void
 }
 
-export function Dashboard({ username, access, onLogout, onClearData }: DashboardProps) {
+function formatExpiry(value: string | null | undefined) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+export function Dashboard({ username, access, requestNotice, onLogout, onClearData }: DashboardProps) {
   const showTerminal = access?.show_terminal ?? true
   const showHistory = access?.show_history ?? true
   const allowExport = access?.allow_export ?? true
-  const withdrawalsEnabled = access?.withdrawals_enabled ?? true
-  const sim = useSimulation()
+  const permissions = useMemo(
+    () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
+    [access],
+  )
+  const sim = useSimulation(permissions)
   const { state } = sim
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
-  const [withdrawId, setWithdrawId] = useState<string | null>(null)
-  const [withdrawAddress, setWithdrawAddress] = useState('')
+  const [lockedItem, setLockedItem] = useState<LockedItem | null>(null)
+  const notice = requestNotice ? REQUEST_NOTICES[requestNotice] : undefined
+  const expiry = formatExpiry(access?.license_expires_at)
 
   const detailEvent = useMemo(
     () => (detailId ? (state.events.find((e) => e.id === detailId) ?? null) : null),
@@ -80,7 +93,23 @@ export function Dashboard({ username, access, onLogout, onClearData }: Dashboard
       <ToastNotification toast={state.toast} />
 
       <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 sm:gap-5 sm:px-6 sm:pt-6">
+        {notice ? (
+          <p
+            role="status"
+            className={cn(
+              'rounded-md border px-4 py-3 text-xs leading-relaxed',
+              notice.tone === 'ok'
+                ? 'border-neon-green/40 bg-neon-green/10 text-neon-green'
+                : 'border-neon-amber/40 bg-neon-amber/10 text-neon-amber',
+            )}
+          >
+            {notice.text}
+          </p>
+        ) : null}
+
         <DashboardHeader
+          permissions={permissions}
+          onRequestLocked={setLockedItem}
           username={username}
           soundEnabled={state.soundEnabled}
           totalEvents={state.totalEvents}
@@ -153,14 +182,12 @@ export function Dashboard({ username, access, onLogout, onClearData }: Dashboard
             aria-label="Tu licencia"
             className="glass-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-[11px] uppercase tracking-widest text-dim"
           >
-            <span>Redes: <span className="text-ink">{access.networks.length > 0 ? access.networks.join(' · ') : 'Todas'}</span></span>
-            <span>Poderes: <span className="text-ink">{access.powers.length > 0 ? access.powers.map((p) => `x${p}`).join(' · ') : 'x1'}</span></span>
-            <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
-            {!withdrawalsEnabled ? (
-              <span className="normal-case tracking-normal text-amber-300">
-                {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
-              </span>
-            ) : null}
+            <span>Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
+            <span>Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
+            {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
+            <span className="normal-case tracking-normal">
+              Actividad simulada de demostración. No representa minería real, saldos ni ganancias.
+            </span>
           </section>
         ) : null}
 
@@ -170,14 +197,8 @@ export function Dashboard({ username, access, onLogout, onClearData }: Dashboard
           <EventHistory
             events={state.events}
             totalEvents={state.totalEvents}
-            totalSimulatedValue={state.totalSimulatedValue}
             onView={setDetailId}
             onToggleReviewed={sim.toggleReviewed}
-            onWithdraw={(id) => {
-              if (!withdrawalsEnabled) return
-              setWithdrawId(id)
-              setWithdrawAddress('')
-            }}
             onExportJson={() => allowExport && exportJson()}
             onExportCsv={() => allowExport && exportCsv()}
           />
@@ -199,42 +220,11 @@ export function Dashboard({ username, access, onLogout, onClearData }: Dashboard
 
       <EventDetailModal event={detailEvent} onClose={() => setDetailId(null)} />
 
-      <Modal
-        open={withdrawId !== null}
-        onClose={() => setWithdrawId(null)}
-        title="Retirar HIT"
-        description="Introduce la dirección de tu wallet externa para solicitar el retiro de este saldo verificado."
-        accent="green"
-        footer={
-          <>
-            <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>Cancelar</NeonButton>
-            <NeonButton
-              tone="green"
-              disabled={withdrawAddress.trim().length < 12}
-              onClick={() => {
-                setWithdrawId(null)
-                setWithdrawAddress('')
-              }}
-            >
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              Confirmar retiro
-            </NeonButton>
-          </>
-        }
-      >
-        <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
-          Dirección cripto
-        </label>
-        <input
-          id="withdraw-address"
-          value={withdrawAddress}
-          onChange={(event) => setWithdrawAddress(event.target.value)}
-          placeholder="Pega aquí la dirección de tu wallet"
-          autoComplete="off"
-          className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
-        />
-        <p className="mt-2 text-[10px] text-dim">Verifica la red y la dirección antes de confirmar.</p>
-      </Modal>
+      <UpgradeRequestModal
+        item={lockedItem}
+        owned={{ networks: permissions.categories, powers: permissions.speeds.filter((s) => s !== 1) }}
+        onClose={() => setLockedItem(null)}
+      />
 
       <SettingsModal
         open={settingsOpen}

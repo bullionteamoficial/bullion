@@ -17,6 +17,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing: 'No se encontró el registro. Puede que ya haya cambiado; recarga la página.',
   reviewed: 'Esta solicitud ya fue revisada por otro administrador.',
   past_date: 'La fecha de vigencia debe estar en el futuro.',
+  payment_unconfirmed: 'Confirma manualmente que el pago fue recibido antes de asignar redes y poderes o activar la licencia.',
   invalid: 'Los datos enviados no son válidos. Revisa los campos e inténtalo de nuevo.',
   unknown: 'No se pudo completar la acción. No se guardó ningún cambio; inténtalo de nuevo.',
 }

@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react'
 
 import { Modal } from '@/components/modal'
 import { NeonButton } from '@/components/neon-button'
-import { CATEGORIES, formatAmount } from '@/lib/simulation'
+import { CATEGORIES } from '@/lib/simulation'
 import type { SimEvent } from '@/lib/types'
-import { STATUS_BADGE, STATUS_LABEL, cn, formatDateTime, formatUsd } from '@/lib/utils'
+import { STATUS_BADGE, STATUS_LABEL, cn, formatDateTime } from '@/lib/utils'
 
 interface EventDetailModalProps {
   event: SimEvent | null
@@ -38,8 +38,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
         { label: 'Categoría', value: event.category },
         { label: 'ID de HIT', value: event.id },
         { label: 'Marca de tiempo', value: formatDateTime(event.timestamp) },
-        { label: 'Cantidad', value: formatAmount(event.amount, event.category) },
-        { label: 'Valor', value: formatUsd(event.value) },
+        { label: 'Tipo', value: 'Evento simulado' },
       ]
     : []
 

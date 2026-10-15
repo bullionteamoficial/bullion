@@ -156,13 +156,18 @@ export async function reviewRequestAction(formData: FormData) {
 
   const approve = decision === 'approve'
   const days = integer(formData, 'days', 1, 3650) ?? 30
+  const applyRequested = approve && formData.get('applyRequested') === 'on'
+  const activate = approve && formData.get('activate') === 'on'
+  if ((applyRequested || activate) && formData.get('paymentConfirmed') !== 'on') {
+    finish(back, { error: 'payment_unconfirmed' })
+  }
   const supabase = await createClient()
   const { error } = await supabase.rpc('admin_review_request', {
     p_request_id: requestId,
     p_decision: decision,
     p_note: text(formData, 'note', 500),
-    p_apply_requested: approve && formData.get('applyRequested') === 'on',
-    p_activate: approve && formData.get('activate') === 'on',
+    p_apply_requested: applyRequested,
+    p_activate: activate,
     p_duration_days: days,
   })
   finish(back, error ? { error: errorKey(error) } : { ok: approve ? 'request_approved' : 'request_rejected' })

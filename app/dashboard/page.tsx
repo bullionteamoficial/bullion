@@ -20,5 +20,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
     return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} />
   }
 
-  return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} access={access} />
+  return (
+    <DashboardAuthShell
+      email={authenticatedUser.email ?? 'Bullion user'}
+      access={{
+        networks: access.networks,
+        powers: access.powers,
+        license_expires_at: access.license_expires_at,
+        request_status: access.request_status,
+        show_history: access.show_history,
+        allow_export: access.allow_export,
+        show_terminal: access.show_terminal,
+      }}
+      requestNotice={request}
+    />
+  )
 }

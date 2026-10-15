@@ -3,10 +3,13 @@ import { Hexagon, LogOut, Settings, ShieldCheck, User, Volume2, VolumeX } from '
 import { CategorySelector } from '@/components/category-selector'
 import { NeonButton } from '@/components/neon-button'
 import { SpeedSelector } from '@/components/speed-selector'
+import type { LockedItem, Permissions } from '@/lib/dashboard-permissions'
 import type { CategoryId, SpeedMultiplier } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface DashboardHeaderProps {
+  permissions: Permissions
+  onRequestLocked: (item: LockedItem) => void
   username: string
   soundEnabled: boolean
   totalEvents: number
@@ -20,6 +23,8 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({
+  permissions,
+  onRequestLocked,
   username,
   soundEnabled,
   totalEvents,
@@ -104,7 +109,12 @@ export function DashboardHeader({
 
         <div className="space-y-2">
           <p className="text-[10px] uppercase tracking-widest text-dim">Categorías</p>
-          <CategorySelector active={activeCategories} onToggle={onToggleCategory} />
+          <CategorySelector
+            active={activeCategories}
+            allowed={permissions.categories}
+            onToggle={onToggleCategory}
+            onRequestLocked={onRequestLocked}
+          />
         </div>
 
         <div className="space-y-2">
@@ -115,7 +125,12 @@ export function DashboardHeader({
               SYSTEM ONLINE
             </span>
           </div>
-          <SpeedSelector speed={speed} onChange={onSpeedChange} />
+          <SpeedSelector
+            speed={speed}
+            allowed={permissions.speeds}
+            onChange={onSpeedChange}
+            onRequestLocked={onRequestLocked}
+          />
         </div>
       </div>
     </header>

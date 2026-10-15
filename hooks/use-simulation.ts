@@ -11,9 +11,9 @@ import {
   buildEvent,
   computeProcessRate,
   createEventSeed,
-  formatAmount,
   type EventSeed,
 } from '@/lib/simulation'
+import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
 import {
   createDefaultDemoState,
   loadDemoState,
@@ -49,9 +49,11 @@ export interface SimState {
   toast: ToastData | null
   cue: SoundCue | null
   seq: number
+  permissions: Permissions
 }
 
 type Action =
+  | { type: 'applyPermissions'; permissions: Permissions }
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
   | { type: 'reset' }
@@ -93,8 +95,35 @@ function withLines(
   }
 }
 
-function createInitialState(persisted: DemoState): SimState {
+function clampToPermissions(state: SimState, permissions: Permissions): SimState {
+  const allowed = state.activeCategories.filter((id) => permissions.categories.includes(id))
+  const activeCategories = allowed.length > 0 ? allowed : permissions.categories.slice(0, 1)
+  const speed = permissions.speeds.includes(state.speed) ? state.speed : 1
+  const status =
+    activeCategories.length === 0 && state.status === 'running' ? 'paused' : state.status
+  const unchanged =
+    speed === state.speed &&
+    status === state.status &&
+    activeCategories.join() === state.activeCategories.join() &&
+    samePermissions(state.permissions, permissions)
+  if (unchanged) return state
   return {
+    ...state,
+    permissions,
+    activeCategories,
+    speed,
+    status,
+    processRate: status === 'running' ? computeProcessRate(speed, 0.5) : 0,
+  }
+}
+
+function createInitialState(persisted: DemoState, permissions: Permissions): SimState {
+  return clampToPermissions(buildInitialState(persisted, permissions), permissions)
+}
+
+function buildInitialState(persisted: DemoState, permissions: Permissions): SimState {
+  return {
+    permissions,
     status: 'idle',
     speed: persisted.speed,
     activeCategories: persisted.activeCategories,
@@ -119,14 +148,17 @@ function createInitialState(persisted: DemoState): SimState {
   }
 }
 
-function lazyInit(): SimState {
-  return createInitialState(loadDemoState() ?? createDefaultDemoState())
+function lazyInit(permissions: Permissions): SimState {
+  return createInitialState(loadDemoState() ?? createDefaultDemoState(), permissions)
 }
 
 function reducer(state: SimState, action: Action): SimState {
   switch (action.type) {
+    case 'applyPermissions':
+      return clampToPermissions(state, action.permissions)
+
     case 'start': {
-      if (state.status === 'running') return state
+      if (state.status === 'running' || state.activeCategories.length === 0) return state
       const resuming = state.status === 'paused'
       const next: SimState = {
         ...state,
@@ -159,12 +191,15 @@ function reducer(state: SimState, action: Action): SimState {
 
     case 'reset': {
       const fresh = createDefaultDemoState()
-      return createInitialState({
-        ...fresh,
-        activeCategories: state.activeCategories,
-        speed: state.speed,
-        soundEnabled: state.soundEnabled,
-      })
+      return createInitialState(
+        {
+          ...fresh,
+          activeCategories: state.activeCategories,
+          speed: state.speed,
+          soundEnabled: state.soundEnabled,
+        },
+        state.permissions,
+      )
     }
 
     case 'second': {
@@ -173,7 +208,7 @@ function reducer(state: SimState, action: Action): SimState {
     }
 
     case 'tick': {
-      if (state.status !== 'running') return state
+      if (state.status !== 'running' || state.activeCategories.length === 0) return state
       const { seed, now } = action
       const entries: Array<{ tone: TerminalTone; text: string }> = []
       let validAdd = 0
@@ -203,7 +238,7 @@ function reducer(state: SimState, action: Action): SimState {
           valueAdd += event.value
           entries.push({
             tone: 'green',
-            text: `✓ HIT VALIDATED [${event.category}] ${shortId(event.id)} | ${formatAmount(event.amount, event.category)}`,
+            text: `✓ HIT VALIDATED [${event.category}] ${shortId(event.id)}`,
           })
           if (outcome.cue !== 'error') outcome.cue = 'event'
           if (event.important) {
@@ -211,7 +246,7 @@ function reducer(state: SimState, action: Action): SimState {
             toast = {
               id: seq,
               title: 'HIT VALIDATED',
-              detail: formatAmount(event.amount, event.category),
+              detail: `Evento simulado · ${event.category}`,
               eventId: maskId(event.id),
             }
           }
@@ -251,6 +286,7 @@ function reducer(state: SimState, action: Action): SimState {
     }
 
     case 'toggleCategory': {
+      if (!state.permissions.categories.includes(action.id)) return state
       const active = state.activeCategories
       if (active.includes(action.id)) {
         if (active.length === 1) {
@@ -274,7 +310,7 @@ function reducer(state: SimState, action: Action): SimState {
     }
 
     case 'setSpeed': {
-      if (state.speed === action.speed) return state
+      if (state.speed === action.speed || !state.permissions.speeds.includes(action.speed)) return state
       const next: SimState = {
         ...state,
         speed: action.speed,
@@ -327,14 +363,18 @@ function toPersisted(state: SimState): DemoState {
 
 const PERSIST_INTERVAL_MS = 1500
 
-export function useSimulation() {
-  const [state, dispatch] = useReducer(reducer, undefined, lazyInit)
+export function useSimulation(permissions: Permissions = ALL_PERMISSIONS) {
+  const [state, dispatch] = useReducer(reducer, permissions, lazyInit)
   const { play } = useSound(state.soundEnabled)
 
   const stateRef = useRef(state)
   useEffect(() => {
     stateRef.current = state
   }, [state])
+
+  useEffect(() => {
+    dispatch({ type: 'applyPermissions', permissions })
+  }, [permissions])
 
   const isRunning = state.status === 'running'
   const isPaused = state.status === 'paused'
@@ -379,6 +419,7 @@ export function useSimulation() {
   }, [cueId])
 
   const start = useCallback(() => {
+    if (stateRef.current.activeCategories.length === 0) return
     dispatch({ type: 'start', now: Date.now() })
     play('start')
   }, [play])
