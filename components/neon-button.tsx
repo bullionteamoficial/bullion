@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 const neonButton = cva(
-  'min-h-11 rounded-md border font-mono font-semibold uppercase tracking-[0.12em] transition-all duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] focus-visible:border-current focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,currentColor_25%,transparent)] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none',
+  'min-h-11 rounded-lg border font-mono font-semibold uppercase tracking-[0.12em] transition-all duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] focus-visible:border-current focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,currentColor_25%,transparent)] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none',
   {
     variants: {
       tone: {

@@ -34,7 +34,7 @@ export function MetricCard({
 }: MetricCardProps) {
   return (
     <article
-      className={cn('glass-panel hover-lift animate-enter p-4', ACCENT_PANEL[accent], className)}
+      className={cn('dashboard-card glass-panel hover-lift animate-enter p-4 sm:p-5', ACCENT_PANEL[accent], className)}
       style={{ animationDelay: `${index * 70}ms` }}
     >
       <header className="flex items-center justify-between gap-2">
@@ -54,7 +54,7 @@ export function MetricCard({
       <p
         key={value}
         className={cn(
-          'animate-value-flash mt-3 truncate font-display text-xl font-bold tabular-nums sm:text-2xl',
+          'animate-value-flash mt-4 truncate font-display text-[1.65rem] font-bold leading-none tabular-nums sm:text-2xl',
           ACCENT_TEXT[accent],
           'text-glow',
         )}

@@ -30,9 +30,9 @@ export function ActivityMonitor({
   return (
     <section
       aria-labelledby="monitor-title"
-      className="glass-panel animate-enter flex flex-col [--panel-accent:var(--bullion-cyan)]"
+      className="dashboard-card glass-panel animate-enter flex flex-col [--panel-accent:var(--bullion-cyan)]"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.015] px-4 py-3.5">
         <h2
           id="monitor-title"
           className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-cyan"
@@ -56,7 +56,7 @@ export function ActivityMonitor({
               style={{ ['--cat' as string]: def.colorVar }}
             >
               <span
-                className="rounded border px-2 py-1 text-center text-xs font-bold tracking-widest transition-shadow duration-500"
+                className="rounded-md border px-2.5 py-1.5 text-center text-xs font-bold tracking-widest transition-shadow duration-500"
                 style={{
                   color: def.colorVar,
                   borderColor: `color-mix(in oklab, ${def.colorVar} 40%, transparent)`,
@@ -85,7 +85,7 @@ export function ActivityMonitor({
                 aria-hidden="true"
               />
               <span className="col-span-3 text-[10px] uppercase tracking-widest text-dim sm:hidden">
-                {def.tag} · {counts[id]} HITSENTOS
+                {def.tag} · {counts[id]} HITS
               </span>
             </li>
           )

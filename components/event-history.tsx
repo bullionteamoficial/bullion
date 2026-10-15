@@ -29,7 +29,7 @@ export function EventHistory({
   return (
     <section
       aria-labelledby="hits-title"
-      className="glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-green)]"
+      className="dashboard-card glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-green)]"
     >
       <header className="flex flex-col gap-4 border-b border-white/10 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -75,7 +75,7 @@ export function EventHistory({
           </p>
         </div>
       ) : (
-        <div className="grid max-h-[40rem] gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="dashboard-history grid max-h-[40rem] gap-3 overflow-y-auto p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
           {events.map((event) => (
             <EventCard
               key={event.id}

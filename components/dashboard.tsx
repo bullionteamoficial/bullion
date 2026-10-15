@@ -98,7 +98,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
     <>
       <ToastNotification toast={state.toast} />
 
-      <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 sm:gap-5 sm:px-6 sm:pt-6">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 sm:gap-5 sm:px-6 sm:pt-6">
         {notice ? (
           <p
             role="status"

@@ -23,7 +23,7 @@ export const EventCard = memo(function EventCard({
 
   return (
     <article
-      className="hover-lift animate-event-in rounded-lg border bg-black/30 p-4"
+      className="dashboard-event-card hover-lift animate-event-in rounded-xl border bg-black/25 p-4"
       style={{
         borderColor: `color-mix(in oklab, ${def.colorVar} 28%, transparent)`,
         boxShadow: `inset 0 0 24px -16px ${def.colorVar}`,

@@ -38,7 +38,7 @@ export function TerminalPanel({ lines, isRunning }: TerminalPanelProps) {
   return (
     <section
       aria-labelledby="terminal-title"
-      className="glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-cyan)]"
+      className="dashboard-card glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-cyan)]"
     >
       <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <h2
@@ -64,7 +64,7 @@ export function TerminalPanel({ lines, isRunning }: TerminalPanelProps) {
         role="log"
         aria-label="Registro de actividad del sistema"
         tabIndex={0}
-        className="h-64 scroll-smooth space-y-0.5 overflow-y-auto bg-black/40 p-4 text-xs sm:h-80"
+        className="dashboard-terminal h-64 scroll-smooth space-y-0.5 overflow-y-auto bg-black/45 p-4 text-xs sm:h-80"
       >
         {lines.map((line) => (
           <TerminalRow key={line.id} line={line} />

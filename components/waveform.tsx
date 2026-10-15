@@ -24,7 +24,7 @@ export function Waveform({ status, speed }: WaveformProps) {
     if (!canvas || !ctx) return
 
     const styles = getComputedStyle(document.documentElement)
-    const cyan = styles.getPropertyValue('--bullion-cyan').trim() || '#00f0ff'
+    const cyan = styles.getPropertyValue('--bullion-cyan').trim() || '#00d7e9'
     const green = styles.getPropertyValue('--bullion-green').trim() || '#00ff66'
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const target = status === 'idle' ? IDLE_AMPLITUDE : RUNNING_AMPLITUDE
@@ -76,7 +76,7 @@ export function Waveform({ status, speed }: WaveformProps) {
       const { width, height } = sizeRef.current
       ctx.clearRect(0, 0, width, height)
 
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.07)'
+      ctx.strokeStyle = 'rgba(0, 215, 233, 0.07)'
       ctx.lineWidth = 1
       for (let i = 1; i < 4; i += 1) {
         const y = Math.round((height / 4) * i) + 0.5

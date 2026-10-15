@@ -25,7 +25,7 @@ export function SimulationControls({
   return (
     <nav
       aria-label="Controles del proceso"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neon-cyan/20 bg-void/85 backdrop-blur-xl"
+      className="dashboard-controls fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-void/90 backdrop-blur-xl"
     >
       <div className="mx-auto grid max-w-[1400px] grid-cols-3 gap-2 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-6">
         <NeonButton tone="green" size="lg" disabled={status !== 'idle'} onClick={onStart}>

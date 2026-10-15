@@ -37,7 +37,7 @@ export function DashboardHeader({
   onLogout,
 }: DashboardHeaderProps) {
   return (
-    <header className="glass-panel animate-enter p-4 sm:p-5">
+    <header className="dashboard-card glass-panel animate-enter p-4 sm:p-5 lg:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 shadow-[0_0_24px_-6px_var(--bullion-cyan)]">
@@ -96,7 +96,7 @@ export function DashboardHeader({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 border-t border-white/10 pt-4 xl:grid-cols-[auto_1fr_auto] xl:items-center">
+      <div className="mt-6 grid gap-5 border-t border-white/[0.08] pt-5 xl:grid-cols-[auto_1fr_auto] xl:items-end">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-dim">Total HITS</p>
           <p
