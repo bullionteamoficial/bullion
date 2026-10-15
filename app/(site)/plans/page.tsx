@@ -4,7 +4,7 @@ import { PlansPage } from '@/components/pages/plans'
 export const metadata: Metadata = {
   title: 'Plans & Powers',
   description:
-    'Six Networks from $40/month with Power x1 included, Multi-Chain for $200/month, and optional Powers x2, x4, x8 and x12.',
+    'Six Networks from $99/month with Power x1 included, Multi-Chain for $495/month, Power x2 for an additional $500/month, and optional x4, x8 and x12.',
 }
 
 export default function Page() {
