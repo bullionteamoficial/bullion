@@ -101,7 +101,8 @@ case "$MODE" in
   verify)
     require_connection
     psql_prod -f "$SQL_DIR/90_verify.sql"
-    run_check post
+    mkdir -p "$OUTPUT_DIR"
+    psql_prod -f "$SQL_DIR/inventory.sql" | tee "$OUTPUT_DIR/inventory-post.txt"
     log "verification finished"
     ;;
   apply)
@@ -116,7 +117,8 @@ case "$MODE" in
     psql_prod --single-transaction -f "$OUTPUT_DIR/bundle.sql" | tee "$OUTPUT_DIR/apply-output.txt"
     log "applied; running post-migration verification"
     psql_prod -f "$SQL_DIR/90_verify.sql"
-    run_check post
+    mkdir -p "$OUTPUT_DIR"
+    psql_prod -f "$SQL_DIR/inventory.sql" | tee "$OUTPUT_DIR/inventory-post.txt"
     log "migration finished successfully (bundle sha256 $BUNDLE_SHA)"
     ;;
   *)
