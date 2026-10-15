@@ -3,9 +3,9 @@ import { redirect } from 'next/navigation'
 import { DashboardAuthShell } from '@/components/dashboard-auth-shell'
 import { LicenseRequired } from '@/components/license-required'
 import { createClient } from '@/lib/supabase/server'
-import { getActiveLicense } from '@/lib/supabase/license'
+import { getMyAccess } from '@/lib/supabase/my-access'
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
@@ -14,8 +14,28 @@ export default async function Page() {
   }
 
   const authenticatedUser = user!
-  const { license } = await getActiveLicense(supabase, authenticatedUser.id)
-  if (!license) return <LicenseRequired email={authenticatedUser.email} />
+  const [access, { request }] = await Promise.all([getMyAccess(), searchParams])
 
-  return <DashboardAuthShell email={authenticatedUser.email ?? 'Bullion user'} />
+  if (access?.access_state !== 'active') {
+    return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} />
+  }
+
+  return (
+    <DashboardAuthShell
+      email={authenticatedUser.email ?? 'Bullion user'}
+      access={{
+        networks: access.networks,
+        powers: access.powers,
+        hit_target_usd: access.hit_target_usd,
+        withdrawals_enabled: access.withdrawals_enabled,
+        withdrawals_note: access.withdrawals_note,
+        license_expires_at: access.license_expires_at,
+        request_status: access.request_status,
+        show_history: access.show_history,
+        allow_export: access.allow_export,
+        show_terminal: access.show_terminal,
+      }}
+      requestNotice={request}
+    />
+  )
 }

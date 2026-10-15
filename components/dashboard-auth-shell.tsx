@@ -1,16 +1,47 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Dashboard } from '@/components/dashboard'
+import { useEffect } from 'react'
+import { Dashboard, type DashboardAccess } from '@/components/dashboard'
 import { createClient } from '@/lib/supabase/client'
 
-export function DashboardAuthShell({ email }: { email: string }) {
+const REFRESH_INTERVAL_MS = 60_000
+
+interface DashboardAuthShellProps {
+  email: string
+  access: DashboardAccess
+  requestNotice?: string
+}
+
+export function DashboardAuthShell({ email, access, requestNotice }: DashboardAuthShellProps) {
   const router = useRouter()
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') router.refresh()
+    }
+    const timer = window.setInterval(refresh, REFRESH_INTERVAL_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [router])
+
   async function logout() {
     const supabase = createClient()
     await supabase.auth.signOut()
     router.replace('/login')
     router.refresh()
   }
-  return <Dashboard username={email} onLogout={logout} onClearData={() => undefined} />
+
+  return (
+    <Dashboard
+      username={email}
+      access={access}
+      requestNotice={requestNotice}
+      onLogout={logout}
+      onClearData={() => undefined}
+    />
+  )
 }

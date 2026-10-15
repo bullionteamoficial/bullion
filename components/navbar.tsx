@@ -14,7 +14,7 @@ export function BullionWordmark({ className = '' }: { className?: string }) {
       <span
         aria-hidden="true"
         className="relative inline-block h-3.5 w-5 [clip-path:polygon(18%_0,82%_0,100%_100%,0_100%)]"
-        style={{ backgroundImage: 'linear-gradient(135deg, #f7e3a6 0%, #d4ab5a 50%, #8b6a26 100%)' }}
+        style={{ backgroundImage: 'linear-gradient(135deg, #f4e1a8 0%, #d6af62 50%, #8c6d2c 100%)' }}
       />
       <span className="font-display text-[0.95rem] font-extrabold tracking-[0.32em] text-foreground">BULLION</span>
     </span>
@@ -75,7 +75,9 @@ export function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open ? 'border-b border-white/[0.07] bg-background/90 backdrop-blur-xl' : 'border-b border-transparent'
+        scrolled || open
+          ? 'border-b border-white/[0.07] bg-background/85 shadow-[0_10px_30px_-20px_rgb(0_0_0_/_0.9)] backdrop-blur-xl'
+          : 'border-b border-transparent'
       }`}
     >
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
@@ -89,8 +91,8 @@ export function Navbar() {
               <Link
                 href={link.href}
                 aria-current={pathname === link.href ? 'page' : undefined}
-                className={`text-sm transition-colors hover:text-foreground ${
-                  pathname === link.href ? 'text-foreground' : 'text-muted-foreground'
+                className={`relative py-2 text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-300 hover:text-foreground hover:after:scale-x-100 ${
+                  pathname === link.href ? 'text-foreground after:scale-x-100' : 'text-muted-foreground after:scale-x-0'
                 }`}
               >
                 {link.label}

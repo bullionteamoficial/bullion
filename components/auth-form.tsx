@@ -63,7 +63,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
       <main className="mx-auto grid max-w-6xl gap-6 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1fr_0.85fr] lg:items-stretch lg:pt-12">
         {sentTo ? (
-          <div className="card-premium order-1 rounded-2xl p-7 sm:p-10">
+          <div className="card-premium card-static order-1 rounded-2xl p-7 sm:p-10">
             <span className="flex size-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold">
               <MailCheck className="size-6" aria-hidden="true" />
             </span>
@@ -100,7 +100,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             </div>
           </div>
         ) : (
-        <div className="card-premium order-1 rounded-2xl p-7 sm:p-10">
+        <div className="card-premium card-static order-1 rounded-2xl p-7 shadow-[0_30px_80px_-50px_rgb(214_175_98_/_0.35)] sm:p-10">
           <p className="eyebrow">{isLogin ? a.loginEyebrow : a.registerEyebrow}</p>
           <h1 className="font-display mt-4 text-3xl font-bold text-foreground">
             {isLogin ? a.loginTitle : a.registerTitle}
@@ -175,7 +175,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         )}
 
         {!isLogin && (
-          <aside className="order-2 rounded-2xl border border-white/[0.08] bg-surface/60 p-7 sm:p-10" aria-labelledby="auth-panel-title">
+          <aside className="order-2 rounded-2xl border border-white/[0.07] bg-surface/60 p-7 backdrop-blur sm:p-10" aria-labelledby="auth-panel-title">
             <p className="eyebrow">{a.panelEyebrow}</p>
             <h2 id="auth-panel-title" className="font-display mt-4 text-2xl font-bold text-foreground text-balance">
               {a.panelTitle}

@@ -56,8 +56,8 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                         aria-pressed={active}
                         disabled={isMulti}
                         onClick={() => toggleNetwork(net.symbol)}
-                        className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                          active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/[0.08] bg-surface/60 hover:border-white/20'
+                        className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                          active ? 'border-gold/60 bg-gold/[0.08] shadow-[0_0_0_1px_rgb(214_175_98_/_0.16),0_14px_32px_-20px_rgb(214_175_98_/_0.55)]' : 'border-white/[0.08] bg-surface/60 hover:-translate-y-0.5 hover:border-gold/30 hover:bg-white/[0.03]'
                         }`}
                       >
                         <span
@@ -133,8 +133,8 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                         type="button"
                         aria-pressed={active}
                         onClick={() => togglePower(power)}
-                        className={`flex h-full w-full flex-col rounded-2xl border p-4 text-left transition-colors ${
-                          active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/[0.08] bg-surface/60 hover:border-white/20'
+                        className={`flex h-full w-full flex-col rounded-2xl border p-4 text-left transition-all duration-200 ${
+                          active ? 'border-gold/60 bg-gold/[0.08] shadow-[0_0_0_1px_rgb(214_175_98_/_0.16),0_14px_32px_-20px_rgb(214_175_98_/_0.55)]' : 'border-white/[0.08] bg-surface/60 hover:-translate-y-0.5 hover:border-gold/30 hover:bg-white/[0.03]'
                         }`}
                       >
                         <span className="flex items-center justify-between">

@@ -1,0 +1,51 @@
+-- MANUAL TWO-SESSION TEST. Run only on an isolated Supabase branch.
+-- Use a disposable confirmed admin and client. Never run in Production.
+-- Apply the migration first, then set test.admin_id and test.client_id in BOTH sessions.
+-- Ensure the disposable client has no license row with status='active'.
+
+-- SESSION A
+-- begin;
+-- select set_config(
+--   'request.jwt.claims',
+--   json_build_object('sub', current_setting('test.admin_id'), 'role', 'authenticated')::text,
+--   true
+-- );
+-- select public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
+-- Keep this transaction open until Session B is blocked, then commit.
+-- commit;
+
+-- SESSION B (start while Session A remains open)
+-- begin;
+-- select set_config(
+--   'request.jwt.claims',
+--   json_build_object('sub', current_setting('test.admin_id'), 'role', 'authenticated')::text,
+--   true
+-- );
+-- select public.admin_activate_license(current_setting('test.client_id')::uuid, 30);
+-- Expected: this waits for Session A, then fails with unique_violation.
+-- rollback;
+
+-- VERIFY in either session after A commits and B rolls back:
+-- select count(*) as active_rows
+-- from public.licenses
+-- where user_id = current_setting('test.client_id')::uuid
+--   and status = 'active';
+-- Expected: 1.
+--
+-- select count(*) as activation_audits
+-- from public.admin_license_audit
+-- where client_user_id = current_setting('test.client_id')::uuid
+--   and operation = 'activate';
+-- Expected: 1.
+--
+-- ELAPSED ACTIVE VARIANT:
+-- Replace the cleanup precondition with one historical row whose status remains
+-- 'active', starts_at is in the past, and expires_at is in the past. Repeat the
+-- simultaneous activation calls. Session A must normalize that row to 'expired',
+-- add one 'expire' audit and one new active license. Session B must wait, then fail
+-- with unique_violation. Verify: exactly one stored active row, the historical row
+-- remains with status='expired', one expire audit, and one activation audit.
+--
+-- Repeat the same interleaving with renew/renew and renew/revoke calls for the
+-- same license. Session B must wait at the per-user advisory lock. Operations
+-- then serialize in lock order: advisory user lock first, license row lock second.

@@ -43,41 +43,41 @@
 /* Paleta BULLION: editar aquí para re-tematizar toda la aplicación. */
 :root {
   color-scheme: dark;
-  --bullion-void: #030407;
-  --bullion-panel: rgba(8, 14, 26, 0.72);
-  --bullion-cyan: #00f0ff;
+  --bullion-void: #050608;
+  --bullion-panel: rgba(16, 18, 24, 0.78);
+  --bullion-cyan: #00d7e9;
   --bullion-green: #00ff66;
   --bullion-amber: #ffb000;
   --bullion-red: #ff1a4b;
   --bullion-purple: #9d00ff;
-  --bullion-ink: #eaf2ff;
-  --bullion-slate: #8a9bb8;
+  --bullion-ink: #eef1f5;
+  --bullion-slate: #8e96a5;
 
   --cat-btc: #ffb000;
   --cat-eth: #b65cff;
-  --cat-ltc: #00f0ff;
+  --cat-ltc: #00d7e9;
   --cat-doge: #ffd84d;
   --cat-sol: #00ff66;
   --cat-xmr: #ff5c7c;
 
-  --background: #030407;
-  --foreground: #eaf2ff;
-  --card: #060c18;
-  --card-foreground: #eaf2ff;
-  --popover: #060c18;
-  --popover-foreground: #eaf2ff;
-  --primary: #00f0ff;
-  --primary-foreground: #030407;
-  --secondary: #0a1424;
-  --secondary-foreground: #eaf2ff;
-  --muted: #0a1424;
-  --muted-foreground: #8a9bb8;
-  --accent: #0a1424;
-  --accent-foreground: #eaf2ff;
+  --background: #050608;
+  --foreground: #eef1f5;
+  --card: #0b0d11;
+  --card-foreground: #eef1f5;
+  --popover: #0b0d11;
+  --popover-foreground: #eef1f5;
+  --primary: #00d7e9;
+  --primary-foreground: #050608;
+  --secondary: #12151b;
+  --secondary-foreground: #eef1f5;
+  --muted: #12151b;
+  --muted-foreground: #8e96a5;
+  --accent: #12151b;
+  --accent-foreground: #eef1f5;
   --destructive: #ff1a4b;
-  --border: rgba(0, 240, 255, 0.18);
-  --input: rgba(0, 240, 255, 0.18);
-  --ring: #00f0ff;
+  --border: rgba(0, 215, 233, 0.16);
+  --input: rgba(0, 215, 233, 0.16);
+  --ring: #00d7e9;
   --radius: 0.75rem;
 }
 
@@ -118,12 +118,11 @@
   .bg-tech-grid {
     background-color: var(--bullion-void);
     background-image:
-      radial-gradient(ellipse 60% 45% at 15% 0%, rgba(0, 240, 255, 0.09), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 90% 10%, rgba(157, 0, 255, 0.08), transparent 70%),
-      radial-gradient(ellipse 60% 50% at 50% 110%, rgba(0, 255, 102, 0.06), transparent 70%),
-      linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-    background-size: auto, auto, auto, 44px 44px, 44px 44px;
+      radial-gradient(ellipse 60% 42% at 12% 0%, rgba(0, 215, 233, 0.07), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 95% 0%, rgba(214, 175, 98, 0.035), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
   }
 
   .crt-lines {
@@ -140,14 +139,14 @@
   .glass-panel {
     --accent-glow: var(--panel-accent, var(--bullion-cyan));
     position: relative;
-    background: linear-gradient(180deg, rgba(10, 18, 32, 0.78), rgba(5, 9, 18, 0.72));
-    border: 1px solid color-mix(in oklab, var(--accent-glow) 24%, transparent);
-    border-radius: 0.75rem;
+    background: linear-gradient(180deg, rgba(22, 24, 30, 0.84), rgba(11, 12, 16, 0.8));
+    border: 1px solid color-mix(in oklab, var(--accent-glow) 17%, rgba(255, 255, 255, 0.05));
+    border-radius: 0.875rem;
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow:
-      inset 0 0 28px color-mix(in oklab, var(--accent-glow) 5%, transparent),
-      0 10px 40px -20px color-mix(in oklab, var(--accent-glow) 40%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.035),
+      0 14px 36px -24px rgba(0, 0, 0, 0.9);
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease,
@@ -163,14 +162,14 @@
   }
   @media (hover: hover) {
     .hover-lift:hover {
-      translate: 0 -2px;
-      filter: brightness(1.08);
+      translate: 0 -1px;
+      filter: brightness(1.04);
     }
     .glass-panel.hover-lift:hover {
-      border-color: color-mix(in oklab, var(--accent-glow) 45%, transparent);
+      border-color: color-mix(in oklab, var(--accent-glow) 38%, transparent);
       box-shadow:
-        inset 0 0 28px color-mix(in oklab, var(--accent-glow) 8%, transparent),
-        0 14px 44px -18px color-mix(in oklab, var(--accent-glow) 55%, transparent);
+        inset 0 1px 0 rgba(255, 255, 255, 0.045),
+        0 16px 40px -22px color-mix(in oklab, var(--accent-glow) 38%, rgba(0, 0, 0, 0.8));
     }
   }
 
@@ -185,12 +184,12 @@
       color-mix(in oklab, var(--accent-glow) 70%, transparent),
       transparent
     );
-    opacity: 0.7;
+    opacity: 0.45;
     pointer-events: none;
   }
 
   .text-glow {
-    text-shadow: 0 0 12px color-mix(in oklab, currentColor 55%, transparent);
+    text-shadow: 0 0 14px color-mix(in oklab, currentColor 28%, transparent);
   }
 
   .led {

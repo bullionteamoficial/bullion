@@ -4,15 +4,24 @@ import Link from 'next/link'
 import { Check, Clock, Send } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
+import { RequestAccessPanel } from '@/components/request-access-panel'
 import { SelectionSummary } from '@/components/selection-summary'
 import { trackCta } from '@/lib/analytics'
 import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
+import type { MyAccess } from '@/lib/supabase/my-access'
 
-export function LicenseRequired({ email }: { email?: string }) {
-  const { t } = useLanguage()
+const STATE_LABELS = {
+  en: { pending: 'Request under review', approved: 'Approved, awaiting activation', rejected: 'Request not approved', expired: 'License expired', revoked: 'License revoked' },
+  es: { pending: 'Solicitud en revisión', approved: 'Aprobado, pendiente de activación', rejected: 'Solicitud no aprobada', expired: 'Licencia vencida', revoked: 'Licencia revocada' },
+} as const
+
+export function LicenseRequired({ email, access, notice }: { email?: string; access?: MyAccess | null; notice?: string }) {
+  const { t, lang } = useLanguage()
   const { selection } = useSelection()
   const l = t.license
   const chosen = hasSelection(selection) && selection.networks.length > 0
+  const stateLabels: Record<string, string> = STATE_LABELS[lang]
+  const statusText = (access && stateLabels[access.access_state]) || l.statusPending
 
   return (
     <div className="min-h-screen bg-background">
@@ -71,7 +80,7 @@ export function LicenseRequired({ email }: { email?: string }) {
                 <Clock className="size-5 text-gold" aria-hidden="true" />
                 <div>
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">{l.statusLabel}</p>
-                  <p className="font-display text-base font-bold text-foreground">{l.statusPending}</p>
+                  <p className="font-display text-base font-bold text-foreground">{statusText}</p>
                 </div>
               </div>
               {email ? (
@@ -98,6 +107,8 @@ export function LicenseRequired({ email }: { email?: string }) {
                 {chosen ? l.changeSelection : l.configure} <span aria-hidden="true">→</span>
               </Link>
             </section>
+
+            <RequestAccessPanel access={access ?? null} notice={notice} />
 
             <div className="flex flex-col gap-3">
               <a

@@ -8,6 +8,13 @@ __v0_jsx-dev-runtime.ts
 
 # Environment variables
 .env*.local
+.env.development
+.env.production
+supabase/.branches/
+supabase/.temp/
+.env
+.env.*
+!.env.example
 
 # Common ignores
 node_modules
