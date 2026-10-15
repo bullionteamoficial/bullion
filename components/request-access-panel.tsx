@@ -6,6 +6,7 @@ import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { hasSelection, useSelection } from '@/lib/selection'
+import { SelectionSummary } from '@/components/selection-summary'
 import type { MyAccess } from '@/lib/supabase/my-access'
 
 const COPY = {
@@ -14,6 +15,9 @@ const COPY = {
     text: 'We will review it and activate your license once your purchase is confirmed.',
     noSelection: 'Choose your networks in Plans first, then send your request here.',
     message: 'Message for BullionTeam (optional)',
+    review: 'Review your monthly request',
+    process: 'This sends a request for review, not a payment. BullionTeam will confirm the final amount and activation directly with you.',
+    terms: 'I understand that this is a request, not an automatic purchase or activation.',
     submit: 'Send request',
     pending: 'Sending…',
     sentTitle: 'Request received',
@@ -32,6 +36,9 @@ const COPY = {
     text: 'La revisaremos y activaremos tu licencia cuando se confirme tu compra.',
     noSelection: 'Primero elige tus redes en Planes y luego envía aquí tu solicitud.',
     message: 'Mensaje para BullionTeam (opcional)',
+    review: 'Revisa tu solicitud mensual',
+    process: 'Esto envía una solicitud para revisión, no un pago. BullionTeam confirmará el importe final y la activación directamente contigo.',
+    terms: 'Entiendo que esto es una solicitud, no una compra ni activación automática.',
     submit: 'Enviar solicitud',
     pending: 'Enviando…',
     sentTitle: 'Solicitud recibida',
@@ -122,6 +129,12 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ready ? c.text : c.noSelection}</p>
 
+      {ready && (
+        <div className="mt-5 rounded-xl border border-gold/25 bg-gold/[0.04] p-4">
+          <h3 className="mb-4 text-sm font-semibold text-foreground">{c.review}</h3>
+          <SelectionSummary selection={selection} />
+        </div>
+      )}
       <form action={requestAccessAction} className="mt-4 space-y-4">
         {networks.map((n) => (
           <input key={n} type="hidden" name="networks" value={n} />
@@ -141,6 +154,11 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
             className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-gold/60 focus:ring-1 focus:ring-gold/30"
           />
         </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">{c.process}</p>
+        <label className="flex items-start gap-3 text-xs leading-relaxed text-foreground/80">
+          <input type="checkbox" required className="mt-0.5 accent-[#d6af62]" />
+          <span>{c.terms}</span>
+        </label>
         <Submit label={c.submit} pendingLabel={c.pending} disabled={!ready} />
       </form>
     </section>
