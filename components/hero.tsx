@@ -10,19 +10,27 @@ export function Hero() {
   const h = t.hero
 
   return (
-    <section className="hero-glow relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:pb-20 lg:pt-32">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+    <section className="hero-glow relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:pb-24 lg:pt-36">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_100%_at_78%_0%,rgba(214,175,98,0.10),transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(214,175,98,0.35),transparent)]"
+      />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
         <div>
           <p className="eyebrow flex items-center gap-3">
-            <span className="h-px w-8 bg-gold" aria-hidden="true" />
+            <span className="h-px w-10 bg-[linear-gradient(90deg,transparent,rgb(214_175_98))]" aria-hidden="true" />
             {h.eyebrow}
           </p>
-          <h1 className="font-display mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground text-balance sm:text-5xl lg:text-6xl">
+          <h1 className="font-display mt-7 text-4xl font-extrabold leading-[1.05] tracking-[-0.025em] text-foreground text-balance sm:text-5xl lg:text-[3.9rem]">
             {h.title1} <span className="text-gold-gradient">{h.title2}</span>
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">{h.text}</p>
+          <p className="mt-7 max-w-xl text-base leading-[1.7] text-muted-foreground text-pretty sm:text-[1.0625rem]">{h.text}</p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <CtaLink href="/register" event="cta_create_account" location="hero" className="sm:px-8">
               {t.cta.start}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -41,11 +49,11 @@ export function Hero() {
             ))}
           </ul>
 
-          <ul className="mt-8 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
+          <ul className="mt-9 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
             {h.chips.map((chip) => (
               <li
                 key={chip}
-                className="rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-foreground/85"
+                className="rounded-full border border-gold/20 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
               >
                 {chip}
               </li>
@@ -57,7 +65,15 @@ export function Hero() {
           <div className="relative aspect-square w-full max-w-[340px] sm:max-w-[500px] lg:max-w-[580px]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.22)_0%,rgba(214,175,98,0.09)_42%,transparent_100%)] blur-2xl"
+              className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.26)_0%,rgba(214,175,98,0.10)_42%,transparent_100%)] blur-2xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[14%] top-[6%] size-[46%] rounded-full bg-[radial-gradient(closest-side,rgba(255,226,160,0.14),transparent)] blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[22%] bottom-[2%] h-[7%] rounded-[100%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.28),transparent)] blur-xl"
             />
             <svg
               aria-hidden="true"
