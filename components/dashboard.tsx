@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, CheckCircle2, Clock, Gauge } from 'lucide-react'
+import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
@@ -26,6 +26,9 @@ import { cn, formatClock, formatCount } from '@/lib/utils'
 export interface DashboardAccess {
   networks: string[]
   powers: number[]
+  hit_target_usd: number
+  withdrawals_enabled: boolean
+  withdrawals_note: string | null
   license_expires_at?: string | null
   request_status?: 'pending' | 'approved' | 'rejected' | null
   show_history: boolean
@@ -52,6 +55,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
   const showTerminal = access?.show_terminal ?? true
   const showHistory = access?.show_history ?? true
   const allowExport = access?.allow_export ?? true
+  const withdrawalsEnabled = access?.withdrawals_enabled ?? true
   const permissions = useMemo(
     () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
     [access],
@@ -61,6 +65,8 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [withdrawId, setWithdrawId] = useState<string | null>(null)
+  const [withdrawAddress, setWithdrawAddress] = useState('')
   const [lockedItem, setLockedItem] = useState<LockedItem | null>(null)
   const notice = requestNotice ? REQUEST_NOTICES[requestNotice] : undefined
   const expiry = formatExpiry(access?.license_expires_at)
@@ -184,10 +190,13 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
           >
             <span>Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
             <span>Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
+            <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
             {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
-            <span className="normal-case tracking-normal">
-              Actividad simulada de demostración. No representa minería real, saldos ni ganancias.
-            </span>
+            {!withdrawalsEnabled ? (
+              <span className="normal-case tracking-normal text-amber-300">
+                {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
+              </span>
+            ) : null}
           </section>
         ) : null}
 
@@ -197,8 +206,14 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
           <EventHistory
             events={state.events}
             totalEvents={state.totalEvents}
+            totalSimulatedValue={state.totalSimulatedValue}
             onView={setDetailId}
             onToggleReviewed={sim.toggleReviewed}
+            onWithdraw={(id) => {
+              if (!withdrawalsEnabled) return
+              setWithdrawId(id)
+              setWithdrawAddress('')
+            }}
             onExportJson={() => allowExport && exportJson()}
             onExportCsv={() => allowExport && exportCsv()}
           />
@@ -219,6 +234,43 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
       />
 
       <EventDetailModal event={detailEvent} onClose={() => setDetailId(null)} />
+
+      <Modal
+        open={withdrawId !== null}
+        onClose={() => setWithdrawId(null)}
+        title="Retirar HIT"
+        description="Introduce la dirección de tu wallet externa para solicitar el retiro de este saldo verificado."
+        accent="green"
+        footer={
+          <>
+            <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>Cancelar</NeonButton>
+            <NeonButton
+              tone="green"
+              disabled={withdrawAddress.trim().length < 12}
+              onClick={() => {
+                setWithdrawId(null)
+                setWithdrawAddress('')
+              }}
+            >
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              Confirmar retiro
+            </NeonButton>
+          </>
+        }
+      >
+        <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
+          Dirección cripto
+        </label>
+        <input
+          id="withdraw-address"
+          value={withdrawAddress}
+          onChange={(event) => setWithdrawAddress(event.target.value)}
+          placeholder="Pega aquí la dirección de tu wallet"
+          autoComplete="off"
+          className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+        />
+        <p className="mt-2 text-[10px] text-dim">Verifica la red y la dirección antes de confirmar.</p>
+      </Modal>
 
       <UpgradeRequestModal
         item={lockedItem}

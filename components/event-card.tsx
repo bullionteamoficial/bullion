@@ -1,21 +1,23 @@
-import { Check, Eye } from 'lucide-react'
+import { ArrowUpRight, Check, Eye } from 'lucide-react'
 import { memo } from 'react'
 
 import { NeonButton } from '@/components/neon-button'
-import { CATEGORIES } from '@/lib/simulation'
+import { CATEGORIES, formatAmount } from '@/lib/simulation'
 import type { SimEvent } from '@/lib/types'
-import { STATUS_BADGE, STATUS_LABEL, cn, formatTime, maskId } from '@/lib/utils'
+import { STATUS_BADGE, STATUS_LABEL, cn, formatTime, formatUsd, maskId } from '@/lib/utils'
 
 interface EventCardProps {
   event: SimEvent
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
+  onWithdraw: (id: string) => void
 }
 
 export const EventCard = memo(function EventCard({
   event,
   onView,
   onToggleReviewed,
+  onWithdraw,
 }: EventCardProps) {
   const def = CATEGORIES[event.category]
 
@@ -44,9 +46,17 @@ export const EventCard = memo(function EventCard({
         </span>
       </header>
 
-      <p className="mt-3 text-[10px] uppercase tracking-widest text-dim">Evento simulado</p>
+      <p className="mt-3 font-display text-lg font-bold tabular-nums text-neon-green text-glow">
+        {formatAmount(event.amount, event.category)}
+      </p>
 
       <dl className="mt-2 grid grid-cols-2 gap-2 text-[10px] uppercase tracking-widest">
+        <div>
+          <dt className="text-dim">Valor</dt>
+          <dd className="mt-0.5 text-sm font-semibold normal-case tracking-normal text-ink">
+            {formatUsd(event.value)}
+          </dd>
+        </div>
         <div>
           <dt className="text-dim">Hora</dt>
           <dd className="mt-0.5 text-sm font-semibold normal-case tracking-normal tabular-nums text-ink">
@@ -60,10 +70,17 @@ export const EventCard = memo(function EventCard({
           <Eye className="size-3.5" aria-hidden="true" />
           Ver detalles
         </NeonButton>
-        <NeonButton tone={event.reviewed ? 'green' : 'ghost'} size="sm" aria-pressed={event.reviewed} onClick={() => onToggleReviewed(event.id)}>
-          <Check className="size-3.5" aria-hidden="true" />
-          {event.reviewed ? 'Revisado' : 'Marcar revisado'}
-        </NeonButton>
+        {event.status === 'VERIFIED' ? (
+          <NeonButton tone="green" size="sm" onClick={() => onWithdraw(event.id)}>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            RETIRAR
+          </NeonButton>
+        ) : (
+          <NeonButton tone={event.reviewed ? 'green' : 'ghost'} size="sm" aria-pressed={event.reviewed} onClick={() => onToggleReviewed(event.id)}>
+            <Check className="size-3.5" aria-hidden="true" />
+            {event.reviewed ? 'Revisado' : 'Marcar revisado'}
+          </NeonButton>
+        )}
       </div>
     </article>
   )

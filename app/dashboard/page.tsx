@@ -26,6 +26,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       access={{
         networks: access.networks,
         powers: access.powers,
+        hit_target_usd: access.hit_target_usd,
+        withdrawals_enabled: access.withdrawals_enabled,
+        withdrawals_note: access.withdrawals_note,
         license_expires_at: access.license_expires_at,
         request_status: access.request_status,
         show_history: access.show_history,

@@ -11,6 +11,7 @@ import {
   buildEvent,
   computeProcessRate,
   createEventSeed,
+  formatAmount,
   type EventSeed,
 } from '@/lib/simulation'
 import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
@@ -238,7 +239,7 @@ function reducer(state: SimState, action: Action): SimState {
           valueAdd += event.value
           entries.push({
             tone: 'green',
-            text: `✓ HIT VALIDATED [${event.category}] ${shortId(event.id)}`,
+            text: `✓ HIT VALIDATED [${event.category}] ${shortId(event.id)} | ${formatAmount(event.amount, event.category)}`,
           })
           if (outcome.cue !== 'error') outcome.cue = 'event'
           if (event.important) {
@@ -246,7 +247,7 @@ function reducer(state: SimState, action: Action): SimState {
             toast = {
               id: seq,
               title: 'HIT VALIDATED',
-              detail: `Evento simulado · ${event.category}`,
+              detail: formatAmount(event.amount, event.category),
               eventId: maskId(event.id),
             }
           }

@@ -7,6 +7,8 @@ function toRows(events: SimEvent[]) {
     timestamp: new Date(e.timestamp).toISOString(),
     category: e.category,
     eventId: e.id,
+    simulatedAmount: e.amount,
+    simulatedValue: e.value,
     status: e.status,
   }))
 }
@@ -27,8 +29,10 @@ export function buildJsonExport(events: SimEvent[]): string {
 export function buildCsvExport(events: SimEvent[]): string {
   const lines = [
     `# ${EXPORT_HEADER}`,
-    'timestamp,category,event_id,status',
-    ...toRows(events).map((r) => [r.timestamp, r.category, r.eventId, r.status].join(',')),
+    'timestamp,category,event_id,amount,value,status',
+    ...toRows(events).map((r) =>
+      [r.timestamp, r.category, r.eventId, r.simulatedAmount, r.simulatedValue, r.status].join(','),
+    ),
   ]
   return lines.join('\n')
 }

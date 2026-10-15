@@ -3,12 +3,15 @@ import { Download, ListChecks } from 'lucide-react'
 import { EventCard } from '@/components/event-card'
 import { NeonButton } from '@/components/neon-button'
 import type { SimEvent } from '@/lib/types'
+import { formatUsd } from '@/lib/utils'
 
 interface EventHistoryProps {
   events: SimEvent[]
   totalEvents: number
+  totalSimulatedValue: number
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
+  onWithdraw: (id: string) => void
   onExportJson: () => void
   onExportCsv: () => void
 }
@@ -16,8 +19,10 @@ interface EventHistoryProps {
 export function EventHistory({
   events,
   totalEvents,
+  totalSimulatedValue,
   onView,
   onToggleReviewed,
+  onWithdraw,
   onExportJson,
   onExportCsv,
 }: EventHistoryProps) {
@@ -41,6 +46,14 @@ export function EventHistory({
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-dim">
+              Total value
+            </p>
+            <p className="font-display text-xl font-bold tabular-nums text-neon-green text-glow">
+              {formatUsd(totalSimulatedValue)}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <NeonButton tone="green" size="sm" onClick={onExportJson} disabled={events.length === 0}>
               <Download className="size-3.5" aria-hidden="true" />
@@ -69,6 +82,7 @@ export function EventHistory({
               event={event}
               onView={onView}
               onToggleReviewed={onToggleReviewed}
+              onWithdraw={onWithdraw}
             />
           ))}
         </div>
