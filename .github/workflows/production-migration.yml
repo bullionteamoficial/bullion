@@ -1,0 +1,77 @@
+name: BULLION Production migration
+
+# Manual only. Nothing runs on push. The Production connection string lives in the
+# `bullion-production` environment secret BULLION_PROD_DB_URL (Supabase Session pooler, port 5432).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = read-only. apply = backup, dry-run, migrate, verify. verify = read-only."
+        type: choice
+        options:
+          - check
+          - apply
+          - verify
+        default: check
+      confirm:
+        description: "Type MIGRAR-PRODUCTION to allow apply (ignored for check/verify)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bullion-production-migration
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    name: Rehearsal on a Production-like local database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/pglite-test --no-audit --no-fund @electric-sql/pglite
+      - run: NODE_PATH=/tmp/pglite-test/node_modules node scripts/test-production-migration.cjs
+
+  migrate:
+    name: ${{ inputs.mode }} against Production
+    needs: rehearsal
+    runs-on: ubuntu-latest
+    environment: bullion-production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require the confirmation phrase for apply
+        if: ${{ inputs.mode == 'apply' && inputs.confirm != 'MIGRAR-PRODUCTION' }}
+        run: |
+          echo "apply requires the confirm input to be exactly MIGRAR-PRODUCTION" >&2
+          exit 1
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Run migration runner
+        env:
+          BULLION_PROD_DB_URL: ${{ secrets.BULLION_PROD_DB_URL }}
+          CONFIRM_PRODUCTION_MIGRATION: ${{ inputs.confirm }}
+          OUTPUT_DIR: ${{ github.workspace }}/production-migration-output
+        run: bash scripts/production-migrate.sh "${{ inputs.mode }}"
+
+      - name: Upload evidence (inventory, dry-run and apply output, backup)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bullion-production-${{ inputs.mode }}-${{ github.run_id }}
+          path: production-migration-output/
+          retention-days: 14
+          if-no-files-found: ignore

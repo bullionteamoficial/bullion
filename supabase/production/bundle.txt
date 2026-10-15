@@ -1,0 +1,8 @@
+01_checks.sql
+02_prepare.sql
+../migrations/20261013000100_admin_roles.sql
+../migrations/20261014000100_admin_license_overview.sql
+../migrations/20261015000100_admin_license_management.sql
+../migrations/20261016000100_admin_control_center.sql
+90_verify.sql
+99_data_guard.sql

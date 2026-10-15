@@ -16,6 +16,9 @@ supabase/.temp/
 .env.*
 !.env.example
 
+# Production migration evidence and backups must never be committed
+production-migration-output/
+
 # Common ignores
 node_modules
 .next/
