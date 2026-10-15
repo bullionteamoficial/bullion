@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X } from 'lucide-react'
+import { LogOut, Menu, UserRound, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/lib/supabase/client'
 import { useLanguage } from '@/components/language-provider'
 import { trackCta } from '@/lib/analytics'
 import type { Lang } from '@/lib/content'
@@ -47,7 +49,27 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
   )
 }
 
-export function Navbar() {
+export function Navbar({ initialEmail }: { initialEmail: string | null }) {
+  const router = useRouter()
+  const [email, setEmail] = useState(initialEmail)
+  useEffect(() => {
+    setEmail(initialEmail)
+  }, [initialEmail])
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setEmail(session?.user?.email ?? null)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+  async function signOut() {
+    const { error } = await supabase.auth.signOut()
+    if (error) return
+    setEmail(null)
+    setOpen(false)
+    router.replace('/')
+    router.refresh()
+  }
+  const accountLabel = email ? email.split('@')[0] : ''
   const { t } = useLanguage()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -103,20 +125,21 @@ export function Navbar() {
 
         <div className="hidden items-center gap-6 lg:flex">
           <LanguageToggle />
-          <Link
-            href="/login"
-            onClick={() => trackCta('cta_login', 'navbar')}
-            className="text-sm text-foreground/80 transition-colors hover:text-foreground"
-          >
-            {t.nav.login}
-          </Link>
-          <Link
-            href="/register"
-            onClick={() => trackCta('cta_create_account', 'navbar')}
-            className="btn-gold rounded-full px-5 py-2 text-sm font-semibold"
-          >
-            {t.nav.createAccount}
-          </Link>
+          {email ? (
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-sm text-foreground hover:border-gold/60" title={email}>
+                <span className="flex size-7 items-center justify-center rounded-full bg-gold/20 text-gold"><UserRound className="size-4" /></span>
+                <span className="max-w-32 truncate">{accountLabel}</span>
+                <span className="text-gold">· Dashboard</span>
+              </Link>
+              <button type="button" onClick={signOut} aria-label="Cerrar sesión" title="Cerrar sesión" className="rounded-full p-2 text-muted-foreground hover:text-foreground"><LogOut className="size-4" /></button>
+            </div>
+          ) : (
+            <>
+              <Link href="/login" onClick={() => trackCta('cta_login', 'navbar')} className="text-sm text-foreground/80 transition-colors hover:text-foreground">{t.nav.login}</Link>
+              <Link href="/register" onClick={() => trackCta('cta_create_account', 'navbar')} className="btn-gold rounded-full px-5 py-2 text-sm font-semibold">{t.nav.createAccount}</Link>
+            </>
+          )}
         </div>
 
         <button
@@ -153,17 +176,17 @@ export function Navbar() {
           </ul>
           <div className="flex flex-col gap-3 border-t border-white/[0.06] px-5 pb-6 pt-5 sm:px-8">
             <LanguageToggle className="mb-2" />
-            <Link href="/login" tabIndex={open ? 0 : -1} className="btn-ghost rounded-full py-3 text-center text-sm font-medium">
-              {t.nav.login}
-            </Link>
-            <Link
-              href="/register"
-              tabIndex={open ? 0 : -1}
-              onClick={() => trackCta('cta_create_account', 'mobile-menu')}
-              className="btn-gold rounded-full py-3 text-center text-sm font-semibold"
-            >
-              {t.nav.createAccount}
-            </Link>
+            {email ? (
+              <>
+                <Link href="/dashboard" tabIndex={open ? 0 : -1} className="btn-gold flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold"><UserRound className="size-4" />{accountLabel} · Dashboard</Link>
+                <button type="button" tabIndex={open ? 0 : -1} onClick={signOut} className="btn-ghost flex items-center justify-center gap-2 rounded-full py-3 text-sm font-medium"><LogOut className="size-4" />Cerrar sesión</button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" tabIndex={open ? 0 : -1} className="btn-ghost rounded-full py-3 text-center text-sm font-medium">{t.nav.login}</Link>
+                <Link href="/register" tabIndex={open ? 0 : -1} onClick={() => trackCta('cta_create_account', 'mobile-menu')} className="btn-gold rounded-full py-3 text-center text-sm font-semibold">{t.nav.createAccount}</Link>
+              </>
+            )}
           </div>
         </div>
       </div>
