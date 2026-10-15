@@ -8,7 +8,7 @@ import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
 import { SelectionSummary } from '@/components/selection-summary'
 import { trackCta } from '@/lib/analytics'
-import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS } from '@/lib/content'
+import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
 
 function Checkmark({ active }: { active: boolean }) {
@@ -141,7 +141,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                           <span className="font-display text-xl font-extrabold text-foreground">{power}</span>
                           <Checkmark active={active} />
                         </span>
-                        <span className="mt-0.5 text-xs text-muted-foreground">{c.onRequest}</span>
+                        <span className="mt-0.5 text-xs text-muted-foreground">{power === 'x2' ? `${POWER_X2_PRICE}${c.perMonth}` : c.onRequest}</span>
                       </button>
                     </li>
                   )
