@@ -53,24 +53,42 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative isolate -mt-10 mx-auto flex w-full max-w-xl items-center justify-center py-2 sm:-mt-6 sm:py-4 lg:-mr-6 lg:mt-0 lg:max-w-none lg:py-0">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 size-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(214,175,98,0.18)_0%,rgba(214,175,98,0.07)_34%,transparent_72%)] blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[8%] left-1/2 h-10 w-[48%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(214,175,98,0.12),transparent_70%)] blur-xl"
-          />
-          <Image
-            src="/images/bullion-mask.png"
-            alt={h.maskAlt}
-            width={1408}
-            height={768}
-            priority
-            sizes="(min-width: 1024px) 54vw, 96vw"
-            className="relative z-10 h-auto w-full max-w-none object-contain [mask-image:radial-gradient(ellipse_47%_62%_at_50%_50%,#000_52%,rgba(0,0,0,0.94)_67%,transparent_96%)] sm:w-[108%] lg:w-[118%]"
-          />
+        <div className="relative isolate mx-auto flex w-full items-center justify-center lg:-mr-4">
+          <div className="relative aspect-square w-full max-w-[340px] sm:max-w-[500px] lg:max-w-[580px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.22)_0%,rgba(214,175,98,0.09)_42%,transparent_100%)] blur-2xl"
+            />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 100 100"
+              fill="none"
+              className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent,#000_22%,#000_78%,transparent)]"
+            >
+              <circle cx="50" cy="50" r="49" stroke="rgb(214 175 98)" strokeOpacity="0.2" strokeWidth="0.18" />
+              <circle
+                cx="50"
+                cy="50"
+                r="41"
+                stroke="rgb(214 175 98)"
+                strokeOpacity="0.26"
+                strokeWidth="0.22"
+                strokeDasharray="0.4 1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="hero-float absolute inset-0 flex items-center justify-center">
+              <Image
+                src="/images/bullion-mask-transparent.png"
+                alt={h.maskAlt}
+                width={514}
+                height={713}
+                priority
+                sizes="(min-width: 1024px) 420px, (min-width: 640px) 360px, 250px"
+                className="h-[84%] w-auto select-none [filter:drop-shadow(0_0_26px_rgba(214,175,98,0.16))_drop-shadow(0_26px_34px_rgba(0,0,0,0.55))]"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
