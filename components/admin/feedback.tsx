@@ -39,7 +39,7 @@ export function Notice({ ok, error }: { ok?: string; error?: string }) {
 }
 
 const TONE: Record<AccessState, string> = {
-  active: 'border-gold/40 bg-gold/10 text-gold',
+  active: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
   pending: 'border-amber-300/40 bg-amber-300/10 text-amber-200',
   approved: 'border-sky-300/30 bg-sky-300/10 text-sky-200',
   none: 'border-white/15 bg-white/5 text-muted-foreground',
@@ -50,7 +50,7 @@ const TONE: Record<AccessState, string> = {
 
 export function AccessBadge({ state }: { state: AccessState }) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${TONE[state] ?? TONE.none}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium before:size-1.5 before:rounded-full before:bg-current ${TONE[state] ?? TONE.none}`}>
       {ACCESS_STATE_LABELS[state] ?? state}
     </span>
   )
@@ -63,11 +63,11 @@ export function RequestBadge({ status }: { status: keyof typeof REQUEST_STATUS_L
     rejected: 'border-red-400/30 bg-red-400/10 text-red-300',
   }
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${tone[status]}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium before:size-1.5 before:rounded-full before:bg-current ${tone[status]}`}>
       {REQUEST_STATUS_LABELS[status]}
     </span>
   )
 }
 
 export const fieldClass =
-  'w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-gold/60 focus:ring-1 focus:ring-gold/30'
+  'w-full rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-white/25 focus:border-gold/60 focus:ring-2 focus:ring-gold/20'

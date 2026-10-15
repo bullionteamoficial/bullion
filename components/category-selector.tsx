@@ -28,9 +28,9 @@ export function CategorySelector({ active, allowed, onToggle, onRequestLocked }:
               onClick={() => onRequestLocked({ kind: 'network', id })}
               aria-label={`${def.name} bloqueada. Solicitar compra`}
               title={`${def.name} · No incluida en tu licencia. Toca para solicitarla.`}
-              className="flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-md border border-dashed border-white/15 bg-white/[0.01] px-3 text-xs font-bold tracking-widest text-dim/70 transition-colors hover:border-white/30 hover:text-ink sm:flex-none"
+              className="flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-gold/25 bg-gold/[0.03] px-3 text-xs font-bold tracking-widest text-dim/80 transition-colors hover:border-gold/50 hover:bg-gold/[0.06] hover:text-ink sm:flex-none"
             >
-              <Lock className="size-3" aria-hidden="true" />
+              <Lock className="size-3 text-gold/80" aria-hidden="true" />
               {id}
             </button>
           )
@@ -44,17 +44,17 @@ export function CategorySelector({ active, allowed, onToggle, onRequestLocked }:
             onClick={() => onToggle(id)}
             title={`${def.name} · ${def.tag}`}
             className={cn(
-              'flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-md border px-3 text-xs font-bold tracking-widest transition-all duration-200 sm:flex-none',
+              'flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-bold tracking-widest transition-all duration-200 sm:flex-none',
               isActive
                 ? 'text-ink'
-                : 'border-white/10 bg-white/[0.02] text-dim hover:border-white/25 hover:text-ink',
+                : 'border-white/10 bg-white/[0.025] text-dim hover:border-white/25 hover:bg-white/[0.04] hover:text-ink',
             )}
             style={
               isActive
                 ? {
                     borderColor: `color-mix(in oklab, ${def.colorVar} 65%, transparent)`,
                     background: `color-mix(in oklab, ${def.colorVar} 14%, transparent)`,
-                    boxShadow: `0 0 18px -6px ${def.colorVar}`,
+                    boxShadow: `0 0 14px -8px ${def.colorVar}`,
                   }
                 : undefined
             }
