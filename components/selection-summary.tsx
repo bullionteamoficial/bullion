@@ -5,7 +5,7 @@ import { MULTI_CHAIN_PRICE, PLAN_PRICE, POWER_X2_PRICE } from '@/lib/content'
 import { networkTotal, sortNetworks, sortPowers, type Selection } from '@/lib/selection'
 
 export function SelectionSummary({ selection, showNote = true }: { selection: Selection; showNote?: boolean }) {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const c = t.config
   const isMulti = selection.networks.includes('MULTI')
   const networks = sortNetworks(selection.networks)
@@ -40,13 +40,13 @@ export function SelectionSummary({ selection, showNote = true }: { selection: Se
         </div>
       )}
       <div className="flex items-end justify-between gap-4 border-t border-white/[0.08] pt-4">
-        <dt className="text-foreground">{hasX2 ? (t.nav.language === 'Idioma' ? 'Total mensual conocido' : 'Known monthly total') : c.total}</dt>
+        <dt className="text-foreground">{hasX2 ? (lang === 'es' ? 'Total mensual conocido' : 'Known monthly total') : c.total}</dt>
         <dd className="font-display text-2xl font-extrabold text-foreground">
           ${total}
           <span className="text-sm font-medium text-muted-foreground">{c.perMonth}</span>
         </dd>
       </div>
-      {showNote && <p className="text-xs leading-relaxed text-muted-foreground">{hasUnpricedPowers ? c.totalNote : (hasX2 ? (t.nav.language === 'Idioma' ? 'Incluye Power x2; el precio final se confirma antes del pago.' : 'Includes Power x2; final price is confirmed before payment.') : c.totalNote)}</p>}
+      {showNote && <p className="text-xs leading-relaxed text-muted-foreground">{hasUnpricedPowers ? (lang === 'es' ? 'Los demás Powers se cotizan aparte; el total mostrado no es el precio final.' : 'Other Powers are quoted separately; the displayed total is not the final price.') : (hasX2 ? (t.nav.language === 'Idioma' ? 'Incluye Power x2; el precio final se confirma antes del pago.' : 'Includes Power x2; final price is confirmed before payment.') : c.totalNote)}</p>}
     </dl>
   )
 }
