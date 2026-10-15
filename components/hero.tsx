@@ -53,15 +53,23 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+        <div className="relative isolate -mt-10 mx-auto flex w-full max-w-xl items-center justify-center py-2 sm:-mt-6 sm:py-4 lg:-mr-6 lg:mt-0 lg:max-w-none lg:py-0">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 size-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(214,175,98,0.18)_0%,rgba(214,175,98,0.07)_34%,transparent_72%)] blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[8%] left-1/2 h-10 w-[48%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(214,175,98,0.12),transparent_70%)] blur-xl"
+          />
           <Image
             src="/images/bullion-mask.png"
             alt={h.maskAlt}
             width={1408}
             height={768}
             priority
-            sizes="(min-width: 1024px) 50vw, 90vw"
-            className="h-auto w-full [mask-image:radial-gradient(ellipse_62%_68%_at_50%_50%,#000_58%,transparent_100%)]"
+            sizes="(min-width: 1024px) 54vw, 96vw"
+            className="relative z-10 h-auto w-full max-w-none object-contain [mask-image:radial-gradient(ellipse_47%_62%_at_50%_50%,#000_52%,rgba(0,0,0,0.94)_67%,transparent_96%)] sm:w-[108%] lg:w-[118%]"
           />
         </div>
       </div>
