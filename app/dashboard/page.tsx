@@ -14,7 +14,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   }
 
   const authenticatedUser = user!
-  const [access, { request }] = await Promise.all([getMyAccess(), searchParams])
+  const [access, { request }, adminResult] = await Promise.all([getMyAccess(), searchParams, supabase.rpc('is_admin')])
+  const isAdmin = !adminResult.error && adminResult.data === true
 
   if (access?.access_state !== 'active') {
     return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} />
@@ -23,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   return (
     <DashboardAuthShell
       email={authenticatedUser.email ?? 'Bullion user'}
+      isAdmin={isAdmin}
       access={{
         networks: access.networks,
         powers: access.powers,
