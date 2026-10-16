@@ -130,6 +130,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 required
               />
             </label>
+            {isLogin && (
+              <div className="text-right">
+                <Link href="/forgot-password" className="text-sm font-medium text-gold hover:underline">
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
+            )}
             {!isLogin && (
               <label className="block text-sm font-medium text-foreground">
                 {a.confirm}
