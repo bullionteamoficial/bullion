@@ -25,7 +25,14 @@ export async function GET(request: Request) {
   const next = safeNextPath(url.searchParams.get('next'))
   if (code) {
     const supabase = await createClient()
-    await supabase.auth.exchangeCodeForSession(code)
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    if (error) {
+      const destination = next === '/update-password' ? '/forgot-password?error=expired' : '/login?error=invalid-link'
+      return NextResponse.redirect(new URL(destination, url.origin))
+    }
+  }
+  if (!code && next === '/update-password') {
+    return NextResponse.redirect(new URL('/forgot-password?error=expired', url.origin))
   }
   return NextResponse.redirect(new URL(next, url.origin))
 }
