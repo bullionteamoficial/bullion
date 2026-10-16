@@ -36,3 +36,20 @@ test('password updates require an authenticated user', () => {
   assert.ok(update.includes('if (sessionError || !user)'))
   assert.ok(update.includes('supabase.auth.updateUser({ password })'))
 })
+
+test('CSP requires a fresh nonce and disallows untrusted scripts', () => {
+  const proxy = read('proxy.ts')
+  assert.ok(proxy.includes('crypto.randomUUID()'))
+  assert.ok(proxy.includes("'strict-dynamic'"))
+  assert.ok(proxy.includes("object-src 'none'"))
+  assert.ok(proxy.includes("frame-ancestors 'none'"))
+  assert.ok(proxy.includes("headers.set('x-nonce', nonce)"))
+  assert.ok(!proxy.includes("script-src 'self' 'unsafe-inline'"))
+})
+
+test('request validation happens on server before RPC', () => {
+  const actions = read('app/dashboard/actions.ts')
+  assert.ok(actions.includes("formData.getAll('networks').length > NETWORK_OPTIONS.length"))
+  assert.ok(actions.includes("formData.getAll('powers').length > POWER_OPTIONS.length"))
+  assert.ok(actions.includes("typeof rawMessage !== 'string'"))
+})
