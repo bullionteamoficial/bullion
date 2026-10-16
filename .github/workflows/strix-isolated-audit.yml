@@ -1,0 +1,47 @@
+name: Strix isolated security audit
+
+# Manual, source-only scan. Never points Strix at production or Supabase.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strix-isolated-audit
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Source-only Strix review
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      STRIX_LLM: ${{ secrets.STRIX_LLM }}
+      LLM_API_KEY: ${{ secrets.STRIX_LLM_API_KEY }}
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$STRIX_LLM" ] || [ -z "$LLM_API_KEY" ]; then
+            echo "Configure STRIX_LLM and STRIX_LLM_API_KEY as GitHub Actions secrets first." >&2
+            exit 1
+          fi
+      - name: Checkout source without credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Strix CLI
+        run: |
+          curl -fsSL https://strix.ai/install -o /tmp/strix-install.sh
+          bash /tmp/strix-install.sh
+      - name: Run source-only security assessment
+        run: |
+          strix -n --target ./ --scan-mode quick --instruction "Audit only the local BULLION source tree. Do not send HTTP requests to external hosts, production, preview URLs, Supabase, or other services. Do not attempt authentication, exploitation against live systems, database mutations, or access to secrets. Prioritize authorization, RLS/RPC assumptions, server actions, redirects, XSS and sensitive data exposure. Treat all data as test-only."
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-source-audit-${{ github.run_id }}
+          path: strix_runs/
+          retention-days: 7
+          if-no-files-found: ignore
