@@ -55,4 +55,7 @@ docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres
   -v client_id="${CLIENT_ID}" \
   < supabase/tests/admin_license_management.sql
 
-echo "Administrative license RPC tests passed against local Supabase."
+docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  < supabase/tests/security_regression.sql
+
+echo "Administrative RPC and security regression tests passed against local Supabase."
