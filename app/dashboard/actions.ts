@@ -29,7 +29,7 @@ export async function requestAccessAction(formData: FormData) {
   const rawMessage = formData.get('message')
   if (rawMessage !== null && typeof rawMessage !== 'string') redirect('/dashboard?request=invalid')
   // Normalize control characters, not HTML: React escapes text on rendering.
-  const message = (rawMessage ?? '').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '').trim()
+  const message = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
 
   if (networks.length === 0) redirect('/dashboard?request=invalid')
 
