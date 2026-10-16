@@ -34,6 +34,7 @@ jobs:
         run: |
           python -m pip install --user pipx
           python -m pipx install strix-agent
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Run source-only security assessment
         run: |
           strix -n --target ./ --scan-mode quick --scope-mode full --max-budget 5 --max-turns 80 --instruction "Audit only the local BULLION source tree. Do not send HTTP requests to external hosts, production, preview URLs, Supabase, or other services. Do not attempt authentication, exploitation against live systems, database mutations, or access to secrets. Prioritize authorization, RLS/RPC assumptions, server actions, redirects, XSS and sensitive data exposure. Treat all data as test-only."
