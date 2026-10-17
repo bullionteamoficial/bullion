@@ -10,7 +10,7 @@ export function Hero() {
   const h = t.hero
 
   return (
-    <section className="hero-glow relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:pb-24 lg:pt-36">
+    <section className="hero-glow relative overflow-hidden px-5 pb-8 pt-24 sm:px-8 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-36">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_100%_at_78%_0%,rgba(214,175,98,0.10),transparent_70%)]"
@@ -19,18 +19,18 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(214,175,98,0.35),transparent)]"
       />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-5 sm:gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
         <div>
           <p className="eyebrow flex items-center gap-3">
             <span className="h-px w-10 bg-[linear-gradient(90deg,transparent,rgb(214_175_98))]" aria-hidden="true" />
             {h.eyebrow}
           </p>
-          <h1 className="font-display mt-7 text-4xl font-extrabold leading-[1.05] tracking-[-0.025em] text-foreground text-balance sm:text-5xl lg:text-[3.9rem]">
+          <h1 className="font-display mt-5 text-4xl font-extrabold leading-[1.05] tracking-[-0.025em] text-foreground text-balance sm:text-5xl lg:text-[3.9rem]">
             {h.title1} <span className="text-gold-gradient">{h.title2}</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-[1.7] text-muted-foreground text-pretty sm:text-[1.0625rem]">{h.text}</p>
+          <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted-foreground text-pretty sm:text-[1.0625rem]">{h.text}</p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <CtaLink href="/register" event="cta_create_account" location="hero" className="sm:px-8">
               {t.cta.start}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -49,7 +49,7 @@ export function Hero() {
             ))}
           </ul>
 
-          <ul className="mt-9 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
+          <ul className="mt-5 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
             {h.chips.map((chip) => (
               <li
                 key={chip}
@@ -62,7 +62,7 @@ export function Hero() {
         </div>
 
         <div className="relative isolate mx-auto flex w-full items-center justify-center lg:-mr-4">
-          <div className="relative aspect-square w-full max-w-[340px] sm:max-w-[500px] lg:max-w-[580px]">
+          <div className="relative aspect-square w-full max-w-[210px] sm:max-w-[500px] lg:max-w-[580px]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.26)_0%,rgba(214,175,98,0.10)_42%,transparent_100%)] blur-2xl"
