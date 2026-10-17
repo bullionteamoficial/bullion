@@ -17,10 +17,10 @@ export function SectionHeading({
   return (
     <Reveal className={`max-w-2xl ${centered ? 'mx-auto text-center' : ''}`}>
       <p className="eyebrow">{eyebrow}</p>
-      <Tag className="font-display mt-4 text-3xl font-bold leading-tight tracking-tight text-foreground text-balance sm:text-4xl">
+      <Tag className="font-display mt-3 text-2xl font-bold leading-tight tracking-tight text-foreground text-balance sm:text-4xl">
         {title}
       </Tag>
-      {subtitle && <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">{subtitle}</p>}
+      {subtitle && <p className="mt-3 text-sm leading-relaxed sm:mt-4 sm:text-base text-muted-foreground text-pretty">{subtitle}</p>}
     </Reveal>
   )
 }
