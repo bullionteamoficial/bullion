@@ -49,7 +49,7 @@ export function Hero() {
             ))}
           </ul>
 
-          <ul className="mt-5 flex flex-wrap gap-2.5" aria-label={t.hero.eyebrow}>
+          <ul className="mt-4 hidden flex-wrap gap-2.5 sm:flex" aria-label={t.hero.eyebrow}>
             {h.chips.map((chip) => (
               <li
                 key={chip}
