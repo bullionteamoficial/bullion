@@ -8,6 +8,7 @@ import { createClient, getAuthError, isValidPassword } from '@/lib/supabase/clie
 export default function UpdatePasswordPage() {
   const router = useRouter()
   const [ready, setReady] = useState(false)
+  const [checking, setChecking] = useState(true)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
@@ -16,9 +17,9 @@ export default function UpdatePasswordPage() {
   useEffect(() => {
     const supabase = createClient()
     let active = true
-    supabase.auth.getUser().then(({ data: { user } }) => { if (active) setReady(Boolean(user)) })
+    supabase.auth.getUser().then(({ data: { user } }) => { if (active) { setReady(Boolean(user)); setChecking(false) } }).catch(() => { if (active) { setReady(false); setChecking(false) } })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setReady(Boolean(session?.user))
+      if (active) { setReady(Boolean(session?.user)); setChecking(false) }
     })
     return () => { active = false; subscription.unsubscribe() }
   }, [])
@@ -53,9 +54,11 @@ export default function UpdatePasswordPage() {
             <p>Contraseña actualizada correctamente. Iniciá sesión con tu nueva contraseña.</p>
             <Link href="/login" className="font-medium text-gold hover:underline">Iniciar sesión</Link>
           </div>
+        ) : checking ? (
+          <p role="status" className="mt-5 text-sm text-muted-foreground">Verificando enlace de recuperación...</p>
         ) : !ready ? (
           <div className="mt-5 space-y-4 text-sm text-muted-foreground">
-            <p>Verificando enlace de recuperación. Si el enlace expiró, solicitá uno nuevo.</p>
+            <p>El enlace de recuperación no es válido o expiró. Solicitá uno nuevo.</p>
             <Link href="/forgot-password" className="font-medium text-gold hover:underline">Solicitar otro enlace</Link>
           </div>
         ) : (
