@@ -34,19 +34,19 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
   const hasNetwork = selection.networks.length > 0
 
   return (
-    <section id="configurator" className="section-rule scroll-mt-20 py-20 sm:py-24" aria-labelledby="configurator-title">
+    <section id="configurator" className="section-rule scroll-mt-20 py-10 sm:py-24" aria-labelledby="configurator-title">
       <Container>
         <div id="configurator-title">
           <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} as={headingAs} />
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <div className="space-y-10">
+        <div className="mt-7 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          <div className="space-y-7 sm:space-y-10">
             <fieldset>
               <legend className="font-display text-lg font-semibold text-foreground">1. {c.networksTitle}</legend>
               <p className="mt-1 text-sm text-muted-foreground">{c.networksHint}</p>
 
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-3">
                 {NETWORKS.map((net) => {
                   const active = selection.networks.includes(net.symbol)
                   return (
@@ -56,13 +56,13 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                         aria-pressed={active}
                         disabled={isMulti}
                         onClick={() => toggleNetwork(net.symbol)}
-                        className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                        className={`flex min-w-0 w-full items-center gap-2 rounded-2xl border p-2.5 text-left sm:gap-3 sm:p-4 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
                           active ? 'border-gold/60 bg-gold/[0.08] shadow-[0_0_0_1px_rgb(214_175_98_/_0.16),0_14px_32px_-20px_rgb(214_175_98_/_0.55)]' : 'border-white/[0.08] bg-surface/60 hover:-translate-y-0.5 hover:border-gold/30 hover:bg-white/[0.03]'
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className="flex size-10 shrink-0 items-center justify-center rounded-xl border text-base font-bold"
+                          className="hidden size-10 shrink-0 items-center justify-center rounded-xl border text-base font-bold sm:flex"
                           style={{ color: `rgb(${net.tint})`, borderColor: `rgb(${net.tint} / 0.4)`, background: `rgb(${net.tint} / 0.1)` }}
                         >
                           {net.glyph}
@@ -118,7 +118,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
               <legend className="font-display text-lg font-semibold text-foreground">2. {c.powersTitle}</legend>
               <p className="mt-1 text-sm text-muted-foreground">{c.powersHint}</p>
 
-              <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 sm:grid-cols-5">
                 <li>
                   <div className="flex h-full flex-col justify-center rounded-2xl border border-white/[0.12] bg-white/[0.03] p-4">
                     <span className="font-display text-xl font-extrabold text-foreground">x1</span>
