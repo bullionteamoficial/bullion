@@ -227,13 +227,13 @@ export function DashboardPreview() {
   const controlIcons = [Play, Pause, RotateCw]
 
   return (
-    <section className="section-rule bg-surface/40 py-20 sm:py-24" aria-labelledby="preview-title">
-      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
+    <section className="section-rule bg-surface/40 py-10 sm:py-24" aria-labelledby="preview-title">
+      <Container className="grid min-w-0 gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
         <div>
           <div id="preview-title">
             <SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           </div>
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-4 space-y-2 sm:mt-8 sm:space-y-3">
             {p.points.map((point) => (
               <li key={point} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
                 <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function DashboardPreview() {
               </li>
             ))}
           </ul>
-          <div className="mt-8">
+          <div className="mt-5 sm:mt-8">
             <CtaLink href="/register" event="cta_create_account" location="dashboard-preview">
               {p.cta}
             </CtaLink>
@@ -249,13 +249,13 @@ export function DashboardPreview() {
         </div>
 
         <Reveal>
-          <figure>
+          <figure className="min-w-0 max-w-full">
             <div
               role="img"
               aria-label={`${p.windowTitle}. DEMO. ${p.disclaimer}`}
-              className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[linear-gradient(180deg,#101013,#0a0a0c)] shadow-[0_30px_80px_-30px_rgba(212,171,90,0.3)]"
+              className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[linear-gradient(180deg,#101013,#0a0a0c)] shadow-[0_30px_80px_-30px_rgba(212,171,90,0.3)]"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3">
+              <div className="flex min-w-0 items-center justify-between gap-2 border-b border-white/[0.08] px-3 py-3 sm:gap-3 sm:px-4">
                 <div className="flex items-center gap-2" aria-hidden="true">
                   <span className="size-2.5 rounded-full bg-white/15" />
                   <span className="size-2.5 rounded-full bg-white/15" />
@@ -267,8 +267,26 @@ export function DashboardPreview() {
                 </span>
               </div>
 
-              <div className="space-y-4 p-4 sm:p-5" aria-hidden="true">
-                <DemoTerminal es={es} />
+              <div className="min-w-0 space-y-3 p-3 sm:space-y-4 sm:p-5" aria-hidden="true">
+                <div className="hidden sm:block"><DemoTerminal es={es} /></div>
+                <div className="rounded-xl border border-gold/25 bg-black/40 p-3 sm:hidden">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-gold">
+                      <Activity className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{es ? COPY.es.terminal : COPY.en.terminal}</span>
+                    </span>
+                    <span className="shrink-0 rounded border border-gold/40 bg-gold/10 px-2 py-1 font-mono text-[10px] text-gold">DEMO</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {ASSETS.map((asset) => (
+                      <div key={asset.symbol} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] p-2 text-center">
+                        <span className="block text-xs font-semibold text-foreground">{asset.symbol}</span>
+                        <span className="mt-1 block text-[10px] text-muted-foreground">SIM</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">{es ? COPY.es.note : COPY.en.note}</p>
+                </div>
 
                 <div className="flex items-center gap-2 text-xs">
                   <span className="text-muted-foreground">{p.status}</span>
@@ -278,7 +296,7 @@ export function DashboardPreview() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                   {p.metrics.map((m) => (
                     <div key={m.label} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                       <p className="text-[0.7rem] uppercase tracking-wider text-muted-foreground">{m.label}</p>
@@ -287,7 +305,7 @@ export function DashboardPreview() {
                   ))}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+                <div className="hidden gap-3 sm:grid sm:grid-cols-[1.4fr_1fr]">
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
                     <p className="text-xs font-semibold text-foreground">{p.activityTitle}</p>
                     <ul className="mt-3 space-y-2.5">
@@ -325,7 +343,7 @@ export function DashboardPreview() {
                 </div>
               </div>
             </div>
-            <figcaption className="mt-3 text-xs leading-relaxed text-muted-foreground">{p.disclaimer}</figcaption>
+            <figcaption className="mt-2 text-[11px] leading-relaxed text-muted-foreground sm:mt-3 sm:text-xs">{p.disclaimer}</figcaption>
           </figure>
         </Reveal>
       </Container>
