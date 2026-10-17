@@ -158,13 +158,13 @@ function DemoTerminal({ es }: { es: boolean }) {
       </div>
 
       <p className="mb-1.5 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground/80">{c.market}</p>
-      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {ASSETS.map((a) => {
           const price = priceAt(a, tick)
           const change = (price / a.base - 1) * 100
           const series = Array.from({ length: SPARK_POINTS }, (_, i) => priceAt(a, tick - SPARK_POINTS + 1 + i))
           return (
-            <div key={a.symbol} className="rounded-lg border border-white/[0.07] bg-black/30 p-2 sm:p-2.5">
+            <div key={a.symbol} className={`min-w-0 rounded-lg border border-white/[0.07] bg-black/30 p-2 sm:p-2.5 ${a.symbol === 'SOL' ? 'hidden sm:block' : ''}`}>
               <div className="flex items-center justify-between font-mono text-[0.65rem]">
                 <span className="font-semibold text-foreground/90">{a.symbol}</span>
                 <span className={change >= 0 ? 'text-emerald-300' : 'text-rose-300'}>
@@ -182,7 +182,7 @@ function DemoTerminal({ es }: { es: boolean }) {
       </div>
 
       <p className="mb-1.5 mt-4 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground/80">{c.activity}</p>
-      <div className="relative flex h-12 items-end gap-[3px] overflow-hidden rounded-md">
+      <div className="relative flex h-8 items-end gap-[3px] overflow-hidden rounded-md sm:h-12">
         {Array.from({ length: BAR_COUNT }, (_, i) => (
           <span
             key={i}
@@ -193,7 +193,7 @@ function DemoTerminal({ es }: { es: boolean }) {
         <span className="bl-scan pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-[linear-gradient(90deg,transparent,rgba(255,226,160,0.14),transparent)]" />
       </div>
 
-      <ul className="mt-3 flex h-[9.5rem] w-0 min-w-full flex-col justify-end overflow-hidden font-mono text-[0.68rem] leading-6 sm:text-[0.72rem]">
+      <ul className="mt-3 hidden h-[9.5rem] w-0 min-w-full flex-col justify-end overflow-hidden font-mono text-[0.68rem] leading-6 sm:flex sm:text-[0.72rem]">
         {Array.from({ length: LOG_LINES }, (_, i) => {
           const k = tick - LOG_LINES + 1 + i
           const entry = c.logs[k % c.logs.length]
@@ -227,13 +227,13 @@ export function DashboardPreview() {
   const controlIcons = [Play, Pause, RotateCw]
 
   return (
-    <section className="section-rule bg-surface/40 py-20 sm:py-24" aria-labelledby="preview-title">
-      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
+    <section className="section-rule min-w-0 overflow-hidden bg-surface/40 py-9 sm:py-24" aria-labelledby="preview-title">
+      <Container className="grid min-w-0 gap-6 sm:gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
         <div>
           <div id="preview-title">
             <SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           </div>
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-5 hidden space-y-3 sm:block sm:mt-8">
             {p.points.map((point) => (
               <li key={point} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
                 <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function DashboardPreview() {
               </li>
             ))}
           </ul>
-          <div className="mt-8">
+          <div className="mt-5 hidden sm:block sm:mt-8">
             <CtaLink href="/register" event="cta_create_account" location="dashboard-preview">
               {p.cta}
             </CtaLink>
@@ -249,25 +249,25 @@ export function DashboardPreview() {
         </div>
 
         <Reveal>
-          <figure>
+          <figure className="min-w-0">
             <div
               role="img"
               aria-label={`${p.windowTitle}. DEMO. ${p.disclaimer}`}
               className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[linear-gradient(180deg,#101013,#0a0a0c)] shadow-[0_30px_80px_-30px_rgba(212,171,90,0.3)]"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3">
-                <div className="flex items-center gap-2" aria-hidden="true">
+              <div className="flex min-w-0 items-center justify-between gap-2 border-b border-white/[0.08] px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+                <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
                   <span className="size-2.5 rounded-full bg-white/15" />
                   <span className="size-2.5 rounded-full bg-white/15" />
                   <span className="size-2.5 rounded-full bg-gold/60" />
                 </div>
-                <span className="truncate font-mono text-[0.7rem] text-muted-foreground">{p.windowTitle}</span>
-                <span className="shrink-0 whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-gold">
+                <span className="min-w-0 truncate font-mono text-[0.65rem] text-muted-foreground sm:text-[0.7rem]">{p.windowTitle}</span>
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-wide text-gold sm:px-2.5 sm:text-[0.65rem] sm:tracking-widest">
                   {p.badge}
                 </span>
               </div>
 
-              <div className="space-y-4 p-4 sm:p-5" aria-hidden="true">
+              <div className="space-y-3 p-2.5 sm:space-y-4 sm:p-5" aria-hidden="true">
                 <DemoTerminal es={es} />
 
                 <div className="flex items-center gap-2 text-xs">
@@ -278,7 +278,7 @@ export function DashboardPreview() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
                   {p.metrics.map((m) => (
                     <div key={m.label} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                       <p className="text-[0.7rem] uppercase tracking-wider text-muted-foreground">{m.label}</p>
@@ -287,7 +287,7 @@ export function DashboardPreview() {
                   ))}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+                <div className="hidden gap-3 sm:grid sm:grid-cols-[1.4fr_1fr]">
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
                     <p className="text-xs font-semibold text-foreground">{p.activityTitle}</p>
                     <ul className="mt-3 space-y-2.5">
