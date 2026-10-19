@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
+import { PwaProvider } from '@/components/pwa-provider'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -21,15 +22,21 @@ export const metadata: Metadata = {
       'Six Networks from $40/month, Power x1 included, optional Powers and a single Dashboard.',
     images: ['/images/bullion-mask.png'],
   },
+  applicationName: 'BULLION',
+  appleWebApp: { capable: true, title: 'BULLION', statusBarStyle: 'black-translucent' },
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: '/apple-icon.png',
+    icon: [
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
   themeColor: '#08080a',
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({
@@ -41,6 +48,7 @@ export default function RootLayout({
     <html lang="en" className={`dark ${inter.variable} ${manrope.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
         <LanguageProvider>{children}</LanguageProvider>
+        <PwaProvider />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

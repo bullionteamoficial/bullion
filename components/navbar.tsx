@@ -7,6 +7,7 @@ import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { useLanguage } from '@/components/language-provider'
+import { InstallApp } from '@/components/install-app'
 import { trackCta } from '@/lib/analytics'
 import type { Lang } from '@/lib/content'
 
@@ -187,6 +188,8 @@ export function Navbar({ initialEmail }: { initialEmail: string | null }) {
                 <Link href="/register" tabIndex={open ? 0 : -1} onClick={() => trackCta('cta_create_account', 'mobile-menu')} className="btn-gold rounded-full py-3 text-center text-sm font-semibold">{t.nav.createAccount}</Link>
               </>
             )}
+            <InstallApp className="btn-ghost flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-medium" />
+            
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { InstallApp } from '@/components/install-app'
 import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
@@ -50,6 +51,7 @@ export function Footer() {
             <ul>
               <li><Link className={linkClass} href="/register">{t.nav.createAccount}</Link></li>
               <li><Link className={linkClass} href="/login">{t.nav.login}</Link></li>
+              <li><InstallApp className={`${linkClass} items-center gap-2 text-left`} /></li>
             </ul>
           </nav>
         </div>
