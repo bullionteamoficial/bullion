@@ -125,6 +125,16 @@ export function sortNetworks(networks: readonly NetworkChoice[]) {
   return order.filter((n) => networks.includes(n))
 }
 
+export function selectionFromPersistedRequest(networks: readonly string[], powers: readonly number[]): Selection {
+  const normalizedNetworks = NETWORKS.map((network) => network.symbol).filter((network) => networks.includes(network)) as NetworkChoice[]
+  const isMultiChain = normalizedNetworks.length === NETWORKS.length
+  const normalizedPowers = POWER_MULTIPLIERS.filter((power) => powers.includes(Number(power.slice(1))))
+  return {
+    networks: isMultiChain ? ['MULTI'] : normalizedNetworks,
+    powers: normalizedPowers,
+  }
+}
+
 type MessageLabels = {
   intro: string
   networks: string

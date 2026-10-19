@@ -6,7 +6,8 @@ import { Check, Copy, Inbox, Send } from 'lucide-react'
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
-import { buildTelegramMessage, buildTelegramLink, hasSelection, useSelection, type Selection } from '@/lib/selection'
+import { buildTelegramMessage, hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
+import { TELEGRAM_URL } from '@/lib/content'
 import { SelectionSummary } from '@/components/selection-summary'
 import type { MyAccess } from '@/lib/supabase/my-access'
 
@@ -106,11 +107,8 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
   const feedback = notice ? messages[notice] : null
   const isError = notice !== undefined && notice !== 'sent'
 
-  const confirmedSelection: Selection | null = access?.request_networks?.length
-    ? {
-        networks: access.request_networks as Selection['networks'],
-        powers: access.request_powers.map((power) => `x${power}`) as Selection['powers'],
-      }
+  const confirmedSelection = access?.request_networks?.length
+    ? selectionFromPersistedRequest(access.request_networks, access.request_powers)
     : null
   const telegramLabels = {
     intro:
@@ -132,7 +130,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
           : '\nI would like to coordinate the next steps to activate my license. Thank you!'
       }`
     : ''
-  const telegramLink = confirmedSelection ? buildTelegramLink(confirmedSelection, telegramLabels, email) : ''
+  const telegramLink = telegramMessage ? `${TELEGRAM_URL}?text=${encodeURIComponent(telegramMessage)}` : ''
 
   const copyTelegramMessage = async () => {
     if (!telegramMessage) return
