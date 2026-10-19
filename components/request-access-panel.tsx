@@ -99,7 +99,7 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
 
   if (access?.request_status === 'pending') {
     return (
-      <section className="card-premium rounded-2xl p-7" aria-labelledby="request-title">
+      <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="request-title">
         {feedbackNode}
         <h2 id="request-title" className="font-display text-base font-bold text-foreground">
           {c.sentTitle}
@@ -111,7 +111,7 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
   }
 
   return (
-    <section className="card-premium rounded-2xl p-7" aria-labelledby="request-title">
+    <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="request-title">
       {feedbackNode}
       {access?.request_status === 'rejected' ? (
         <div className="mb-5 rounded-xl border border-white/15 bg-white/[0.03] p-4">
