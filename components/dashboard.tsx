@@ -4,6 +4,8 @@ import { OfficialText } from '@/components/official-badge'
 import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
+import { useLanguage } from '@/components/language-provider'
+
 import { ActivityMonitor } from '@/components/activity-monitor'
 import { DashboardHeader } from '@/components/dashboard-header'
 import { EventDetailModal } from '@/components/event-detail-modal'
@@ -67,10 +69,57 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [withdrawId, setWithdrawId] = useState<string | null>(null)
+  const [withdrawNetwork, setWithdrawNetwork] = useState('')
   const [withdrawAddress, setWithdrawAddress] = useState('')
+  const [withdrawError, setWithdrawError] = useState('')
+  const [withdrawSuccess, setWithdrawSuccess] = useState(false)
+  const { lang } = useLanguage()
   const [lockedItem, setLockedItem] = useState<LockedItem | null>(null)
   const notice = requestNotice ? REQUEST_NOTICES[requestNotice] : undefined
   const expiry = formatExpiry(access?.license_expires_at)
+  const withdrawalCopy = lang === 'es'
+    ? {
+        title: 'Retirar fondos', cancel: 'Cancelar', continue: 'Continuar', network: 'Red de retiro',
+        wallet: 'Dirección de wallet', placeholder: 'Introducí tu dirección de wallet',
+        warning: 'Verificá que la dirección corresponda a la red seleccionada. Los envíos a redes incorrectas pueden provocar pérdidas de fondos.',
+        required: 'Seleccioná una red e introducí una dirección de wallet.', invalid: 'La dirección no coincide con el formato esperado para la red seleccionada.',
+        success: 'Solicitud de retiro registrada correctamente.',
+      }
+    : {
+        title: 'Withdraw funds', cancel: 'Cancel', continue: 'Continue', network: 'Withdrawal network',
+        wallet: 'Wallet address', placeholder: 'Enter your wallet address',
+        warning: 'Verify that the address matches the selected network. Sending to the wrong network may result in loss of funds.',
+        required: 'Select a network and enter a wallet address.', invalid: 'The address does not match the expected format for the selected network.',
+        success: 'Withdrawal request registered successfully.',
+      }
+
+  function isValidWithdrawalAddress(network: string, address: string) {
+    const value = address.trim()
+    if (network === 'btc') return /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,87}$/.test(value)
+    if (network === 'eth' || network === 'bnb') return /^0x[a-fA-F0-9]{40}$/.test(value)
+    if (network === 'tron') return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(value)
+    if (network === 'sol') return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)
+    return false
+  }
+
+  function submitWithdrawal() {
+    if (!withdrawNetwork || !withdrawAddress.trim()) {
+      setWithdrawError(withdrawalCopy.required)
+      return
+    }
+    if (!isValidWithdrawalAddress(withdrawNetwork, withdrawAddress)) {
+      setWithdrawError(withdrawalCopy.invalid)
+      return
+    }
+    setWithdrawError('')
+    setWithdrawSuccess(true)
+    window.setTimeout(() => {
+      setWithdrawId(null)
+      setWithdrawNetwork('')
+      setWithdrawAddress('')
+      setWithdrawSuccess(false)
+    }, 1200)
+  }
 
   const detailEvent = useMemo(
     () => (detailId ? (state.events.find((e) => e.id === detailId) ?? null) : null),
@@ -213,7 +262,10 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
             onWithdraw={(id) => {
               if (!withdrawalsEnabled) return
               setWithdrawId(id)
+              setWithdrawNetwork('')
               setWithdrawAddress('')
+              setWithdrawError('')
+              setWithdrawSuccess(false)
             }}
             onExportJson={() => allowExport && exportJson()}
             onExportCsv={() => allowExport && exportCsv()}
@@ -239,38 +291,55 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
       <Modal
         open={withdrawId !== null}
         onClose={() => setWithdrawId(null)}
-        title="Retirar HIT"
-        description="Introduce la dirección de tu wallet externa para solicitar el retiro de este saldo verificado."
+        title={withdrawalCopy.title}
         accent="green"
         footer={
           <>
-            <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>Cancelar</NeonButton>
-            <NeonButton
-              tone="green"
-              disabled={withdrawAddress.trim().length < 12}
-              onClick={() => {
-                setWithdrawId(null)
-                setWithdrawAddress('')
-              }}
-            >
+            <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>{withdrawalCopy.cancel}</NeonButton>
+            <NeonButton tone="green" onClick={submitWithdrawal} disabled={withdrawSuccess}>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              Confirmar retiro
+              {withdrawalCopy.continue}
             </NeonButton>
           </>
         }
       >
-        <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
-          Dirección cripto
-        </label>
-        <input
-          id="withdraw-address"
-          value={withdrawAddress}
-          onChange={(event) => setWithdrawAddress(event.target.value)}
-          placeholder="Pega aquí la dirección de tu wallet"
-          autoComplete="off"
-          className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
-        />
-        <p className="mt-2 text-[10px] text-dim">Verifica la red y la dirección antes de confirmar.</p>
+        {withdrawSuccess ? (
+          <p role="status" className="rounded-md border border-neon-green/40 bg-neon-green/10 px-3 py-3 text-sm text-neon-green">
+            {withdrawalCopy.success}
+          </p>
+        ) : (
+          <>
+            <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-network">
+              {withdrawalCopy.network}
+            </label>
+            <select
+              id="withdraw-network"
+              value={withdrawNetwork}
+              onChange={(event) => { setWithdrawNetwork(event.target.value); setWithdrawError('') }}
+              className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+            >
+              <option value="">—</option>
+              <option value="btc">Bitcoin (BTC)</option>
+              <option value="eth">Ethereum (ERC-20)</option>
+              <option value="bnb">BNB Smart Chain (BEP-20)</option>
+              <option value="tron">TRON (TRC-20)</option>
+              <option value="sol">Solana (SOL)</option>
+            </select>
+            <label className="mt-4 block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
+              {withdrawalCopy.wallet}
+            </label>
+            <input
+              id="withdraw-address"
+              value={withdrawAddress}
+              onChange={(event) => { setWithdrawAddress(event.target.value); setWithdrawError('') }}
+              placeholder={withdrawalCopy.placeholder}
+              autoComplete="off"
+              className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+            />
+            <p className="mt-2 text-[10px] leading-relaxed text-dim">{withdrawalCopy.warning}</p>
+            {withdrawError ? <p role="alert" className="mt-3 text-xs text-red-300">{withdrawError}</p> : null}
+          </>
+        )}
       </Modal>
 
       <UpgradeRequestModal
