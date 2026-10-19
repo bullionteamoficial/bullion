@@ -31,12 +31,12 @@ const en = {
     language: 'Language',
   },
   cta: {
-    start: 'Get started with BULLION',
+    start: 'Start your digital mining journey',
     how: 'How it works',
-    createAccount: 'Create my account',
+    createAccount: 'Create my free account',
     talk: 'Talk to BullionTeam',
     seePlans: 'See plans & Powers',
-    askPowers: 'Ask about Powers',
+    askPowers: 'Activate your software access',
     beforeStart: 'Before you start',
     helpCenter: 'Visit the help center',
     login: 'Login',
@@ -45,7 +45,7 @@ const en = {
     eyebrow: 'Digital mining infrastructure',
     title1: 'Professional mining software,',
     title2: 'licensed by Network.',
-    text: 'Choose from six networks, add Powers when you need more capability, and manage everything from one Dashboard.',
+    text: 'Choose a Network, activate your license, and access the digital mining software from one Dashboard.',
     chips: ['6 Networks', 'From $99/month', 'Power x1 included', 'Direct support'],
     micro: ['Free account', 'No payment to register', 'Access after purchase confirmation'],
     maskAlt: 'The BULLION mask: a matte black mask with fine gold inlay lines and an ingot emblem',
@@ -109,7 +109,7 @@ const en = {
       { title: 'Choose your Network', text: 'Pick the Network you want and ask about Powers.' },
       { title: 'Coordinate with BullionTeam', text: 'Agree on the purchase directly with BullionTeam on Telegram.' },
       { title: 'Receive your activation', text: 'Your license is activated once your purchase is confirmed.' },
-      { title: 'Open your Dashboard', text: 'Sign in and use the features enabled for your license.' },
+      { title: 'Access the software and start mining', text: 'Once your license is active, open your Dashboard to access the digital mining software, view its activity and use the available functions according to your Networks and Powers.' }
     ],
     note: 'Creating an account does not activate a license. Access is enabled only after your purchase is confirmed.',
   },
@@ -139,8 +139,8 @@ const en = {
     ],
   },
   final: {
-    title: 'Ready to get started with BULLION?',
-    text: 'Create your free account, choose your Network and talk to BullionTeam to enable your access.',
+    title: 'Your access to digital mining starts here.',
+    text: 'Create your free account, choose your Network and activate your license to access the software from your Dashboard.'
   },
   footer: {
     tagline: 'Digital mining infrastructure, built for the next era.',
@@ -519,12 +519,12 @@ const es: Dict = {
     language: 'Idioma',
   },
   cta: {
-    start: 'Comenzar con BULLION',
+    start: 'Comenzá tu experiencia de minería digital',
     how: 'Cómo funciona',
-    createAccount: 'Crear mi cuenta',
+    createAccount: 'Crear mi cuenta gratis',
     talk: 'Hablar con BullionTeam',
     seePlans: 'Ver planes y Powers',
-    askPowers: 'Consultar Powers',
+    askPowers: 'Activar mi acceso al software',
     beforeStart: 'Antes de comenzar',
     helpCenter: 'Ir al centro de ayuda',
     login: 'Ingresar',
@@ -597,7 +597,7 @@ const es: Dict = {
       { title: 'Elegir tu Red', text: 'Elige la Red que quieres y consulta los Powers.' },
       { title: 'Coordinar con BullionTeam', text: 'Acuerda la compra directamente con BullionTeam por Telegram.' },
       { title: 'Recibir tu activación', text: 'Tu licencia se activa una vez confirmada la compra.' },
-      { title: 'Abrir tu Dashboard', text: 'Ingresa y utiliza las funciones habilitadas para tu licencia.' },
+      { title: 'Accedé al software y comenzá a minar', text: 'Una vez activada tu licencia, ingresá a tu Dashboard para acceder al software de minería digital, visualizar su actividad y utilizar las funciones disponibles según tus Redes y Powers.' }
     ],
     note: 'Crear una cuenta no activa una licencia. El acceso se habilita solo después de confirmada tu compra.',
   },
@@ -627,8 +627,8 @@ const es: Dict = {
     ],
   },
   final: {
-    title: '¿Listo para comenzar con BULLION?',
-    text: 'Crea tu cuenta gratis, elige tu Red y habla con BullionTeam para habilitar tu acceso.',
+    title: 'Tu acceso a la minería digital comienza acá.',
+    text: 'Creá tu cuenta gratis, elegí tu Red y activá tu licencia para acceder al software desde tu Dashboard.'
   },
   footer: {
     tagline: 'Infraestructura de minería digital, creada para la próxima era.',

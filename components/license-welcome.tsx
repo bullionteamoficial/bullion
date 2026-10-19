@@ -17,8 +17,8 @@ export const WELCOME_COPY = {
   en: {
     accountLabel: 'Registered account',
     title: 'Your BULLION account is ready.',
-    subtitle: 'Choose your networks, set your power and activate your license to access your dashboard.',
-    configure: 'Configure my license',
+    subtitle: 'Choose your Networks, activate your license and access the digital mining software from your Dashboard.',
+    configure: 'Activate my software access',
     viewRequest: 'View my request',
     talk: 'Talk to BullionTeam',
     networksEyebrow: 'Networks',
@@ -66,8 +66,8 @@ export const WELCOME_COPY = {
   es: {
     accountLabel: 'Cuenta registrada',
     title: 'Tu cuenta BULLION está lista.',
-    subtitle: 'Elegí tus redes, configurá tu potencia y activá tu licencia para acceder a tu dashboard.',
-    configure: 'Configurar mi licencia',
+    subtitle: 'Elegí tus Redes, activá tu licencia y accedé al software de minería digital desde tu Dashboard.',
+    configure: 'Activar mi acceso al software',
     viewRequest: 'Ver mi solicitud',
     talk: 'Hablar con BullionTeam',
     networksEyebrow: 'Redes',
