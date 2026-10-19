@@ -19,6 +19,8 @@ export async function proxy(request: NextRequest) {
     "font-src 'self' data:",
     `connect-src 'self' ${supabaseOrigin} https://vitals.vercel-insights.com https://va.vercel-scripts.com`,
     "frame-src 'none'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "upgrade-insecure-requests",
   ].join('; ')
 
@@ -33,7 +35,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: '/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|css|js)$).*)',
+      source: '/((?!api/|_next/static|_next/image|favicon.ico|manifest\\.webmanifest|offline\\.html|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|css|js)$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },
