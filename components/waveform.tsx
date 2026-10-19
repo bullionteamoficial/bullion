@@ -141,7 +141,7 @@ export function Waveform({ status, speed }: WaveformProps) {
   return (
     <canvas
       ref={canvasRef}
-      className="h-24 w-full sm:h-28"
+      className="h-14 w-full sm:h-28"
       role="img"
       aria-label="Gráfica de carga del sistema"
     />

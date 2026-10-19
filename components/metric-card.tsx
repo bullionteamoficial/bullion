@@ -34,11 +34,11 @@ export function MetricCard({
 }: MetricCardProps) {
   return (
     <article
-      className={cn('dashboard-card glass-panel hover-lift animate-enter p-4 sm:p-5', ACCENT_PANEL[accent], className)}
+      className={cn('dashboard-card glass-panel hover-lift animate-enter p-3 sm:p-5', ACCENT_PANEL[accent], className)}
       style={{ animationDelay: `${index * 70}ms` }}
     >
       <header className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-dim">
+        <h3 className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-dim sm:gap-2 sm:text-[10px] sm:tracking-[0.2em]">
           <Icon className={cn('size-3.5', ACCENT_TEXT[accent])} aria-hidden="true" />
           {label}
         </h3>
@@ -54,14 +54,14 @@ export function MetricCard({
       <p
         key={value}
         className={cn(
-          'animate-value-flash mt-4 truncate font-display text-[1.65rem] font-bold leading-none tabular-nums sm:text-2xl',
+          'animate-value-flash mt-2 truncate font-display text-xl font-bold leading-none tabular-nums sm:mt-4 sm:text-2xl',
           ACCENT_TEXT[accent],
           'text-glow',
         )}
       >
         {value}
       </p>
-      <p className="mt-1 truncate text-[10px] uppercase tracking-widest text-dim">{hint}</p>
+      <p className="mt-1 truncate text-[9px] uppercase tracking-widest text-dim sm:text-[10px]">{hint}</p>
     </article>
   )
 }

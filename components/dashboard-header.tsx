@@ -1,8 +1,10 @@
+import Link from 'next/link'
 import { Hexagon, LogOut, Settings, ShieldCheck, User, Volume2, VolumeX } from 'lucide-react'
 
 import { CategorySelector } from '@/components/category-selector'
 import { NeonButton } from '@/components/neon-button'
 import { SpeedSelector } from '@/components/speed-selector'
+import { UserMenu } from '@/components/user-menu'
 import type { LockedItem, Permissions } from '@/lib/dashboard-permissions'
 import type { CategoryId, SpeedMultiplier } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -11,6 +13,7 @@ interface DashboardHeaderProps {
   permissions: Permissions
   onRequestLocked: (item: LockedItem) => void
   username: string
+  isAdmin?: boolean
   soundEnabled: boolean
   totalEvents: number
   activeCategories: CategoryId[]
@@ -26,6 +29,7 @@ export function DashboardHeader({
   permissions,
   onRequestLocked,
   username,
+  isAdmin = false,
   soundEnabled,
   totalEvents,
   activeCategories,
@@ -37,30 +41,30 @@ export function DashboardHeader({
   onLogout,
 }: DashboardHeaderProps) {
   return (
-    <header className="dashboard-card glass-panel animate-enter p-4 sm:p-5 lg:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 shadow-[0_0_24px_-6px_var(--bullion-cyan)]">
-            <Hexagon className="size-6 text-neon-cyan" aria-hidden="true" />
+    <header className="dashboard-card glass-panel animate-enter z-30 p-3 sm:p-5 lg:p-6">
+      <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-stretch sm:justify-start sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 sm:size-12 sm:shadow-[0_0_24px_-6px_var(--bullion-cyan)]">
+            <Hexagon className="size-5 text-neon-cyan sm:size-6" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-2xl font-black tracking-[0.12em] text-neon-cyan text-glow sm:text-3xl">
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-xl font-black leading-none tracking-[0.12em] text-neon-cyan text-glow sm:text-3xl">
               BULLION
             </h1>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-dim sm:text-xs">
+            <p className="mt-1 truncate text-[9px] uppercase tracking-[0.22em] text-dim sm:text-xs sm:tracking-[0.3em]">
               Digital Activity Lab
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
           <button
             type="button"
             onClick={onToggleSound}
             aria-pressed={soundEnabled}
             aria-label={soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
             className={cn(
-              'flex min-h-11 items-center gap-2 rounded-md border px-3 text-xs font-bold tracking-widest transition-all',
+              'flex size-11 items-center justify-center gap-2 rounded-md border text-xs font-bold tracking-widest transition-all sm:size-auto sm:min-h-11 sm:px-3',
               soundEnabled
                 ? 'border-neon-green/50 bg-neon-green/10 text-neon-green'
                 : 'border-white/10 bg-white/[0.02] text-dim hover:text-ink',
@@ -71,10 +75,18 @@ export function DashboardHeader({
             ) : (
               <VolumeX className="size-4" aria-hidden="true" />
             )}
-            SONIDO {soundEnabled ? 'ON' : 'OFF'}
+            <span className="hidden sm:inline">SONIDO {soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
 
-          <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs">
+          <UserMenu
+            className="sm:hidden"
+            username={username}
+            isAdmin={isAdmin}
+            onOpenSettings={onOpenSettings}
+            onLogout={onLogout}
+          />
+
+          <div className="hidden min-h-11 min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs sm:flex">
             <User className="size-4 shrink-0 text-neon-cyan" aria-hidden="true" />
             <span className="max-w-[10rem] truncate font-semibold text-ink">{username}</span>
           </div>
@@ -84,20 +96,30 @@ export function DashboardHeader({
             size="sm"
             onClick={onOpenSettings}
             aria-label="Configuración"
-            className="px-3"
+            className="hidden px-3 sm:inline-flex"
           >
             <Settings className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Configuración</span>
           </NeonButton>
-          <NeonButton tone="red" size="sm" onClick={onLogout}>
+          {isAdmin ? (
+            <Link
+              href="/admin"
+              aria-label="Panel Administrador"
+              className="hidden min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-dim transition-colors hover:border-gold/50 hover:text-gold sm:inline-flex sm:min-h-9"
+            >
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              Admin
+            </Link>
+          ) : null}
+          <NeonButton tone="red" size="sm" onClick={onLogout} className="hidden sm:inline-flex">
             <LogOut className="size-4" aria-hidden="true" />
             Salir
           </NeonButton>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 border-t border-white/[0.08] pt-5 xl:grid-cols-[auto_1fr_auto] xl:items-end">
-        <div>
+      <div className="mt-3 grid gap-3 border-t border-white/[0.08] pt-3 sm:mt-6 sm:gap-5 sm:pt-5 xl:grid-cols-[auto_1fr_auto] xl:items-end">
+        <div className="hidden sm:block">
           <p className="text-[10px] uppercase tracking-widest text-dim">Total HITS</p>
           <p
             key={totalEvents}
@@ -107,7 +129,7 @@ export function DashboardHeader({
           </p>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5 sm:space-y-2">
           <p className="text-[10px] uppercase tracking-widest text-dim">Categorías</p>
           <CategorySelector
             active={activeCategories}
@@ -117,7 +139,7 @@ export function DashboardHeader({
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between gap-3">
             <p className="text-[10px] uppercase tracking-widest text-dim">Potencia</p>
             <span className="flex items-center gap-1 rounded border border-neon-purple/40 bg-neon-purple/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-[#c27bff]">

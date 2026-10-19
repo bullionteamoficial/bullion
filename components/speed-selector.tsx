@@ -14,7 +14,7 @@ interface SpeedSelectorProps {
 
 export function SpeedSelector({ speed, allowed, onChange, onRequestLocked }: SpeedSelectorProps) {
   return (
-    <div role="radiogroup" aria-label="Potencia del proceso" className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label="Potencia del proceso" className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
       {SPEED_OPTIONS.map((option) => {
         if (!allowed.includes(option)) {
           return (
@@ -24,13 +24,13 @@ export function SpeedSelector({ speed, allowed, onChange, onRequestLocked }: Spe
               onClick={() => onRequestLocked({ kind: 'power', id: option })}
               aria-label={`Potencia ${SPEEDS[option].label} bloqueada. Solicitar compra`}
               title="No incluida en tu licencia. Toca para solicitarla."
-              className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gold/25 bg-gold/[0.03] px-3 text-center leading-tight text-dim/80 transition-colors hover:border-gold/50 hover:bg-gold/[0.06] hover:text-ink sm:flex-none"
+              className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gold/25 bg-gold/[0.03] px-1 text-center leading-tight text-dim/80 transition-colors hover:border-gold/50 hover:bg-gold/[0.06] hover:text-ink sm:flex-none sm:px-3"
             >
               <span className="flex items-center gap-1 text-sm font-bold">
                 <Lock className="size-3 text-gold/80" aria-hidden="true" />
                 {SPEEDS[option].label}
               </span>
-              <span className="text-[9px] tracking-[0.18em]">BLOQUEADA</span>
+              <span className="text-[8px] tracking-[0.06em] sm:text-[9px] sm:tracking-[0.18em]">BLOQUEADA</span>
             </button>
           )
         }
@@ -43,14 +43,14 @@ export function SpeedSelector({ speed, allowed, onChange, onRequestLocked }: Spe
             aria-checked={selected}
             onClick={() => onChange(option)}
             className={cn(
-              'flex min-h-11 flex-1 flex-col items-center justify-center rounded-lg border px-3 text-center leading-tight transition-all duration-200 sm:flex-none',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg border px-1 text-center leading-tight transition-all duration-200 sm:flex-none sm:px-3',
               selected
                 ? 'border-neon-cyan/55 bg-neon-cyan/12 text-neon-cyan shadow-[0_0_14px_-8px_var(--bullion-cyan)]'
                 : 'border-white/10 bg-white/[0.025] text-dim hover:border-white/25 hover:bg-white/[0.04] hover:text-ink',
             )}
           >
             <span className="text-sm font-bold">{SPEEDS[option].label}</span>
-            <span className="text-[9px] tracking-[0.18em]">{SPEEDS[option].name}</span>
+            <span className="text-[8px] tracking-[0.06em] sm:text-[9px] sm:tracking-[0.18em]">{SPEEDS[option].name}</span>
           </button>
         )
       })}
