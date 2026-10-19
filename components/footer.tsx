@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark } from '@/components/navbar'
@@ -38,7 +39,7 @@ export function Footer() {
               <li><Link className={linkClass} href="/contact">{t.nav.contact}</Link></li>
               <li>
                 <a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                  {f.bullionTeam}
+                  <OfficialText focusable={false}>{f.bullionTeam}</OfficialText>
                 </a>
               </li>
             </ul>

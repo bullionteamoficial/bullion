@@ -15,6 +15,7 @@ import {
   type StepState,
 } from '@/components/license-welcome'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
+import { OfficialText } from '@/components/official-badge'
 import { RequestAccessPanel } from '@/components/request-access-panel'
 import { SelectionSummary } from '@/components/selection-summary'
 import { trackCta } from '@/lib/analytics'
@@ -84,7 +85,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
             <h2 id="request-heading" className="font-display mt-3 text-2xl font-extrabold leading-tight text-foreground sm:text-3xl">
               {c.requestTitle}
             </h2>
-            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">{c.requestText}</p>
+            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground"><OfficialText>{c.requestText}</OfficialText></p>
           </div>
 
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[0.85fr_1.15fr]">
@@ -113,7 +114,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
                 <h3 id="assist-title" className="font-display text-base font-bold text-foreground">
                   {c.assistTitle}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.assistText}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.assistText}</OfficialText></p>
                 <a
                   href={telegram.href}
                   target="_blank"
@@ -122,7 +123,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
                   className="btn-gold mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:w-auto"
                 >
                   <Send className="size-4" aria-hidden="true" />
-                  {l.telegram}
+                  <OfficialText focusable={false}>{l.telegram}</OfficialText>
                 </a>
               </section>
             </div>

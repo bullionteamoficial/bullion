@@ -4,6 +4,7 @@ import type { ComponentType, ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CalendarX, Check, CircleCheck, CircleX, Clock, Inbox, KeyRound, Send, ShieldOff, SlidersHorizontal } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
+import { OfficialText } from '@/components/official-badge'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { useSelection } from '@/lib/selection'
 import type { AccessState } from '@/lib/control-center-shared'
@@ -217,7 +218,7 @@ export function WelcomeHero({
           >
             {c.title}
           </h1>
-          <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{c.subtitle}</p>
+          <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"><OfficialText>{c.subtitle}</OfficialText></p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ActionLink
               action={primary}
@@ -231,7 +232,7 @@ export function WelcomeHero({
               className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium text-foreground"
             >
               <Send className="size-4 text-gold" aria-hidden="true" />
-              {telegram.label}
+              <OfficialText focusable={false}>{telegram.label}</OfficialText>
             </ActionLink>
           </div>
         </div>
@@ -279,7 +280,7 @@ export function AccountStatusBanner({
         <div>
           <p className="font-display text-base font-bold text-foreground">{copy.title}</p>
           <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {copy.text}
+            <OfficialText>{copy.text}</OfficialText>
             {date ? ` ${c.expiredOn} ${date}.` : ''}
           </p>
         </div>
@@ -407,7 +408,7 @@ export function PowersStrip() {
                   ? c.legendIncluded
                   : tone === 'addon'
                     ? fill(c.legendAddon, { price: POWER_X2_PRICE })
-                    : c.legendRequest}
+                    : <OfficialText>{c.legendRequest}</OfficialText>}
               </span>
             </li>
           ))}
@@ -475,7 +476,7 @@ export function ActivationSteps({ states }: { states: StepState[] }) {
                 </span>
               </div>
               <p className="font-display mt-4 text-base font-bold text-foreground">{step.title}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground"><OfficialText>{step.text}</OfficialText></p>
             </li>
           )
         })}

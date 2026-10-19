@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Activity, Coins, Play, Settings } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
@@ -35,7 +36,7 @@ export function HowItWorksPage() {
                 <article className="card-premium h-full rounded-2xl p-7">
                   <p className="eyebrow">{item.label}</p>
                   <h3 className="font-display mt-3 text-xl font-bold text-foreground">{item.headline}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><OfficialText>{item.text}</OfficialText></p>
                 </article>
               </Reveal>
             ))}
@@ -56,7 +57,7 @@ export function HowItWorksPage() {
                       <Icon className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
                       <div>
                         <h3 className="font-display text-base font-semibold text-foreground">{item.title}</h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground"><OfficialText>{item.text}</OfficialText></p>
                       </div>
                     </article>
                   </Reveal>
@@ -64,7 +65,7 @@ export function HowItWorksPage() {
               )
             })}
           </ul>
-          <p className="mt-6 text-sm text-muted-foreground">{p.dashboardNote}</p>
+          <p className="mt-6 text-sm text-muted-foreground"><OfficialText>{p.dashboardNote}</OfficialText></p>
         </Container>
       </section>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Check, Clock, FlaskConical } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Container } from '@/components/section-heading'
@@ -20,7 +21,7 @@ export function StatusBoard() {
         <h2 id="status-title" className="font-display text-2xl font-bold text-foreground sm:text-3xl">
           {s.title}
         </h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">{s.subtitle}</p>
+        <p className="mt-3 max-w-2xl text-muted-foreground"><OfficialText>{s.subtitle}</OfficialText></p>
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {columns.map(({ key, data, icon: Icon, tone }) => (
             <article key={key} className="card-premium rounded-2xl p-7">
@@ -31,7 +32,7 @@ export function StatusBoard() {
               <ul className="mt-5 space-y-3">
                 {data.items.map((item) => (
                   <li key={item} className="text-sm leading-relaxed text-foreground/85">
-                    {item}
+                    <OfficialText>{item}</OfficialText>
                   </li>
                 ))}
               </ul>

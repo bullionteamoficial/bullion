@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
@@ -78,7 +79,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-xs font-bold text-gold">
                     {i + 1}
                   </span>
-                  {step}
+                  <OfficialText>{step}</OfficialText>
                 </li>
               ))}
             </ol>
@@ -95,7 +96,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 className="btn-ghost inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
               >
                 <Send className="size-4" aria-hidden="true" />
-                {a.panelTelegram}
+                <OfficialText focusable={false}>{a.panelTelegram}</OfficialText>
               </a>
             </div>
           </div>
@@ -218,7 +219,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
               >
                 <Send className="size-4" aria-hidden="true" />
-                {a.panelTelegram}
+                <OfficialText focusable={false}>{a.panelTelegram}</OfficialText>
               </a>
             </div>
           </aside>

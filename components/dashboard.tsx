@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
@@ -109,7 +110,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
                 : 'border-neon-amber/40 bg-neon-amber/10 text-neon-amber',
             )}
           >
-            {notice.text}
+            <OfficialText>{notice.text}</OfficialText>
           </p>
         ) : null}
 

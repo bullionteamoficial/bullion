@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialBadge, OfficialText } from '@/components/official-badge'
 import { Check, Send, ShieldCheck } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
@@ -20,12 +21,15 @@ export function ContactPage() {
             <span className="flex size-12 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold">
               <Send className="size-5" aria-hidden="true" />
             </span>
-            <h2 className="font-display mt-6 text-2xl font-bold text-foreground">{p.telegramTitle}</h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{p.telegramText}</p>
-            <p className="font-display mt-6 text-3xl font-extrabold text-gold-gradient">{p.handle}</p>
+            <h2 className="font-display mt-6 text-2xl font-bold text-foreground"><OfficialText>{p.telegramTitle}</OfficialText></h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.telegramText}</OfficialText></p>
+            <p className="font-display mt-6 flex items-center text-3xl font-extrabold">
+              <span className="text-gold-gradient">{p.handle}</span>
+              <OfficialBadge className="ml-2 size-5 align-baseline" />
+            </p>
             <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="contact" className="mt-6">
               <Send className="size-4" aria-hidden="true" />
-              {t.cta.talk}
+              <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
             </CtaLink>
 
             <h3 className="font-display mt-10 text-base font-semibold text-foreground">{p.includeTitle}</h3>
@@ -33,7 +37,7 @@ export function ContactPage() {
               {p.include.map((item) => (
                 <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
                   <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-                  {item}
+                  <OfficialText>{item}</OfficialText>
                 </li>
               ))}
             </ul>
@@ -46,7 +50,7 @@ export function ContactPage() {
               <ul className="mt-4 space-y-3">
                 {p.safe.map((item) => (
                   <li key={item} className="text-sm leading-relaxed text-muted-foreground">
-                    {item}
+                    <OfficialText>{item}</OfficialText>
                   </li>
                 ))}
               </ul>

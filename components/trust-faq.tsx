@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { ArrowRight, CalendarClock, KeyRound, MessageCircle, PackageCheck, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { FaqList } from '@/components/faq-list'
@@ -27,7 +28,7 @@ export function Trust() {
                     <Icon className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
                     <div>
                       <h3 className="font-display text-base font-semibold text-foreground">{item.title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground"><OfficialText>{item.text}</OfficialText></p>
                     </div>
                   </div>
                 </Reveal>

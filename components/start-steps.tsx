@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Info } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
@@ -24,7 +25,7 @@ export function StepList({ details }: { details?: readonly string[] }) {
               </span>
               <div className={details ? '' : 'mt-5'}>
                 <h3 className="font-display text-base font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{details ? details[i] : step.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{details ? details[i] : step.text}</OfficialText></p>
               </div>
             </div>
           </Reveal>
@@ -39,7 +40,7 @@ export function ActivationNote() {
   return (
     <p className="flex items-start gap-3 rounded-xl border border-gold/30 bg-gold/[0.06] p-4 text-sm leading-relaxed text-foreground/90">
       <Info className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-      {t.start.note}
+      <OfficialText>{t.start.note}</OfficialText>
     </p>
   )
 }
@@ -63,7 +64,7 @@ export function StartSteps() {
             {t.cta.createAccount}
           </CtaLink>
           <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="start-steps" variant="ghost">
-            {t.cta.talk}
+            <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
           </CtaLink>
         </div>
       </Container>
