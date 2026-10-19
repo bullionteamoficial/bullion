@@ -11,7 +11,7 @@ interface ModalProps {
   open: boolean
   onClose: () => void
   title: string
-  description?: string
+  description?: React.ReactNode
   accent?: Accent
   children?: ReactNode
   footer?: ReactNode

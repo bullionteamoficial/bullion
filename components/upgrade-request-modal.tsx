@@ -3,6 +3,7 @@
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { Modal } from '@/components/modal'
 import { NeonButton } from '@/components/neon-button'
+import { OfficialText } from '@/components/official-badge'
 import type { LockedItem } from '@/lib/dashboard-permissions'
 
 interface UpgradeRequestModalProps {
@@ -35,7 +36,9 @@ export function UpgradeRequestModal({ item, owned, onClose }: UpgradeRequestModa
       open={item !== null}
       onClose={onClose}
       title={text?.title ?? 'Solicitar acceso'}
-      description={`Tu licencia actual no incluye ${text?.label ?? 'esta opción'}. Envía una solicitud y BullionTeam la revisará.`}
+      description={
+        <OfficialText focusable={false}>{`Tu licencia actual no incluye ${text?.label ?? 'esta opción'}. Envía una solicitud y BullionTeam la revisará.`}</OfficialText>
+      }
       accent="cyan"
       footer={
         <>

@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { useState } from 'react'
 import { Check, ChevronDown, Send } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
@@ -209,7 +210,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
               </div>
 
               <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{c.saved}</p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{c.disclaimer}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground"><OfficialText>{c.disclaimer}</OfficialText></p>
             </aside>
           </Reveal>
         </div>

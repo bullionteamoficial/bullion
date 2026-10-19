@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Send } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
@@ -15,7 +16,7 @@ export function MobileCtaBar({ authenticated }: { authenticated: boolean }) {
         </CtaLink>
         <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="mobile-bar" variant="ghost" className="flex-1">
           <Send className="size-4" aria-hidden="true" />
-          {t.sticky.talk}
+          <OfficialText focusable={false}>{t.sticky.talk}</OfficialText>
         </CtaLink>
       </div>
     </div>

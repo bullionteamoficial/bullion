@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { CtaLink } from '@/components/cta-link'
 import { FaqList } from '@/components/faq-list'
 import { useLanguage } from '@/components/language-provider'
@@ -43,9 +44,9 @@ export function HelpPage() {
 
             <div className="rounded-2xl border border-gold/30 bg-gold/[0.06] p-7">
               <h2 className="font-display text-xl font-bold text-foreground">{p.stillTitle}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{p.stillText}</p>
+              <p className="mt-2 text-sm text-muted-foreground"><OfficialText>{p.stillText}</OfficialText></p>
               <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="help" className="mt-5">
-                {t.cta.talk}
+                <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
               </CtaLink>
             </div>
           </div>

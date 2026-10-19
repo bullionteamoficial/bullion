@@ -1,3 +1,4 @@
+import { OfficialText } from '@/components/official-badge'
 import { Reveal } from '@/components/reveal'
 
 export function SectionHeading({
@@ -18,9 +19,9 @@ export function SectionHeading({
     <Reveal className={`max-w-2xl ${centered ? 'mx-auto text-center' : ''}`}>
       <p className="eyebrow">{eyebrow}</p>
       <Tag className="font-display mt-4 text-3xl font-bold leading-tight tracking-tight text-foreground text-balance sm:text-4xl">
-        {title}
+        <OfficialText>{title}</OfficialText>
       </Tag>
-      {subtitle && <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">{subtitle}</p>}
+      {subtitle && <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty"><OfficialText>{subtitle}</OfficialText></p>}
     </Reveal>
   )
 }

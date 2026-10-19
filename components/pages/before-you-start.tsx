@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Check, TriangleAlert } from 'lucide-react'
 import { FinalCta } from '@/components/final-cta'
 import { useLanguage } from '@/components/language-provider'
@@ -13,7 +14,7 @@ function Bullets({ items, icon: Icon = Check }: { items: readonly string[]; icon
       {items.map((item) => (
         <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
           <Icon className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-          {item}
+          <OfficialText>{item}</OfficialText>
         </li>
       ))}
     </ul>
@@ -40,11 +41,11 @@ export function BeforeYouStartPage() {
           </article>
           <article className="card-premium rounded-2xl p-7">
             <h2 className="font-display text-xl font-bold text-foreground">{p.howTitle}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.howText}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.howText}</OfficialText></p>
           </article>
           <article className="card-premium rounded-2xl p-7">
             <h2 className="font-display text-xl font-bold text-foreground">{p.paymentTitle}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.paymentText}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.paymentText}</OfficialText></p>
           </article>
         </Container>
       </section>

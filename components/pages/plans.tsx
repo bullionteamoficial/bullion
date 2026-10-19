@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Check } from 'lucide-react'
 import { Configurator } from '@/components/configurator'
 import { CtaLink } from '@/components/cta-link'
@@ -15,7 +16,7 @@ function CheckList({ items }: { items: readonly string[] }) {
       {items.map((item) => (
         <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
           <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-          {item}
+          <OfficialText>{item}</OfficialText>
         </li>
       ))}
     </ul>
@@ -38,7 +39,7 @@ export function PlansPage() {
           <h2 id="plans-networks" className="font-display text-2xl font-bold text-foreground">
             {p.networksTitle}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{p.networksText}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.networksText}</OfficialText></p>
 
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {NETWORKS.map((net, i) => (
@@ -88,7 +89,7 @@ export function PlansPage() {
                   <span className="text-sm font-medium text-muted-foreground">{n.perMonth}</span>
                 </p>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.multiText}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.multiText}</OfficialText></p>
               <div className="mt-5">
                 <CheckList items={p.multiFeatures} />
               </div>
@@ -124,7 +125,7 @@ export function PlansPage() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">{p.powersPricing}</p>
+            <p className="text-sm text-muted-foreground"><OfficialText>{p.powersPricing}</OfficialText></p>
             <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="plans-powers">
               {t.cta.askPowers}
             </CtaLink>

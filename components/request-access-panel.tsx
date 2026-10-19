@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { Check, Copy, Inbox, Send } from 'lucide-react'
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
+import { OfficialText } from '@/components/official-badge'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { buildTelegramMessage, hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
 import { TELEGRAM_URL } from '@/lib/content'
@@ -159,15 +160,15 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
         <h2 id="request-title" className="font-display text-base font-bold text-foreground">
           {c.sentTitle}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.sentText}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.sentText}</OfficialText></p>
         <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')}</p>
         {confirmedSelection ? (
           <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-4 sm:p-5">
             <div className="flex items-start gap-3">
               <Send className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
               <div>
-                <h3 className="font-display text-sm font-bold text-foreground">{c.telegramTitle}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.telegramText}</p>
+                <h3 className="font-display text-sm font-bold text-foreground"><OfficialText>{c.telegramTitle}</OfficialText></h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.telegramText}</OfficialText></p>
               </div>
             </div>
             <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
@@ -181,7 +182,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
                 className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
               >
                 <Send className="size-4" aria-hidden="true" />
-                {c.continueTelegram}
+                <OfficialText focusable={false}>{c.continueTelegram}</OfficialText>
               </a>
               <button
                 type="button"
@@ -242,7 +243,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
             className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-gold/60 focus:ring-1 focus:ring-gold/30"
           />
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">{c.process}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground"><OfficialText>{c.process}</OfficialText></p>
         <label className="flex items-start gap-3 text-xs leading-relaxed text-foreground/80">
           <input type="checkbox" required className="mt-0.5 accent-[#d6af62]" />
           <span>{c.terms}</span>

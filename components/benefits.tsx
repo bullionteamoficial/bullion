@@ -1,5 +1,6 @@
 'use client'
 
+import { OfficialText } from '@/components/official-badge'
 import { Gauge, Headset, KeyRound, LayoutDashboard, Network, UserRound } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
@@ -26,7 +27,7 @@ export function Benefits() {
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <h3 className="font-display mt-5 text-lg font-semibold text-foreground">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{item.text}</OfficialText></p>
                   </article>
                 </Reveal>
               </li>
