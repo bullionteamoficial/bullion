@@ -406,4 +406,23 @@
     padding-inline: 0.65rem;
     font-size: 0.68rem;
   }
+
+  .dashboard-card.glass-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0.75rem;
+  }
+
+  .dashboard-card::after {
+    display: none;
+  }
+
+  .dashboard-card .text-glow {
+    text-shadow: none;
+  }
+
+  .dashboard-card .led {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
 }

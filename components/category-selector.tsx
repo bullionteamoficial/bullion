@@ -14,7 +14,7 @@ interface CategorySelectorProps {
 
 export function CategorySelector({ active, allowed, onToggle, onRequestLocked }: CategorySelectorProps) {
   return (
-    <div role="group" aria-label="Categorías de HITS" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Categorías de HITS" className="grid grid-cols-6 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
       {CATEGORY_IDS.map((id) => {
         const def = CATEGORIES[id]
         const isAllowed = allowed.includes(id)
@@ -28,7 +28,7 @@ export function CategorySelector({ active, allowed, onToggle, onRequestLocked }:
               onClick={() => onRequestLocked({ kind: 'network', id })}
               aria-label={`${def.name} bloqueada. Solicitar compra`}
               title={`${def.name} · No incluida en tu licencia. Toca para solicitarla.`}
-              className="flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-gold/25 bg-gold/[0.03] px-3 text-xs font-bold tracking-widest text-dim/80 transition-colors hover:border-gold/50 hover:bg-gold/[0.06] hover:text-ink sm:flex-none"
+              className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gold/25 bg-gold/[0.03] px-1 text-[11px] font-bold tracking-widest text-dim/80 transition-colors hover:border-gold/50 hover:bg-gold/[0.06] hover:text-ink sm:min-w-[4.25rem] sm:flex-none sm:flex-row sm:gap-2 sm:px-3 sm:text-xs"
             >
               <Lock className="size-3 text-gold/80" aria-hidden="true" />
               {id}
@@ -44,7 +44,7 @@ export function CategorySelector({ active, allowed, onToggle, onRequestLocked }:
             onClick={() => onToggle(id)}
             title={`${def.name} · ${def.tag}`}
             className={cn(
-              'flex min-h-11 min-w-[4.25rem] flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-bold tracking-widest transition-all duration-200 sm:flex-none',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border px-1 text-[11px] font-bold tracking-widest transition-all duration-200 sm:min-w-[4.25rem] sm:flex-none sm:flex-row sm:gap-2 sm:px-3 sm:text-xs',
               isActive
                 ? 'text-ink'
                 : 'border-white/10 bg-white/[0.025] text-dim hover:border-white/25 hover:bg-white/[0.04] hover:text-ink',

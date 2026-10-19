@@ -41,6 +41,7 @@ export interface DashboardAccess {
 
 interface DashboardProps {
   username: string
+  isAdmin?: boolean
   access?: DashboardAccess
   requestNotice?: string
   onLogout: () => void
@@ -54,7 +55,7 @@ function formatExpiry(value: string | null | undefined) {
   return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-export function Dashboard({ username, access, requestNotice, onLogout, onClearData }: DashboardProps) {
+export function Dashboard({ username, isAdmin = false, access, requestNotice, onLogout, onClearData }: DashboardProps) {
   const showTerminal = access?.show_terminal ?? true
   const showHistory = access?.show_history ?? true
   const allowExport = access?.allow_export ?? true
@@ -148,7 +149,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
     <>
       <ToastNotification toast={state.toast} />
 
-      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 sm:gap-5 sm:px-6 sm:pt-6">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
         {notice ? (
           <p
             role="status"
@@ -167,6 +168,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
           permissions={permissions}
           onRequestLocked={setLockedItem}
           username={username}
+          isAdmin={isAdmin}
           soundEnabled={state.soundEnabled}
           totalEvents={state.totalEvents}
           activeCategories={state.activeCategories}
@@ -178,7 +180,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
           onLogout={onLogout}
         />
 
-        <section aria-label="Métricas" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <section aria-label="Métricas" className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           <MetricCard
             index={0}
             label="Active time"
@@ -222,7 +224,7 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
           <Waveform status={state.status} speed={state.speed} />
         </section>
 
-        <div className="grid gap-4 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
           <ActivityMonitor
             activeCategories={state.activeCategories}
             monitorIds={state.monitorIds}
@@ -236,14 +238,14 @@ export function Dashboard({ username, access, requestNotice, onLogout, onClearDa
         {access ? (
           <section
             aria-label="Tu licencia"
-            className="glass-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-[11px] uppercase tracking-widest text-dim"
+            className="dashboard-card glass-panel grid grid-cols-2 items-center gap-x-4 gap-y-1.5 px-3 py-2.5 text-[10px] uppercase tracking-widest text-dim sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:px-4 sm:py-3 sm:text-[11px]"
           >
-            <span>Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
-            <span>Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
+            <span className="col-span-2 sm:col-auto">Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
+            <span className="col-span-2 sm:col-auto">Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
             <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
             {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
             {!withdrawalsEnabled ? (
-              <span className="normal-case tracking-normal text-amber-300">
+              <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
                 {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
               </span>
             ) : null}

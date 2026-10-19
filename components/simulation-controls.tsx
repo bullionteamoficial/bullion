@@ -27,7 +27,7 @@ export function SimulationControls({
       aria-label="Controles del proceso"
       className="dashboard-controls fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-void/90 backdrop-blur-xl"
     >
-      <div className="mx-auto grid max-w-[1400px] grid-cols-3 gap-2 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-6">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-3 gap-2 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-6 sm:pt-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <NeonButton tone="green" size="lg" disabled={status !== 'idle'} onClick={onStart}>
           <Play className="size-4" aria-hidden="true" />
           <span>Iniciar</span>

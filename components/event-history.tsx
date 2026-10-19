@@ -31,7 +31,7 @@ export function EventHistory({
       aria-labelledby="hits-title"
       className="dashboard-card glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-green)]"
     >
-      <header className="flex flex-col gap-4 border-b border-white/10 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <header className="flex flex-col gap-3 border-b border-white/10 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
             id="hits-title"
@@ -45,7 +45,7 @@ export function EventHistory({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 lg:justify-start">
           <div>
             <p className="text-[10px] uppercase tracking-widest text-dim">
               Total value
@@ -68,7 +68,7 @@ export function EventHistory({
       </header>
 
       {events.length === 0 ? (
-        <div className="px-4 py-14 text-center">
+        <div className="px-4 py-8 text-center sm:py-14">
           <p className="text-sm text-dim">Sin HITS todavía</p>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-dim/70">
             Pulsa INICIAR para comenzar

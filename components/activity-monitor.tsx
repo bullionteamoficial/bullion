@@ -32,7 +32,7 @@ export function ActivityMonitor({
       aria-labelledby="monitor-title"
       className="dashboard-card glass-panel animate-enter flex flex-col [--panel-accent:var(--bullion-cyan)]"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.015] px-4 py-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.015] px-3 py-2.5 sm:px-4 sm:py-3.5">
         <h2
           id="monitor-title"
           className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-cyan"
@@ -52,11 +52,11 @@ export function ActivityMonitor({
           return (
             <li
               key={id}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-300 hover:bg-white/[0.025] sm:grid-cols-[5rem_1fr_auto_auto]"
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2 transition-colors duration-300 hover:bg-white/[0.025] sm:grid-cols-[5rem_1fr_auto_auto] sm:gap-y-1 sm:px-4 sm:py-3"
               style={{ ['--cat' as string]: def.colorVar }}
             >
               <span
-                className="rounded-md border px-2.5 py-1.5 text-center text-xs font-bold tracking-widest transition-shadow duration-500"
+                className="min-w-[3.25rem] rounded-md border px-2 py-1 text-center text-[11px] font-bold tracking-widest transition-shadow duration-500 max-sm:row-span-2 sm:min-w-0 sm:px-2.5 sm:py-1.5 sm:text-xs"
                 style={{
                   color: def.colorVar,
                   borderColor: `color-mix(in oklab, ${def.colorVar} 40%, transparent)`,
@@ -75,18 +75,15 @@ export function ActivityMonitor({
               >
                 {maskId(monitorIds[id])}
               </span>
-              <span className="hidden text-[10px] uppercase tracking-widest tabular-nums text-dim sm:block">
+              <span className="truncate text-[10px] uppercase tracking-widest tabular-nums text-dim max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2 sm:block">
                 {def.tag} · {counts[id]} HITS
               </span>
               <span
-                className="led"
+                className="led max-sm:col-start-3 max-sm:row-start-1"
                 data-pulse={status === 'running'}
                 style={{ ['--led-color' as string]: ledColor }}
                 aria-hidden="true"
               />
-              <span className="col-span-3 text-[10px] uppercase tracking-widest text-dim sm:hidden">
-                {def.tag} · {counts[id]} HITS
-              </span>
             </li>
           )
         })}

@@ -23,7 +23,7 @@ export function SimulationData({ status, speed, hitCount }: SimulationDataProps)
 
   return (
     <section aria-labelledby="data-title" className="dashboard-card glass-panel animate-enter flex flex-col [--panel-accent:var(--bullion-purple)]">
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2.5 sm:px-4 sm:py-3">
         <h2 id="data-title" className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-purple">
           <Database className="size-4" aria-hidden="true" />
           NODE STATUS
@@ -37,8 +37,8 @@ export function SimulationData({ status, speed, hitCount }: SimulationDataProps)
         </span>
       </header>
 
-      <div className="space-y-3 p-4">
-        <div className="rounded-lg border border-white/[0.08] bg-black/25 p-3.5">
+      <div className="space-y-2.5 p-3 sm:space-y-3 sm:p-4">
+        <div className="rounded-lg border border-white/[0.08] bg-black/25 p-3 sm:p-3.5">
           <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-dim">
             <span className="flex items-center gap-2"><Radio className="size-3" style={{ color: nodeColor }} /> Node signal</span>
             <span style={{ color: nodeColor }}>{active ? `${signal}%` : '—'}</span>
@@ -62,7 +62,7 @@ export function SimulationData({ status, speed, hitCount }: SimulationDataProps)
         </div>
       </div>
 
-      <div className="mt-auto flex flex-wrap gap-2 border-t border-white/10 p-4">
+      <div className="mt-auto flex flex-wrap gap-2 border-t border-white/10 p-3 sm:p-4">
         {sample ? <><NeonButton tone="ghost" size="sm" onClick={() => setSample(null)}><EyeOff className="size-3.5" aria-hidden="true" />Ocultar</NeonButton><NeonButton tone="ghost" size="sm" onClick={() => setSample(generateSampleData())}><RefreshCw className="size-3.5" aria-hidden="true" />Regenerar</NeonButton></> : <NeonButton tone="purple" size="sm" onClick={() => setSample(generateSampleData())}><Eye className="size-3.5" aria-hidden="true" />Details</NeonButton>}
       </div>
     </section>
