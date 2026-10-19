@@ -127,7 +127,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
               </section>
             </div>
 
-            <RequestAccessPanel access={access ?? null} notice={notice} />
+            <RequestAccessPanel access={access ?? null} notice={notice} email={email} />
           </div>
         </section>
 

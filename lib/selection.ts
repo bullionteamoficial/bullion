@@ -133,20 +133,28 @@ type MessageLabels = {
   multi: string
   email: string
   total: string
+  pending?: string
 }
 
-export function buildTelegramLink(selection: Selection, labels: MessageLabels, email?: string | null) {
+export function buildTelegramMessage(selection: Selection, labels: MessageLabels, email?: string | null) {
   const lines = [labels.intro]
   if (selection.networks.length > 0) {
     const names = selection.networks.includes('MULTI')
       ? labels.multi
       : sortNetworks(selection.networks).join(', ')
+    const powers = sortPowers(selection.powers)
+    const hasQuotedPower = powers.some((power) => power !== 'x2')
+    const monthly = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
     lines.push(`${labels.networks}: ${names}`)
-    lines.push(`${labels.total}: USD ${networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)}`)
-    if (selection.powers.some((power) => power !== 'x2')) lines.push('Other Powers: price on request')
+    lines.push(`${labels.powers}: ${powers.length > 0 ? `x1 + ${powers.join(', ')}` : labels.powersNone}`)
+    lines.push(`${labels.total}: ${hasQuotedPower ? labels.pending ?? 'price on request' : `USD ${monthly}`}`)
+  } else {
+    lines.push(`${labels.powers}: ${labels.powersNone}`)
   }
-  const powers = sortPowers(selection.powers)
-  lines.push(`${labels.powers}: ${powers.length > 0 ? `x1 + ${powers.join(', ')}` : labels.powersNone}`)
   if (email) lines.push(`${labels.email}: ${email}`)
-  return `${TELEGRAM_URL}?text=${encodeURIComponent(lines.join('\n'))}`
+  return lines.join('\n')
+}
+
+export function buildTelegramLink(selection: Selection, labels: MessageLabels, email?: string | null) {
+  return `${TELEGRAM_URL}?text=${encodeURIComponent(buildTelegramMessage(selection, labels, email))}`
 }
