@@ -30,8 +30,8 @@ export function InstallApp({ className = '', onInstalled }: { className?: string
 
   async function handleClick() {
     if (mode === 'prompt') {
-      await promptInstall()
-      onInstalled?.()
+      const accepted = await promptInstall()
+      if (accepted) onInstalled?.()
       return
     }
     setShowSteps((value) => !value)

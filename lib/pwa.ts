@@ -77,11 +77,12 @@ export function getServerInstallSnapshot() {
 
 export async function promptInstall() {
   const event = deferredPrompt
-  if (!event) return
+  if (!event) return false
   deferredPrompt = null
   try {
     await event.prompt()
-    await event.userChoice
+    const choice = await event.userChoice
+    return choice.outcome === 'accepted'
   } finally {
     emit()
   }
