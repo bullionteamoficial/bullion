@@ -24,7 +24,7 @@ export function StepList({ details }: { details?: readonly string[] }) {
                 {i + 1}
               </span>
               <div className={details ? '' : 'mt-5'}>
-                <h3 className="font-display text-base font-semibold text-foreground">{step.title}</h3>
+                <h3 className="font-display text-base font-semibold text-foreground"><OfficialText>{step.title}</OfficialText></h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{details ? details[i] : step.text}</OfficialText></p>
               </div>
             </div>

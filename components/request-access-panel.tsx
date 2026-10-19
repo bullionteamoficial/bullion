@@ -167,7 +167,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
             <div className="flex items-start gap-3">
               <Send className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
               <div>
-                <h3 className="font-display text-sm font-bold text-foreground">{c.telegramTitle}</h3>
+                <h3 className="font-display text-sm font-bold text-foreground"><OfficialText>{c.telegramTitle}</OfficialText></h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.telegramText}</OfficialText></p>
               </div>
             </div>
