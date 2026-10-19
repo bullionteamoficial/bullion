@@ -1,11 +1,13 @@
 'use client'
 
+import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Inbox } from 'lucide-react'
+import { Check, Copy, Inbox, Send } from 'lucide-react'
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
-import { hasSelection, useSelection } from '@/lib/selection'
+import { buildTelegramMessage, hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
+import { TELEGRAM_URL } from '@/lib/content'
 import { SelectionSummary } from '@/components/selection-summary'
 import type { MyAccess } from '@/lib/supabase/my-access'
 
@@ -30,6 +32,14 @@ const COPY = {
     limit: 'Too many requests today. Please try again later.',
     invalid: 'Select at least one network before sending.',
     unknown: 'We could not send your request. Please try again.',
+    telegramTitle: 'Continue with BullionTeam',
+    telegramText: 'Your saved request is ready. Continue on Telegram so we can coordinate activation without asking for the configuration again.',
+    continueTelegram: 'Continue on Telegram',
+    copyMessage: 'Copy message',
+    copied: 'Message copied',
+    copyError: 'Copy the message manually from the box below.',
+    requestMessage: 'Request message',
+    pendingAmount: 'price on request',
   },
   es: {
     title: 'Envía tu solicitud',
@@ -51,6 +61,14 @@ const COPY = {
     limit: 'Demasiadas solicitudes hoy. Inténtalo más tarde.',
     invalid: 'Selecciona al menos una red antes de enviar.',
     unknown: 'No pudimos enviar tu solicitud. Inténtalo de nuevo.',
+    telegramTitle: 'Continuá con BullionTeam',
+    telegramText: 'Tu solicitud guardada está lista. Continuá por Telegram para coordinar la activación sin tener que repetir la configuración.',
+    continueTelegram: 'Continuar por Telegram',
+    copyMessage: 'Copiar mensaje',
+    copied: 'Mensaje copiado',
+    copyError: 'Copiá manualmente el mensaje del cuadro inferior.',
+    requestMessage: 'Mensaje de la solicitud',
+    pendingAmount: 'importe pendiente de cotización',
   },
 } as const
 
@@ -68,9 +86,10 @@ function Submit({ label, pendingLabel, disabled }: { label: string; pendingLabel
   )
 }
 
-export function RequestAccessPanel({ access, notice }: { access: MyAccess | null; notice?: string }) {
+export function RequestAccessPanel({ access, notice, email }: { access: MyAccess | null; notice?: string; email?: string }) {
   const { lang } = useLanguage()
   const { selection } = useSelection()
+  const [copied, setCopied] = useState(false)
   const c = COPY[lang]
 
   const isMulti = selection.networks.includes('MULTI')
@@ -88,6 +107,42 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
   const feedback = notice ? messages[notice] : null
   const isError = notice !== undefined && notice !== 'sent'
 
+  const confirmedSelection = access?.request_networks?.length
+    ? selectionFromPersistedRequest(access.request_networks, access.request_powers)
+    : null
+  const telegramLabels = {
+    intro:
+      lang === 'es'
+        ? 'Hola, equipo de BULLION.\n\nAcabo de enviar una solicitud de licencia desde mi cuenta.'
+        : 'Hello, BULLION team.\n\nI have just sent a license request from my account.',
+    networks: lang === 'es' ? 'Redes solicitadas' : 'Requested networks',
+    powers: lang === 'es' ? 'Potencias solicitadas' : 'Requested powers',
+    powersNone: lang === 'es' ? 'x1 incluido' : 'x1 included',
+    multi: 'Multi-Chain',
+    total: lang === 'es' ? 'Importe mensual de referencia' : 'Reference monthly amount',
+    email: lang === 'es' ? 'Correo de mi cuenta' : 'Account email',
+    pending: lang === 'es' ? 'importe pendiente de cotización' : 'price on request',
+  }
+  const telegramMessage = confirmedSelection
+    ? `${buildTelegramMessage(confirmedSelection, telegramLabels, email)}\n${
+        lang === 'es'
+          ? '\nMe gustaría coordinar los próximos pasos para activar mi licencia. ¡Gracias!'
+          : '\nI would like to coordinate the next steps to activate my license. Thank you!'
+      }`
+    : ''
+  const telegramLink = telegramMessage ? `${TELEGRAM_URL}?text=${encodeURIComponent(telegramMessage)}` : ''
+
+  const copyTelegramMessage = async () => {
+    if (!telegramMessage) return
+    try {
+      await navigator.clipboard.writeText(telegramMessage)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      setCopied(false)
+    }
+  }
+
   const feedbackNode = feedback ? (
     <p
       role={isError ? 'alert' : 'status'}
@@ -99,19 +154,52 @@ export function RequestAccessPanel({ access, notice }: { access: MyAccess | null
 
   if (access?.request_status === 'pending') {
     return (
-      <section className="card-premium rounded-2xl p-7" aria-labelledby="request-title">
+      <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="request-title">
         {feedbackNode}
         <h2 id="request-title" className="font-display text-base font-bold text-foreground">
           {c.sentTitle}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.sentText}</p>
         <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')}</p>
+        {confirmedSelection ? (
+          <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <Send className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
+              <div>
+                <h3 className="font-display text-sm font-bold text-foreground">{c.telegramTitle}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.telegramText}</p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/80">{telegramMessage}</p>
+            </div>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <a
+                href={telegramLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+              >
+                <Send className="size-4" aria-hidden="true" />
+                {c.continueTelegram}
+              </a>
+              <button
+                type="button"
+                onClick={copyTelegramMessage}
+                className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-foreground"
+              >
+                {copied ? <Check className="size-4 text-gold" aria-hidden="true" /> : <Copy className="size-4 text-gold" aria-hidden="true" />}
+                {copied ? c.copied : c.copyMessage}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </section>
     )
   }
 
   return (
-    <section className="card-premium rounded-2xl p-7" aria-labelledby="request-title">
+    <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="request-title">
       {feedbackNode}
       {access?.request_status === 'rejected' ? (
         <div className="mb-5 rounded-xl border border-white/15 bg-white/[0.03] p-4">
