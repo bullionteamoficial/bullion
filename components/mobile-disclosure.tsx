@@ -10,6 +10,9 @@ interface MobileDisclosureProps {
   summary?: string
   /** Renders only below the `sm` breakpoint and is omitted on desktop. */
   mobileOnly?: boolean
+  /** Optional controlled state; when omitted the disclosure manages itself. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   children: ReactNode
 }
 
@@ -17,16 +20,30 @@ interface MobileDisclosureProps {
  * Collapsible row for small screens. From `sm` upwards the wrapper is
  * `display: contents`, so the children keep their original desktop layout.
  */
-export function MobileDisclosure({ title, summary, mobileOnly = false, children }: MobileDisclosureProps) {
-  const [open, setOpen] = useState(false)
+export function MobileDisclosure({
+  title,
+  summary,
+  mobileOnly = false,
+  open: controlledOpen,
+  onOpenChange,
+  children,
+}: MobileDisclosureProps) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen ?? internalOpen
   const panelId = useId()
+
+  function toggle() {
+    const next = !open
+    if (controlledOpen === undefined) setInternalOpen(next)
+    onOpenChange?.(next)
+  }
 
   return (
     <div className={mobileOnly ? 'sm:hidden' : 'sm:contents'}>
       <div className="border-t border-white/[0.07] sm:hidden">
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggle}
           aria-expanded={open}
           aria-controls={panelId}
           className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left"
