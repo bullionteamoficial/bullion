@@ -344,6 +344,107 @@
   }
 }
 
+/* Dashboard gold theme: only active while the dashboard is mounted. Modals rendered
+   in a portal inherit it from :root. */
+:root:has(.dashboard-theme) {
+  --bullion-cyan: #e3bd62;
+  --bullion-purple: #a590f0;
+  --bullion-ink: #f1ede4;
+  --bullion-slate: #9a9aa6;
+  --cat-ltc: #6fd3ff;
+  --primary: #e3bd62;
+  --border: rgba(227, 189, 98, 0.16);
+  --input: rgba(227, 189, 98, 0.16);
+  --ring: #e3bd62;
+}
+
+.dashboard-theme {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+
+.dashboard-theme::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% -6%, rgba(227, 189, 98, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 30% at 100% 62%, rgba(165, 144, 240, 0.06), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.dashboard-theme .glass-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 38%),
+    linear-gradient(165deg, rgba(30, 29, 27, 0.92), rgba(11, 11, 13, 0.94));
+  border-color: color-mix(in oklab, var(--accent-glow) 20%, rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 16px 36px -22px rgba(0, 0, 0, 0.95);
+}
+
+.gold-metal {
+  background: linear-gradient(180deg, #fff1c4 0%, #e8c46c 46%, #a77d2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(227, 189, 98, 0.25));
+}
+
+.core-orbit {
+  animation: core-orbit var(--orbit-duration, 4s) linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.core-aura {
+  animation: core-breathe 3.2s ease-in-out infinite;
+}
+
+.core-shimmer {
+  animation: core-shimmer 2.4s ease-in-out infinite;
+}
+
+.power-bar {
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+@keyframes core-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes core-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+@keyframes core-shimmer {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
 /* Dashboard-only presentation refinements. */
 .dashboard-shell {
   isolation: isolate;
