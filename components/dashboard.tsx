@@ -18,7 +18,7 @@ import { SimulationControls } from '@/components/simulation-controls'
 import { SimulationData } from '@/components/simulation-data'
 import { TerminalPanel } from '@/components/terminal-panel'
 import { ToastNotification } from '@/components/toast-notification'
-import { Waveform } from '@/components/waveform'
+import { MiningCore } from '@/components/mining-core'
 import { REQUEST_NOTICES, UpgradeRequestModal } from '@/components/upgrade-request-modal'
 import { useSimulation } from '@/hooks/use-simulation'
 import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
@@ -146,7 +146,7 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
     state.totalEvents > 0 ? Math.round((state.validEvents / state.totalEvents) * 100) : 0
 
   return (
-    <>
+    <div className="dashboard-theme">
       <ToastNotification toast={state.toast} />
 
       <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
@@ -178,6 +178,16 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
           onSpeedChange={sim.setSpeed}
           onOpenSettings={() => setSettingsOpen(true)}
           onLogout={onLogout}
+        />
+
+        <MiningCore
+          status={state.status}
+          speed={state.speed}
+          totalEvents={state.totalEvents}
+          validEvents={state.validEvents}
+          validRatio={validRatio}
+          activeCategories={state.activeCategories}
+          counts={state.categoryCounts}
         />
 
         <section aria-label="Métricas" className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
@@ -215,13 +225,6 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
             accent="amber"
             led={led}
           />
-        </section>
-
-        <section
-          aria-label="Señal de actividad"
-          className="glass-panel animate-enter overflow-hidden [--panel-accent:var(--bullion-cyan)]"
-        >
-          <Waveform status={state.status} speed={state.speed} />
         </section>
 
         <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -384,6 +387,6 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
           </>
         }
       />
-    </>
+    </div>
   )
 }

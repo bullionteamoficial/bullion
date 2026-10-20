@@ -23,7 +23,7 @@ export function Waveform({ status, speed }: WaveformProps) {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    const styles = getComputedStyle(document.documentElement)
+    const styles = getComputedStyle(canvas)
     const cyan = styles.getPropertyValue('--bullion-cyan').trim() || '#00d7e9'
     const green = styles.getPropertyValue('--bullion-green').trim() || '#00ff66'
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -76,7 +76,7 @@ export function Waveform({ status, speed }: WaveformProps) {
       const { width, height } = sizeRef.current
       ctx.clearRect(0, 0, width, height)
 
-      ctx.strokeStyle = 'rgba(0, 215, 233, 0.07)'
+      ctx.strokeStyle = 'rgba(227, 189, 98, 0.07)'
       ctx.lineWidth = 1
       for (let i = 1; i < 4; i += 1) {
         const y = Math.round((height / 4) * i) + 0.5
@@ -141,7 +141,7 @@ export function Waveform({ status, speed }: WaveformProps) {
   return (
     <canvas
       ref={canvasRef}
-      className="h-14 w-full sm:h-28"
+      className="h-12 w-full sm:h-16 lg:h-28"
       role="img"
       aria-label="Gráfica de carga del sistema"
     />
