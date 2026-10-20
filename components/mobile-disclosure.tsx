@@ -41,7 +41,10 @@ export function MobileDisclosure({ title, summary, mobileOnly = false, children 
           </span>
         </button>
       </div>
-      <div id={panelId} className={cn(open ? 'block pb-4' : 'hidden', !mobileOnly && 'sm:contents')}>
+      <div id={panelId} className={cn(
+        open ? 'block pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-4' : 'hidden',
+        !mobileOnly && 'sm:contents',
+      )}>
         {children}
       </div>
     </div>
