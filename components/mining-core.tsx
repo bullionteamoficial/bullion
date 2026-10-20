@@ -27,12 +27,6 @@ export const STATUS_COLOR: Record<SimulationStatus, string> = {
 
 const SEGMENT_GAP = 1.6
 
-function totalNumberSize(formatted: string) {
-  if (formatted.length <= 5) return 'text-5xl'
-  if (formatted.length <= 7) return 'text-4xl'
-  return 'text-3xl'
-}
-
 export function MiningCore({
   status,
   speed,
@@ -72,7 +66,7 @@ export function MiningCore({
           </p>
         </div>
 
-        <div className="relative mx-auto mt-5 aspect-square w-[min(70vw,15.5rem)]">
+        <div className="relative mx-auto mt-3 aspect-square w-[min(52vw,11.5rem)]">
           {running ? (
             <span
               className="core-aura absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.14),transparent_68%)]"
@@ -127,18 +121,15 @@ export function MiningCore({
               />
             </svg>
           ) : null}
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-            <span className="text-[11px] uppercase tracking-[0.22em] text-dim">Total HITS</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-dim">Total HITS</span>
             <span
               key={totalEvents}
-              className={cn(
-                'animate-value-flash gold-metal gold-metal--quiet mt-2 font-display font-black leading-none tabular-nums',
-                totalNumberSize(totalLabel),
-              )}
+              className="animate-value-flash gold-metal gold-metal--quiet mt-1.5 font-display text-[1.7rem] font-black leading-none tabular-nums"
             >
               {totalLabel}
             </span>
-            <span className="mt-3 flex items-center gap-2 text-[11px] font-bold tracking-[0.2em]" style={{ color: STATUS_COLOR[status] }}>
+            <span className="mt-2 flex items-center gap-2 text-[10px] font-bold tracking-[0.2em]" style={{ color: STATUS_COLOR[status] }}>
               <span
                 className="led"
                 data-pulse={running}
@@ -150,43 +141,8 @@ export function MiningCore({
           </div>
         </div>
 
-        <div className="mx-auto mt-6 w-[min(70vw,15.5rem)]">
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-dim">
-            <span>Validados</span>
-            <span className="font-semibold tabular-nums text-ink">{validRatio}%</span>
-          </div>
-          <div
-            className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-white/10"
-            role="progressbar"
-            aria-label="HITS validados"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={validRatio}
-          >
-            <div
-              className="h-full rounded-full bg-neon-cyan transition-[width] duration-700"
-              style={{ width: `${validRatio}%` }}
-            />
-          </div>
-        </div>
-
-        {activeCategories.length > 0 ? (
-          <ul
-            className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold tracking-wider tabular-nums text-ink"
-            aria-label="HITS por red"
-          >
-            {activeCategories.map((id) => (
-              <li key={id} className="flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full" style={{ background: CATEGORIES[id].colorVar }} aria-hidden="true" />
-                {id}
-                <span className={cn('font-normal', counts[id] > 0 ? 'text-ink' : 'text-dim')}>{counts[id] ?? 0}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <div className="mt-3 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
-          <Waveform status={status} speed={speed} quiet className="h-10 w-full" />
+        <div className="mt-2 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
+          <Waveform status={status} speed={speed} quiet className="h-8 w-full" />
         </div>
       </section>
 

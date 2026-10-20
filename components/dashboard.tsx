@@ -2,7 +2,7 @@
 
 import { OfficialText } from '@/components/official-badge'
 import { Activity, ArrowUpRight, CheckCircle2, Clock, Gauge } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import { useLanguage } from '@/components/language-provider'
 
@@ -10,7 +10,10 @@ import { ActivityMonitor } from '@/components/activity-monitor'
 import { CategorySelector } from '@/components/category-selector'
 import { CompactStats } from '@/components/compact-stats'
 import { DashboardHeader } from '@/components/dashboard-header'
+import { LatestHit } from '@/components/latest-hit'
 import { MobileDisclosure } from '@/components/mobile-disclosure'
+import { NetworkPowerStrip } from '@/components/network-power-strip'
+import { RecentHits } from '@/components/recent-hits'
 import { SpeedSelector } from '@/components/speed-selector'
 import { EventDetailModal } from '@/components/event-detail-modal'
 import { EventHistory } from '@/components/event-history'
@@ -131,6 +134,39 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
     [detailId, state.events],
   )
 
+  const requestWithdrawal = useCallback(
+    (id: string) => {
+      if (!withdrawalsEnabled) return
+      setWithdrawId(id)
+      setWithdrawNetwork('')
+      setWithdrawAddress('')
+      setWithdrawError('')
+      setWithdrawSuccess(false)
+    },
+    [withdrawalsEnabled],
+  )
+
+  const latestHit = useMemo(
+    () => state.events.find((e) => e.status === 'VERIFIED') ?? state.events[0] ?? null,
+    [state.events],
+  )
+  const recentHits = useMemo(
+    () => state.events.filter((e) => e.id !== latestHit?.id).slice(0, 3),
+    [state.events, latestHit],
+  )
+
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const historyRef = useRef<HTMLDivElement>(null)
+  const openFullHistory = useCallback(() => {
+    setHistoryOpen(true)
+    window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      historyRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    })
+  }, [])
+
+  const withdrawBusyId = withdrawSuccess ? withdrawId : null
+
   const showLatestDetails = useCallback(() => {
     if (state.events[0]) setDetailId(state.events[0].id)
   }, [state.events])
@@ -195,13 +231,44 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
           counts={state.categoryCounts}
         />
 
-        <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
+        <div className="flex flex-col gap-3 sm:contents">
+          <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
+          <NetworkPowerStrip
+            allowedCategories={permissions.categories}
+            activeCategories={state.activeCategories}
+            allowedSpeeds={permissions.speeds}
+            speed={state.speed}
+            onToggleCategory={sim.toggleCategory}
+            onSpeedChange={sim.setSpeed}
+          />
+        </div>
+
+        <LatestHit
+          event={latestHit}
+          withdrawalsEnabled={withdrawalsEnabled}
+          withdrawalsNote={access?.withdrawals_note}
+          withdrawBusyId={withdrawBusyId}
+          onView={setDetailId}
+          onWithdraw={requestWithdrawal}
+        />
+
+        {showHistory ? (
+          <RecentHits
+            events={recentHits}
+            withdrawalsEnabled={withdrawalsEnabled}
+            withdrawalsNote={access?.withdrawals_note}
+            withdrawBusyId={withdrawBusyId}
+            onView={setDetailId}
+            onWithdraw={requestWithdrawal}
+            onOpenFull={openFullHistory}
+          />
+        ) : null}
 
         <div className="flex flex-col border-b border-white/[0.07] sm:contents">
           <h2 className="pb-2 text-[11px] uppercase tracking-[0.22em] text-dim sm:hidden">Detalles</h2>
 
           <MobileDisclosure
-            title="Redes y potencia"
+            title="Configurar redes y potencia"
             summary={`${state.activeCategories.length} ${state.activeCategories.length === 1 ? 'red' : 'redes'} · ${state.speed === 1 ? '1x' : `x${state.speed}`}`}
             mobileOnly
           >
@@ -307,25 +374,25 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
           ) : null}
 
           {showHistory ? (
-            <MobileDisclosure title="Historial de HITS" summary={`${state.events.length} eventos`}>
-              <EventHistory
-                events={state.events}
-                totalEvents={state.totalEvents}
-                totalSimulatedValue={state.totalSimulatedValue}
-                onView={setDetailId}
-                onToggleReviewed={sim.toggleReviewed}
-                onWithdraw={(id) => {
-                  if (!withdrawalsEnabled) return
-                  setWithdrawId(id)
-                  setWithdrawNetwork('')
-                  setWithdrawAddress('')
-                  setWithdrawError('')
-                  setWithdrawSuccess(false)
-                }}
-                onExportJson={() => allowExport && exportJson()}
-                onExportCsv={() => allowExport && exportCsv()}
-              />
-            </MobileDisclosure>
+            <div ref={historyRef} className="scroll-mt-4 sm:contents">
+              <MobileDisclosure
+                title="Historial de HITS"
+                summary={`${state.events.length} eventos`}
+                open={historyOpen}
+                onOpenChange={setHistoryOpen}
+              >
+                <EventHistory
+                  events={state.events}
+                  totalEvents={state.totalEvents}
+                  totalSimulatedValue={state.totalSimulatedValue}
+                  onView={setDetailId}
+                  onToggleReviewed={sim.toggleReviewed}
+                  onWithdraw={requestWithdrawal}
+                  onExportJson={() => allowExport && exportJson()}
+                  onExportCsv={() => allowExport && exportCsv()}
+                />
+              </MobileDisclosure>
+            </div>
           ) : null}
         </div>
 
