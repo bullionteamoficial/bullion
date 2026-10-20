@@ -30,6 +30,16 @@ export function TerminalPanel({ lines, isRunning }: TerminalPanelProps) {
     if (el && stickRef.current) el.scrollTop = el.scrollHeight
   }, [lines])
 
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) el.scrollTop = el.scrollHeight
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   function handleScroll() {
     const el = scrollRef.current
     if (!el) return

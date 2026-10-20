@@ -7,12 +7,14 @@ import type { SimulationStatus, SpeedMultiplier } from '@/lib/types'
 interface WaveformProps {
   status: SimulationStatus
   speed: SpeedMultiplier
+  quiet?: boolean
+  className?: string
 }
 
 const IDLE_AMPLITUDE = 0.03
 const RUNNING_AMPLITUDE = 0.78
 
-export function Waveform({ status, speed }: WaveformProps) {
+export function Waveform({ status, speed, quiet = false, className }: WaveformProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const phaseRef = useRef(0)
   const amplitudeRef = useRef(IDLE_AMPLITUDE)
@@ -63,9 +65,9 @@ export function Waveform({ status, speed }: WaveformProps) {
       }
       ctx.globalAlpha = alpha
       ctx.strokeStyle = color
-      ctx.lineWidth = 1.6
+      ctx.lineWidth = quiet ? 1.25 : 1.6
       ctx.shadowColor = color
-      ctx.shadowBlur = 10
+      ctx.shadowBlur = quiet ? 0 : 10
       ctx.stroke()
       ctx.shadowBlur = 0
       ctx.globalAlpha = 1
@@ -74,27 +76,36 @@ export function Waveform({ status, speed }: WaveformProps) {
     function draw() {
       if (!ctx) return
       const { width, height } = sizeRef.current
+      if (width === 0 || height === 0) return
       ctx.clearRect(0, 0, width, height)
 
       ctx.strokeStyle = 'rgba(227, 189, 98, 0.07)'
       ctx.lineWidth = 1
-      for (let i = 1; i < 4; i += 1) {
-        const y = Math.round((height / 4) * i) + 0.5
+      if (quiet) {
+        const y = Math.round(height / 2) + 0.5
         ctx.beginPath()
         ctx.moveTo(0, y)
         ctx.lineTo(width, y)
         ctx.stroke()
-      }
-      for (let x = 0; x < width; x += 40) {
-        ctx.beginPath()
-        ctx.moveTo(x + 0.5, 0)
-        ctx.lineTo(x + 0.5, height)
-        ctx.stroke()
+      } else {
+        for (let i = 1; i < 4; i += 1) {
+          const y = Math.round((height / 4) * i) + 0.5
+          ctx.beginPath()
+          ctx.moveTo(0, y)
+          ctx.lineTo(width, y)
+          ctx.stroke()
+        }
+        for (let x = 0; x < width; x += 40) {
+          ctx.beginPath()
+          ctx.moveTo(x + 0.5, 0)
+          ctx.lineTo(x + 0.5, height)
+          ctx.stroke()
+        }
       }
 
       const mid = height / 2
-      drawTrace(width, mid, height, cyan, phaseRef.current, amplitudeRef.current, 0, 0.95)
-      drawTrace(width, mid, height, green, phaseRef.current * 0.8, amplitudeRef.current * 0.6, 1.8, 0.55)
+      drawTrace(width, mid, height, cyan, phaseRef.current, amplitudeRef.current, 0, quiet ? 0.9 : 0.95)
+      drawTrace(width, mid, height, green, phaseRef.current * 0.8, amplitudeRef.current * 0.6, 1.8, quiet ? 0.3 : 0.55)
     }
 
     resize()
@@ -136,12 +147,12 @@ export function Waveform({ status, speed }: WaveformProps) {
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [status, speed])
+  }, [status, speed, quiet])
 
   return (
     <canvas
       ref={canvasRef}
-      className="h-12 w-full sm:h-16 lg:h-28"
+      className={className ?? 'h-12 w-full sm:h-16 lg:h-28'}
       role="img"
       aria-label="Gráfica de carga del sistema"
     />
