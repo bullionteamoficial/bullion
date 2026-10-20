@@ -400,6 +400,10 @@
   filter: drop-shadow(0 0 12px rgba(227, 189, 98, 0.25));
 }
 
+.gold-metal--quiet {
+  filter: none;
+}
+
 .core-orbit {
   animation: core-orbit var(--orbit-duration, 4s) linear infinite;
   transform-origin: 50% 50%;
@@ -502,6 +506,11 @@
 }
 
 @media (max-width: 639px) {
+  .dashboard-theme::before {
+    background:
+      radial-gradient(ellipse 80% 34% at 50% -4%, rgba(227, 189, 98, 0.12), transparent 72%);
+  }
+
   .dashboard-controls button {
     min-height: 2.75rem;
     padding-inline: 0.65rem;

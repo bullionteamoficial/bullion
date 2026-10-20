@@ -7,7 +7,11 @@ import { useCallback, useMemo, useState } from 'react'
 import { useLanguage } from '@/components/language-provider'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
+import { CategorySelector } from '@/components/category-selector'
+import { CompactStats } from '@/components/compact-stats'
 import { DashboardHeader } from '@/components/dashboard-header'
+import { MobileDisclosure } from '@/components/mobile-disclosure'
+import { SpeedSelector } from '@/components/speed-selector'
 import { EventDetailModal } from '@/components/event-detail-modal'
 import { EventHistory } from '@/components/event-history'
 import { MetricCard, type LedState } from '@/components/metric-card'
@@ -149,7 +153,7 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
     <div className="dashboard-theme">
       <ToastNotification toast={state.toast} />
 
-      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
         {notice ? (
           <p
             role="status"
@@ -165,6 +169,7 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
         ) : null}
 
         <DashboardHeader
+          status={state.status}
           permissions={permissions}
           onRequestLocked={setLockedItem}
           username={username}
@@ -190,92 +195,139 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
           counts={state.categoryCounts}
         />
 
-        <section aria-label="Métricas" className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-          <MetricCard
-            index={0}
-            label="Active time"
-            value={formatClock(state.activeSeconds)}
-            hint={state.status === 'running' ? '● Operational' : state.status === 'paused' ? '● Paused' : '● Idle'}
-            icon={Clock}
-            accent="cyan"
-            led={led}
-          />
-          <MetricCard
-            index={1}
-            label="Total HITS"
-            value={formatCount(state.totalEvents)}
-            hint="HIT stream"
-            icon={Activity}
-            accent="purple"
-          />
-          <MetricCard
-            index={2}
-            label="Valid HITS"
-            value={formatCount(state.validEvents)}
-            hint={`${validRatio}% validated`}
-            icon={CheckCircle2}
-            accent="green"
-          />
-          <MetricCard
-            index={3}
-            label="Process rate"
-            value={state.processRate.toFixed(2)}
-            hint="HITS / s"
-            icon={Gauge}
-            accent="amber"
-            led={led}
-          />
-        </section>
+        <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
 
-        <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <ActivityMonitor
-            activeCategories={state.activeCategories}
-            monitorIds={state.monitorIds}
-            counts={state.categoryCounts}
-            status={state.status}
-            onShowDetails={showLatestDetails}
-          />
-          <SimulationData status={state.status} speed={state.speed} hitCount={state.validEvents} />
-        </div>
+        <div className="flex flex-col border-b border-white/[0.07] sm:contents">
+          <h2 className="pb-2 text-[11px] uppercase tracking-[0.22em] text-dim sm:hidden">Detalles</h2>
 
-        {access ? (
-          <section
-            aria-label="Tu licencia"
-            className="dashboard-card glass-panel grid grid-cols-2 items-center gap-x-4 gap-y-1.5 px-3 py-2.5 text-[10px] uppercase tracking-widest text-dim sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:px-4 sm:py-3 sm:text-[11px]"
+          <MobileDisclosure
+            title="Redes y potencia"
+            summary={`${state.activeCategories.length} ${state.activeCategories.length === 1 ? 'red' : 'redes'} · ${state.speed === 1 ? '1x' : `x${state.speed}`}`}
+            mobileOnly
           >
-            <span className="col-span-2 sm:col-auto">Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
-            <span className="col-span-2 sm:col-auto">Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
-            <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
-            {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
-            {!withdrawalsEnabled ? (
-              <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
-                {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
-              </span>
-            ) : null}
-          </section>
-        ) : null}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">Redes</p>
+                <CategorySelector
+                  active={state.activeCategories}
+                  allowed={permissions.categories}
+                  onToggle={sim.toggleCategory}
+                  onRequestLocked={setLockedItem}
+                />
+              </div>
+              <div className="space-y-2">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">Potencia</p>
+                <SpeedSelector
+                  speed={state.speed}
+                  allowed={permissions.speeds}
+                  onChange={sim.setSpeed}
+                  onRequestLocked={setLockedItem}
+                />
+              </div>
+            </div>
+          </MobileDisclosure>
 
-        {showTerminal ? <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} /> : null}
+          <MobileDisclosure title="Métricas" summary={`${state.processRate.toFixed(2)} HITS/s`}>
+            <section aria-label="Métricas" className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+              <MetricCard
+                index={0}
+                label="Active time"
+                value={formatClock(state.activeSeconds)}
+                hint={state.status === 'running' ? '● Operational' : state.status === 'paused' ? '● Paused' : '● Idle'}
+                icon={Clock}
+                accent="cyan"
+                led={led}
+              />
+              <MetricCard
+                index={1}
+                label="Total HITS"
+                value={formatCount(state.totalEvents)}
+                hint="HIT stream"
+                icon={Activity}
+                accent="purple"
+              />
+              <MetricCard
+                index={2}
+                label="Valid HITS"
+                value={formatCount(state.validEvents)}
+                hint={`${validRatio}% validated`}
+                icon={CheckCircle2}
+                accent="green"
+              />
+              <MetricCard
+                index={3}
+                label="Process rate"
+                value={state.processRate.toFixed(2)}
+                hint="HITS / s"
+                icon={Gauge}
+                accent="amber"
+                led={led}
+              />
+            </section>
+          </MobileDisclosure>
 
-        {showHistory ? (
-          <EventHistory
-            events={state.events}
-            totalEvents={state.totalEvents}
-            totalSimulatedValue={state.totalSimulatedValue}
-            onView={setDetailId}
-            onToggleReviewed={sim.toggleReviewed}
-            onWithdraw={(id) => {
-              if (!withdrawalsEnabled) return
-              setWithdrawId(id)
-              setWithdrawNetwork('')
-              setWithdrawAddress('')
-              setWithdrawError('')
-              setWithdrawSuccess(false)
-            }}
-            onExportJson={() => allowExport && exportJson()}
-            onExportCsv={() => allowExport && exportCsv()}
-          />
-        ) : null}
+          <div className="grid gap-0 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <MobileDisclosure title="Hit Monitor">
+              <ActivityMonitor
+                activeCategories={state.activeCategories}
+                monitorIds={state.monitorIds}
+                counts={state.categoryCounts}
+                status={state.status}
+                onShowDetails={showLatestDetails}
+              />
+            </MobileDisclosure>
+            <MobileDisclosure title="Node Status">
+              <SimulationData status={state.status} speed={state.speed} hitCount={state.validEvents} />
+            </MobileDisclosure>
+          </div>
+
+          {access ? (
+            <MobileDisclosure title="Licencia" summary={expiry ? `Vence ${expiry}` : undefined}>
+              <section
+                aria-label="Tu licencia"
+                className="dashboard-card glass-panel grid grid-cols-2 items-center gap-x-4 gap-y-1.5 px-3 py-2.5 text-[10px] uppercase tracking-widest text-dim sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:px-4 sm:py-3 sm:text-[11px]"
+              >
+                <span className="col-span-2 sm:col-auto">Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
+                <span className="col-span-2 sm:col-auto">Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
+                <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
+                {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
+                {!withdrawalsEnabled ? (
+                  <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
+                    {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
+                  </span>
+                ) : null}
+              </section>
+            </MobileDisclosure>
+          ) : null}
+
+          {showTerminal ? (
+            <MobileDisclosure title="Process Terminal" summary={`${state.terminal.length} líneas`}>
+              <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} />
+            </MobileDisclosure>
+          ) : null}
+
+          {showHistory ? (
+            <MobileDisclosure title="Historial de HITS" summary={`${state.events.length} eventos`}>
+              <EventHistory
+                events={state.events}
+                totalEvents={state.totalEvents}
+                totalSimulatedValue={state.totalSimulatedValue}
+                onView={setDetailId}
+                onToggleReviewed={sim.toggleReviewed}
+                onWithdraw={(id) => {
+                  if (!withdrawalsEnabled) return
+                  setWithdrawId(id)
+                  setWithdrawNetwork('')
+                  setWithdrawAddress('')
+                  setWithdrawError('')
+                  setWithdrawSuccess(false)
+                }}
+                onExportJson={() => allowExport && exportJson()}
+                onExportCsv={() => allowExport && exportCsv()}
+              />
+            </MobileDisclosure>
+          ) : null}
+        </div>
 
         <footer className="px-2 pb-2 text-center text-[10px] uppercase leading-relaxed tracking-widest text-dim">
           Bullion Digital Activity Lab · HITS history {MAX_EVENTS_PERSISTED}

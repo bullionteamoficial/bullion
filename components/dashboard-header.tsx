@@ -4,12 +4,14 @@ import { Hexagon, LogOut, Settings, ShieldCheck, User, Volume2, VolumeX } from '
 import { CategorySelector } from '@/components/category-selector'
 import { NeonButton } from '@/components/neon-button'
 import { SpeedSelector } from '@/components/speed-selector'
+import { STATUS_COLOR, STATUS_COPY } from '@/components/mining-core'
 import { UserMenu } from '@/components/user-menu'
 import type { LockedItem, Permissions } from '@/lib/dashboard-permissions'
-import type { CategoryId, SpeedMultiplier } from '@/lib/types'
+import type { CategoryId, SimulationStatus, SpeedMultiplier } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface DashboardHeaderProps {
+  status: SimulationStatus
   permissions: Permissions
   onRequestLocked: (item: LockedItem) => void
   username: string
@@ -26,6 +28,7 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({
+  status,
   permissions,
   onRequestLocked,
   username,
@@ -41,7 +44,47 @@ export function DashboardHeader({
   onLogout,
 }: DashboardHeaderProps) {
   return (
-    <header className="dashboard-card glass-panel animate-enter z-30 p-3 sm:p-5 lg:p-6">
+    <>
+    <header className="animate-enter relative z-30 flex items-center justify-between gap-2 sm:hidden">
+      <div className="flex min-w-0 items-center gap-2">
+        <Hexagon className="size-5 shrink-0 text-neon-cyan" aria-hidden="true" />
+        <h1 className="font-display text-lg font-black leading-none tracking-[0.14em] text-neon-cyan">BULLION</h1>
+      </div>
+      <div className="flex shrink-0 items-center">
+        <p
+          role="status"
+          className="flex min-h-11 items-center gap-2 pr-2 text-[11px] font-bold tracking-[0.16em]"
+          style={{ color: STATUS_COLOR[status] }}
+        >
+          <span
+            className="led"
+            data-pulse={status === 'running'}
+            style={{ ['--led-color' as string]: STATUS_COLOR[status] }}
+            aria-hidden="true"
+          />
+          {STATUS_COPY[status]}
+        </p>
+        <button
+          type="button"
+          onClick={onToggleSound}
+          aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
+          className={cn(
+            'flex size-11 items-center justify-center rounded-md transition-colors',
+            soundEnabled ? 'text-neon-cyan' : 'text-dim hover:text-ink',
+          )}
+        >
+          {soundEnabled ? (
+            <Volume2 className="size-4" aria-hidden="true" />
+          ) : (
+            <VolumeX className="size-4" aria-hidden="true" />
+          )}
+        </button>
+        <UserMenu username={username} isAdmin={isAdmin} onOpenSettings={onOpenSettings} onLogout={onLogout} />
+      </div>
+    </header>
+
+    <header className="dashboard-card glass-panel animate-enter z-30 hidden p-3 sm:block sm:p-5 lg:p-6">
       <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-stretch sm:justify-start sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 sm:size-12 sm:shadow-[0_0_24px_-6px_var(--bullion-cyan)]">
@@ -77,14 +120,6 @@ export function DashboardHeader({
             )}
             <span className="hidden sm:inline">SONIDO {soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
-
-          <UserMenu
-            className="sm:hidden"
-            username={username}
-            isAdmin={isAdmin}
-            onOpenSettings={onOpenSettings}
-            onLogout={onLogout}
-          />
 
           <div className="hidden min-h-11 min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs sm:flex">
             <User className="size-4 shrink-0 text-neon-cyan" aria-hidden="true" />
@@ -156,5 +191,6 @@ export function DashboardHeader({
         </div>
       </div>
     </header>
+    </>
   )
 }
