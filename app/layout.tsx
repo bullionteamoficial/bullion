@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     template: '%s | BULLION',
   },
   description:
-    'Professional digital mining software on six Networks, from $40/month with Power x1 included. Add Powers x2, x4, x8 or x12 and manage everything from one Dashboard.',
+    'Professional digital mining software on six Networks, from $99/month with Power x1 included. Add Powers x2, x4, x8 or x12 and manage everything from one Dashboard.',
   openGraph: {
     title: 'BULLION — Professional mining software, licensed by Network',
     description:
-      'Six Networks from $40/month, Power x1 included, optional Powers and a single Dashboard.',
+      'Six Networks from $99/month, Power x1 included, optional Powers and a single Dashboard.',
     images: ['/images/bullion-mask.png'],
   },
   applicationName: 'BULLION',
