@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { DashboardAuthShell } from '@/components/dashboard-auth-shell'
 import { LicenseRequired } from '@/components/license-required'
 import { createClient } from '@/lib/supabase/server'
-import { getMyAccess } from '@/lib/supabase/my-access'
+import { getMyAccess, getMyDemoRecordingMode } from '@/lib/supabase/my-access'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const supabase = await createClient()
@@ -21,8 +21,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
     return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} />
   }
 
+  const recordingMode = await getMyDemoRecordingMode()
+
   return (
     <DashboardAuthShell
+      recordingUserId={recordingMode ? authenticatedUser.id : null}
       email={authenticatedUser.email ?? 'Bullion user'}
       isAdmin={isAdmin}
       access={{

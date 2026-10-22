@@ -29,6 +29,8 @@ export const HISTORY_ACTION_LABELS: Record<string, string> = {
   networks_updated: 'Redes actualizadas',
   powers_updated: 'Poderes actualizados',
   dashboard_updated: 'Configuración del dashboard actualizada',
+  demo_recording_enabled: 'Modo Grabación DEMO activado',
+  demo_recording_disabled: 'Modo Grabación DEMO desactivado',
   request_created: 'Solicitud enviada por el cliente',
   request_approved: 'Solicitud aprobada',
   request_rejected: 'Solicitud rechazada',

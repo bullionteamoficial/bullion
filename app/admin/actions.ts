@@ -145,6 +145,23 @@ export async function saveDashboardAction(formData: FormData) {
   finish(clientPath(userId), error ? { error: errorKey(error) } : { ok: 'dashboard_saved' })
 }
 
+export async function setDemoRecordingModeAction(formData: FormData) {
+  await requireAdmin()
+  const userId = uuid(formData, 'userId')
+  if (!userId) redirect('/admin/clients')
+  const enabled = formData.get('enabled')
+  if (enabled !== 'true' && enabled !== 'false') finish(clientPath(userId), { error: 'invalid' })
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('admin_set_demo_recording_mode', {
+    p_user_id: userId,
+    p_enabled: enabled === 'true',
+  })
+  finish(
+    clientPath(userId),
+    error ? { error: errorKey(error) } : { ok: enabled === 'true' ? 'demo_recording_enabled' : 'demo_recording_disabled' },
+  )
+}
+
 export async function reviewRequestAction(formData: FormData) {
   await requireAdmin()
   const requestId = uuid(formData, 'requestId')

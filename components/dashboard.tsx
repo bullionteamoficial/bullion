@@ -51,6 +51,8 @@ interface DashboardProps {
   isAdmin?: boolean
   access?: DashboardAccess
   requestNotice?: string
+  /** Id del usuario cuando tiene activo el Modo Grabación DEMO; null en modo normal. */
+  recordingUserId?: string | null
   onLogout: () => void
   onClearData: () => void
 }
@@ -62,7 +64,15 @@ function formatExpiry(value: string | null | undefined) {
   return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-export function Dashboard({ username, isAdmin = false, access, requestNotice, onLogout, onClearData }: DashboardProps) {
+export function Dashboard({
+  username,
+  isAdmin = false,
+  access,
+  requestNotice,
+  recordingUserId = null,
+  onLogout,
+  onClearData,
+}: DashboardProps) {
   const showTerminal = access?.show_terminal ?? true
   const showHistory = access?.show_history ?? true
   const allowExport = access?.allow_export ?? true
@@ -71,7 +81,7 @@ export function Dashboard({ username, isAdmin = false, access, requestNotice, on
     () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
     [access],
   )
-  const sim = useSimulation(permissions)
+  const sim = useSimulation(permissions, recordingUserId)
   const { state } = sim
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
