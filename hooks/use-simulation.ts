@@ -8,10 +8,12 @@ import {
   MAX_EVENTS_IN_MEMORY,
   MAX_TERMINAL_LINES,
   SPEEDS,
+  buildDemoEvent,
   buildEvent,
   computeProcessRate,
   createEventSeed,
   formatAmount,
+  nextDemoIntervalMs,
   type EventSeed,
 } from '@/lib/simulation'
 import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
@@ -58,7 +60,7 @@ type Action =
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
   | { type: 'reset' }
-  | { type: 'tick'; seed: EventSeed; now: number }
+  | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean }
   | { type: 'second' }
   | { type: 'toggleCategory'; id: CategoryId; now: number }
   | { type: 'setSpeed'; speed: SpeedMultiplier; now: number }
@@ -149,8 +151,11 @@ function buildInitialState(persisted: DemoState, permissions: Permissions): SimS
   }
 }
 
-function lazyInit(permissions: Permissions): SimState {
-  return createInitialState(loadDemoState() ?? createDefaultDemoState(), permissions)
+function lazyInit(init: { permissions: Permissions; recordingUserId: string | null }): SimState {
+  return createInitialState(
+    loadDemoState(init.recordingUserId) ?? createDefaultDemoState(),
+    init.permissions,
+  )
 }
 
 function reducer(state: SimState, action: Action): SimState {
@@ -256,7 +261,9 @@ function reducer(state: SimState, action: Action): SimState {
         return event
       })
 
-      const created = buildEvent(seed, state.activeCategories, now)
+      const created = action.recording
+        ? buildDemoEvent(seed, state.activeCategories, now)
+        : buildEvent(seed, state.activeCategories, now)
       validAdd += 1
       valueAdd += created.value
       entries.push({
@@ -364,8 +371,16 @@ function toPersisted(state: SimState): DemoState {
 
 const PERSIST_INTERVAL_MS = 1500
 
-export function useSimulation(permissions: Permissions = ALL_PERMISSIONS) {
-  const [state, dispatch] = useReducer(reducer, permissions, lazyInit)
+/**
+ * `recordingUserId` activa el Modo Grabación DEMO: ritmo irregular de HITS (independiente de la
+ * potencia) y estado local aislado por usuario. El llamador debe remontar el hook al cambiarlo.
+ */
+export function useSimulation(
+  permissions: Permissions = ALL_PERMISSIONS,
+  recordingUserId: string | null = null,
+) {
+  const [state, dispatch] = useReducer(reducer, { permissions, recordingUserId }, lazyInit)
+  const recording = recordingUserId !== null
   const { play } = useSound(state.soundEnabled)
 
   const stateRef = useRef(state)
@@ -384,11 +399,28 @@ export function useSimulation(permissions: Permissions = ALL_PERMISSIONS) {
     dispatch({ type: 'tick', seed: createEventSeed(), now: Date.now() })
   }, [])
 
+  const generateRecordingEvent = useCallback(() => {
+    dispatch({ type: 'tick', seed: createEventSeed(), now: Date.now(), recording: true })
+  }, [])
+
+  const normalIntervalMs = recording ? null : SPEEDS[state.speed].intervalMs
+
   useEffect(() => {
     if (!isRunning) return
-    const id = window.setInterval(generateEvent, SPEEDS[state.speed].intervalMs)
-    return () => window.clearInterval(id)
-  }, [isRunning, state.speed, generateEvent])
+    if (normalIntervalMs !== null) {
+      const id = window.setInterval(generateEvent, normalIntervalMs)
+      return () => window.clearInterval(id)
+    }
+    let timer: number | undefined
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        generateRecordingEvent()
+        schedule()
+      }, nextDemoIntervalMs())
+    }
+    schedule()
+    return () => window.clearTimeout(timer)
+  }, [isRunning, normalIntervalMs, generateEvent, generateRecordingEvent])
 
   useEffect(() => {
     if (!isRunning) return
@@ -397,7 +429,7 @@ export function useSimulation(permissions: Permissions = ALL_PERMISSIONS) {
   }, [isRunning])
 
   useEffect(() => {
-    const save = () => saveDemoState(toPersisted(stateRef.current))
+    const save = () => saveDemoState(toPersisted(stateRef.current), recordingUserId)
     const id = window.setInterval(save, PERSIST_INTERVAL_MS)
     window.addEventListener('pagehide', save)
     return () => {
@@ -405,11 +437,11 @@ export function useSimulation(permissions: Permissions = ALL_PERMISSIONS) {
       window.removeEventListener('pagehide', save)
       save()
     }
-  }, [])
+  }, [recordingUserId])
 
   useEffect(() => {
-    saveDemoState(toPersisted(stateRef.current))
-  }, [state.status, state.speed, state.activeCategories, state.soundEnabled])
+    saveDemoState(toPersisted(stateRef.current), recordingUserId)
+  }, [recordingUserId, state.status, state.speed, state.activeCategories, state.soundEnabled])
 
   const cueId = state.cue?.id
   const cueKind = state.cue?.kind

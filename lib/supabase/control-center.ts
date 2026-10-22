@@ -112,6 +112,13 @@ export async function getClientSummaries(userIds: string[]) {
   return new Map(rows.map((row) => [row.user_id, row]))
 }
 
+/** Falla de forma segura: si el RPC no existe todavía o falla, el modo se considera desactivado. */
+export async function getDemoRecordingMode(userId: string): Promise<boolean> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('admin_get_demo_recording_mode', { p_user_id: userId })
+  return !error && data === true
+}
+
 export async function getClientDetail(userId: string) {
   const [row] = await call<ClientDetail>('admin_get_client', { p_user_id: userId })
   if (!row) return null

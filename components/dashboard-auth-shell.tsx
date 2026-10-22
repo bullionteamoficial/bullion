@@ -12,9 +12,16 @@ interface DashboardAuthShellProps {
   isAdmin?: boolean
   access: DashboardAccess
   requestNotice?: string
+  recordingUserId?: string | null
 }
 
-export function DashboardAuthShell({ email, isAdmin = false, access, requestNotice }: DashboardAuthShellProps) {
+export function DashboardAuthShell({
+  email,
+  isAdmin = false,
+  access,
+  requestNotice,
+  recordingUserId = null,
+}: DashboardAuthShellProps) {
   const router = useRouter()
 
   useEffect(() => {
@@ -38,6 +45,8 @@ export function DashboardAuthShell({ email, isAdmin = false, access, requestNoti
 
   return (
     <Dashboard
+      key={recordingUserId ?? 'standard'}
+      recordingUserId={recordingUserId}
       username={email}
       isAdmin={isAdmin}
       access={access}

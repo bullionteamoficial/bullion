@@ -26,6 +26,13 @@ export type MyAccess = {
   show_terminal: boolean
 }
 
+/** Solo lee el flag del usuario autenticado. Falla de forma segura a `false`. */
+export async function getMyDemoRecordingMode(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('get_my_demo_recording_mode')
+  return !error && data === true
+}
+
 export async function getMyAccess(): Promise<MyAccess | null> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('get_my_access')

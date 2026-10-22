@@ -164,6 +164,48 @@ export function buildEvent(
   }
 }
 
+/** Modo Grabación DEMO: HITS espaciados de forma irregular, con importes USD 200-1000. */
+export const DEMO_HIT_INTERVAL_MS = { min: 35_000, max: 85_000 } as const
+
+const DEMO_HIT_TIERS = [
+  { upTo: 0.6, min: 200, max: 450 },
+  { upTo: 0.9, min: 450, max: 700 },
+  { upTo: 1, min: 700, max: 1000 },
+] as const
+
+export function nextDemoIntervalMs(): number {
+  const { min, max } = DEMO_HIT_INTERVAL_MS
+  return Math.round(min + Math.random() * (max - min))
+}
+
+export function demoHitValue(tierRoll: number, valueRoll: number): number {
+  const tier = DEMO_HIT_TIERS.find((t) => tierRoll < t.upTo) ?? DEMO_HIT_TIERS[DEMO_HIT_TIERS.length - 1]
+  const value = round(tier.min + valueRoll * (tier.max - tier.min), 2)
+  return Math.min(tier.max, Math.max(tier.min, value))
+}
+
+export function buildDemoEvent(
+  seed: EventSeed,
+  activeCategories: CategoryId[],
+  now: number,
+): SimEvent {
+  const pool = activeCategories.length > 0 ? activeCategories : CATEGORY_IDS
+  const category = pool[Math.min(pool.length - 1, Math.floor(seed.categoryRoll * pool.length))]
+  const def = CATEGORIES[category]
+  const value = demoHitValue(seed.statusRoll, seed.amountRoll)
+  return {
+    id: `EVT-${seed.hex}`,
+    timestamp: now,
+    category,
+    amount: round(value / def.unitValue, Math.max(def.decimals, 4)),
+    value,
+    status: 'VERIFIED',
+    reviewed: false,
+    important: false,
+    willFail: false,
+  }
+}
+
 export function formatAmount(amount: number, category: CategoryId): string {
   return `+${amount.toFixed(CATEGORIES[category].decimals)} ${category}`
 }

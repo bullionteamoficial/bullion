@@ -8,6 +8,7 @@ import {
   saveDashboardAction,
   saveNetworksAction,
   savePowersAction,
+  setDemoRecordingModeAction,
 } from '@/app/admin/actions'
 import { AccessBadge, Notice, RequestBadge, fieldClass } from '@/components/admin/feedback'
 import { HistoryList } from '@/components/admin/history-list'
@@ -23,7 +24,13 @@ import {
   formatPowers,
   formatWindow,
 } from '@/lib/control-center-shared'
-import { getClientDetail, getClientLicenses, getClientRequests, getHistory } from '@/lib/supabase/control-center'
+import {
+  getClientDetail,
+  getClientLicenses,
+  getClientRequests,
+  getDemoRecordingMode,
+  getHistory,
+} from '@/lib/supabase/control-center'
 
 export const metadata = { title: 'BULLION · Ficha de cliente' }
 
@@ -50,7 +57,12 @@ export default async function ClientPage({
 
   const client = await getClientDetail(id)
   if (!client) notFound()
-  const [licenses, requests, history] = await Promise.all([getClientLicenses(id), getClientRequests(id), getHistory(id, 30)])
+  const [licenses, requests, history, demoRecordingMode] = await Promise.all([
+    getClientLicenses(id),
+    getClientRequests(id),
+    getHistory(id, 30),
+    getDemoRecordingMode(id),
+  ])
 
   const target = licenses.find((l) => l.status === 'active') ?? licenses.find((l) => l.status === 'expired') ?? null
   const pendingRequest = requests.find((r) => r.status === 'pending') ?? null
@@ -232,6 +244,30 @@ export default async function ClientPage({
               <input id="withdrawals-note" name="withdrawalsNote" maxLength={300} defaultValue={client.withdrawals_note ?? ''} className={`${fieldClass} mt-2`} placeholder="Ej.: retiros disponibles tras verificación" />
             </div>
             <SubmitButton>Guardar configuración</SubmitButton>
+          </form>
+        </Section>
+
+        <Section
+          title="Modo Grabación DEMO"
+          hint="Para grabar videos de demostración. Solo cambia el ritmo y el importe de los HITS simulados del dashboard de este cliente; no modifica licencia, redes, poderes, objetivo ni retiros."
+        >
+          <form action={setDemoRecordingModeAction} className="space-y-4">
+            <input type="hidden" name="userId" value={client.user_id} />
+            <input type="hidden" name="enabled" value={demoRecordingMode ? 'false' : 'true'} />
+            <p className="text-sm text-foreground">
+              Estado actual:{' '}
+              <strong className={demoRecordingMode ? 'text-gold' : 'text-muted-foreground'}>
+                {demoRecordingMode ? 'Activado' : 'Desactivado'}
+              </strong>
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+              <li>HITS irregulares, aprox. entre 35 s y 85 s, independientes de la potencia.</li>
+              <li>Importe de cada HIT entre USD 200 y USD 1.000.</li>
+              <li>El estado local del cliente queda aislado del modo normal.</li>
+            </ul>
+            <SubmitButton pendingLabel="Guardando…">
+              {demoRecordingMode ? 'Desactivar Modo Grabación DEMO' : 'Activar Modo Grabación DEMO'}
+            </SubmitButton>
           </form>
         </Section>
       </div>

@@ -7,6 +7,8 @@ const OK_MESSAGES: Record<string, string> = {
   networks_saved: 'Redes guardadas.',
   powers_saved: 'Poderes guardados.',
   dashboard_saved: 'Configuración del dashboard guardada.',
+  demo_recording_enabled: 'Modo Grabación DEMO activado para este cliente.',
+  demo_recording_disabled: 'Modo Grabación DEMO desactivado para este cliente.',
   request_approved: 'Solicitud aprobada.',
   request_rejected: 'Solicitud rechazada.',
 }
