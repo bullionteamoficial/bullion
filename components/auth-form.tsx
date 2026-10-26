@@ -9,7 +9,7 @@ import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { SelectionSummary } from '@/components/selection-summary'
-import { telegramFor, whatsAppFor } from '@/lib/contact-message'
+import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { hasSelection, useSelection } from '@/lib/selection'
 import { createClient, getAuthError, authRedirectUrl, isValidEmail, isValidPassword } from '@/lib/supabase/client'
 
@@ -91,7 +91,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 {a.success.login}
               </Link>
               <WhatsAppButton href={whatsAppFor({ lang, selection, email: sentTo })} location="register-success" label="WhatsApp" className="flex-1" />
-              <TelegramButton href={telegramFor({ lang, selection, email: sentTo })} location="register-success" label="Telegram" className="flex-1" />
+              <TelegramButton href={telegramFor({ lang, selection, email: sentTo })} message={buildContactMessage({ lang, selection, email: sentTo })} location="register-success" label="Telegram" className="flex-1" />
             </div>
           </div>
         ) : (
@@ -222,7 +222,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 href={whatsAppFor({ lang, selection: chosen ? selection : null })}
                 location="register-panel"
               />
-              <TelegramButton location="register-panel" label="Telegram" />
+              <TelegramButton message={buildContactMessage({ lang, selection: chosen ? selection : null })} location="register-panel" label="Telegram" />
             </div>
           </aside>
         )}

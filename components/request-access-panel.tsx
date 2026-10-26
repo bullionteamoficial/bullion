@@ -41,7 +41,7 @@ const COPY = {
     whatsapp_removed: 'WhatsApp number removed.',
     unknown: 'We could not complete that. Please try again.',
     continueTitle: 'Continue with BullionTeam',
-    continueText: 'Your saved request is ready. Write to us on WhatsApp (recommended) or Telegram and we will coordinate activation without asking for the configuration again.',
+    continueText: 'Your saved request is ready. Write to us on WhatsApp or Telegram and we will coordinate activation without asking for the configuration again.',
     copyMessage: 'Copy message',
     copied: 'Message copied',
     preferredContact: 'Preferred contact channel',
@@ -79,7 +79,7 @@ const COPY = {
     whatsapp_removed: 'Número de WhatsApp eliminado.',
     unknown: 'No pudimos completar la acción. Inténtalo de nuevo.',
     continueTitle: 'Continuá con BullionTeam',
-    continueText: 'Tu solicitud guardada está lista. Escribinos por WhatsApp (recomendado) o Telegram y coordinamos la activación sin repetir la configuración.',
+    continueText: 'Tu solicitud guardada está lista. Escribinos por WhatsApp o Telegram y coordinamos la activación sin repetir la configuración.',
     copyMessage: 'Copiar mensaje',
     copied: 'Mensaje copiado',
     preferredContact: 'Canal de contacto preferido',
@@ -178,7 +178,8 @@ export function RequestAccessPanel({
           {c.sentTitle}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.sentText}</OfficialText></p>
-        <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')}</p>
+        <p className="mt-3 text-xs font-medium uppercase tracking-wider text-gold">{lang === 'es' ? 'Estado: pendiente de confirmación comercial' : 'Status: pending commercial confirmation'}</p>
+        <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')} · Power x1{access.request_powers.length ? ` + x${access.request_powers.join(' + x')}` : ''}</p>
         {confirmedSelection ? (
           <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-4 sm:p-5">
             <h3 className="font-display text-sm font-bold text-foreground">{c.continueTitle}</h3>
@@ -188,7 +189,7 @@ export function RequestAccessPanel({
             </div>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <WhatsAppButton href={whatsAppFor(messageInput)} location="request-pending" label={c.whatsappAction} />
-              <TelegramButton href={telegramFor(messageInput)} location="request-pending" label={c.telegramAction} />
+              <TelegramButton href={telegramFor(messageInput)} message={message} location="request-pending" label={c.telegramAction} />
               <button
                 type="button"
                 onClick={copyMessage}

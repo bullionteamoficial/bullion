@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import { Check, Copy } from 'lucide-react'
 import { trackCta, type CtaEvent } from '@/lib/analytics'
 import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { TELEGRAM_URL } from '@/lib/content'
@@ -28,6 +30,7 @@ type ButtonProps = {
   label?: string
   className?: string
   event?: CtaEvent
+  message?: string
 }
 
 export function WhatsAppButton({ href, location, label, className = '', event = 'cta_whatsapp' }: ButtonProps) {
@@ -41,38 +44,51 @@ export function WhatsAppButton({ href, location, label, className = '', event = 
   )
 }
 
-export function TelegramButton({ href = TELEGRAM_URL, location, label, className = '', event = 'cta_telegram' }: ButtonProps) {
+export function TelegramButton({ href = TELEGRAM_URL, location, label, className = '', event = 'cta_telegram', message }: ButtonProps) {
   const { lang } = useLanguage()
+  const [copied, setCopied] = useState(false)
+
+  const copyBeforeOpening = () => {
+    trackCta(event, location)
+    if (!message || !navigator.clipboard) return
+    void navigator.clipboard.writeText(message).then(() => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    }).catch(() => setCopied(false))
+  }
+
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackCta(event, location)}
+      onClick={copyBeforeOpening}
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9] ${className}`}
     >
-      <TelegramIcon />
-      {label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
+      {message ? (copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />) : <TelegramIcon />}
+      {copied ? (lang === 'es' ? 'Mensaje copiado · abrir Telegram' : 'Message copied · open Telegram') : label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
     </a>
   )
 }
 
-/** WhatsApp is the primary channel; Telegram stays as an official alternative. */
+/** Both official channels are presented as equivalent commercial options. */
 export function ContactButtons({
   location,
   whatsappHref,
   telegramHref,
+  telegramMessage,
   className = '',
 }: {
   location: string
   whatsappHref?: string
   telegramHref?: string
+  telegramMessage?: string
   className?: string
 }) {
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${className}`}>
       <WhatsAppButton href={whatsappHref} location={location} className="flex-1" />
-      <TelegramButton href={telegramHref} location={location} className="flex-1" />
+      <TelegramButton href={telegramHref} message={telegramMessage} location={location} className="flex-1" />
     </div>
   )
 }

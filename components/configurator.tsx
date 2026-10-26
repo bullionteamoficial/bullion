@@ -2,10 +2,10 @@
 
 import { OfficialText } from '@/components/official-badge'
 import { useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Copy } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
-import { telegramFor, whatsAppFor } from '@/lib/contact-message'
+import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
@@ -31,9 +31,23 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
   const c = t.config
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
   const [explainOpen, setExplainOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
   const isMulti = selection.networks.includes('MULTI')
   const individualCount = isMulti ? 0 : selection.networks.length
   const hasNetwork = selection.networks.length > 0
+  const messageInput = { lang, selection: hasNetwork ? selection : null }
+  const contactMessage = buildContactMessage(messageInput)
+
+  const copySummary = async () => {
+    if (!hasNetwork) return
+    try {
+      await navigator.clipboard.writeText(contactMessage)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <section id="configurator" className="section-rule scroll-mt-20 py-10 sm:py-24" aria-labelledby="configurator-title">
@@ -199,16 +213,27 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                   {c.register}
                 </CtaLink>
                 <WhatsAppButton
-                  href={whatsAppFor({ lang, selection: hasNetwork ? selection : null })}
+                  href={whatsAppFor(messageInput)}
                   event="cta_configurator_whatsapp"
                   location={location}
+                  label={lang === 'es' ? 'Continuar por WhatsApp' : 'Continue on WhatsApp'}
                 />
                 <TelegramButton
-                  href={telegramFor({ lang, selection: hasNetwork ? selection : null })}
+                  href={telegramFor(messageInput)}
+                  message={contactMessage}
                   event="cta_configurator_telegram"
                   location={location}
                   label={c.telegram}
                 />
+                <button
+                  type="button"
+                  onClick={copySummary}
+                  disabled={!hasNetwork}
+                  className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  {copied ? (lang === 'es' ? 'Resumen copiado' : 'Summary copied') : (lang === 'es' ? 'Copiar resumen' : 'Copy summary')}
+                </button>
               </div>
 
               <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{c.saved}</p>
