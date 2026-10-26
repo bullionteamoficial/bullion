@@ -4,14 +4,13 @@ import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { ArrowRight, Check, LoaderCircle, MailCheck, MessageCircle, Send } from 'lucide-react'
-import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
+import { ArrowRight, Check, LoaderCircle, MailCheck } from 'lucide-react'
+import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { SelectionSummary } from '@/components/selection-summary'
-import { trackCta } from '@/lib/analytics'
-import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
-import { TELEGRAM_URL } from '@/lib/content'
+import { telegramFor, whatsAppFor } from '@/lib/contact-message'
+import { hasSelection, useSelection } from '@/lib/selection'
 import { createClient, getAuthError, authRedirectUrl, isValidEmail, isValidPassword } from '@/lib/supabase/client'
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -30,7 +29,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
   const isPreview = process.env.NEXT_PUBLIC_BULLION_PREVIEW_MODE === 'true'
-  const whatsapp = buildWhatsAppLink('Hola BULLION, necesito ayuda para activar mi primera licencia.')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,17 +90,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/login" className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
                 {a.success.login}
               </Link>
-              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} flex-1`}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
-              <a
-                href={buildTelegramLink(selection, t.config.message, sentTo)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackCta('cta_telegram', 'register-success')}
-                className="btn-ghost inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
-              >
-                <Send className="size-4" aria-hidden="true" />
-                <OfficialText focusable={false}>{a.panelTelegram}</OfficialText>
-              </a>
+              <WhatsAppButton href={whatsAppFor({ lang, selection, email: sentTo })} location="register-success" label="WhatsApp" className="flex-1" />
+              <TelegramButton href={telegramFor({ lang, selection, email: sentTo })} location="register-success" label="Telegram" className="flex-1" />
             </div>
           </div>
         ) : (
@@ -229,17 +218,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/before-you-start" className="text-sm font-medium text-gold hover:text-gold-light">
                 {a.panelLink} <span aria-hidden="true">→</span>
               </Link>
-              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
-              <a
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackCta('cta_telegram', 'register-panel')}
-                className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
-              >
-                <Send className="size-4" aria-hidden="true" />
-                <OfficialText focusable={false}>{a.panelTelegram}</OfficialText>
-              </a>
+              <WhatsAppButton
+                href={whatsAppFor({ lang, selection: chosen ? selection : null })}
+                location="register-panel"
+              />
+              <TelegramButton location="register-panel" label="Telegram" />
             </div>
           </aside>
         )}

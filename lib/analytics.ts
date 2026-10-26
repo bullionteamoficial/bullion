@@ -4,6 +4,8 @@ export type CtaEvent =
   | 'cta_create_account'
   | 'cta_login'
   | 'cta_telegram'
+  | 'cta_whatsapp'
+  | 'cta_configurator_whatsapp'
   | 'cta_how_it_works'
   | 'cta_plans'
   | 'cta_before_start'

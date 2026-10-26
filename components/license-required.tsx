@@ -1,18 +1,30 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Check, MessageCircle, Send } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { AccountStatusBanner, type BannerState } from '@/components/license-welcome'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { RequestAccessPanel } from '@/components/request-access-panel'
 import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
-import { buildTelegramLink, networkTotal, useSelection } from '@/lib/selection'
-import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
+import { networkTotal, useSelection } from '@/lib/selection'
+import { ContactButtons } from '@/components/contact-buttons'
+import { telegramFor, whatsAppFor } from '@/lib/contact-message'
 import type { MyAccess } from '@/lib/supabase/my-access'
+import type { ContactPrefs } from '@/lib/supabase/contact-prefs'
 
-export function LicenseRequired({ email, access, notice }: { email?: string; access?: MyAccess | null; notice?: string }) {
-  const { lang, t } = useLanguage()
+export function LicenseRequired({
+  email,
+  access,
+  notice,
+  contactPrefs,
+}: {
+  email?: string
+  access?: MyAccess | null
+  notice?: string
+  contactPrefs?: ContactPrefs | null
+}) {
+  const { lang } = useLanguage()
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
   const state: BannerState = access && access.access_state !== 'active' ? access.access_state : 'none'
   const pending = state === 'pending' || state === 'approved'
@@ -20,10 +32,9 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
   const chosen = selection.networks.length > 0
   const quoted = selection.powers.some(power => power !== 'x2')
   const estimate = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
-  const whatsapp = buildWhatsAppLink(lang === 'es'
-    ? 'Hola, BULLION. Tengo una consulta sobre mi primera licencia.'
-    : 'Hello BULLION. I have a question about my first license.')
-  const telegram = buildTelegramLink(selection, t.config.message, email)
+  const messageInput = { lang, selection, email, requestId: contactPrefs?.latest_request_id }
+  const whatsapp = whatsAppFor(messageInput)
+  const telegram = telegramFor(messageInput)
 
   const c = lang === 'es' ? {
     eyebrow: 'ACTIVACIÓN DE LICENCIA',
@@ -41,8 +52,6 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
     ready: '03 — Solicitá tu activación',
     note: 'No estás realizando una compra ni un pago. Las potencias a consulta se cotizan por separado y ningún resultado de minería está garantizado.',
     contact: '¿Necesitás ayuda?',
-    telegram: 'Telegram oficial',
-    whatsapp: 'Hablar por WhatsApp',
     clear: 'Borrar selección',
     start: 'Configurar mi licencia',
     request: 'Solicitar activación',
@@ -65,8 +74,6 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
     ready: '03 — Request activation',
     note: 'This is not a purchase or payment. Other power levels are quoted separately and mining results are not guaranteed.',
     contact: 'Need help?',
-    telegram: 'Official Telegram',
-    whatsapp: 'Chat on WhatsApp',
     clear: 'Clear selection',
     start: 'Configure my license',
     request: 'Request activation',
@@ -170,13 +177,10 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
         <section id="solicitud" className="mt-8 scroll-mt-24">
           <h2 className="mb-5 font-display text-2xl font-bold">{c.ready}</h2>
           <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_0.65fr]">
-            <RequestAccessPanel access={access ?? null} notice={notice} email={email} />
+            <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>
-              <div className="mt-5 flex flex-col gap-3">
-                {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true"/>{c.whatsapp}</a> : null}
-                <a href={telegram} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm"><Send className="size-4"/>{c.telegram}</a>
-              </div>
+              <ContactButtons location="license-required" whatsappHref={whatsapp} telegramHref={telegram} className="mt-5 !flex-col" />
             </aside>
           </div>
         </section>

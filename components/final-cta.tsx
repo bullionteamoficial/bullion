@@ -2,9 +2,9 @@
 
 import { OfficialText } from '@/components/official-badge'
 import { CtaLink } from '@/components/cta-link'
+import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
 import { Container } from '@/components/section-heading'
-import { TELEGRAM_URL } from '@/lib/content'
 
 export function FinalCta({ location = 'final' }: { location?: string }) {
   const { t } = useLanguage()
@@ -19,9 +19,8 @@ export function FinalCta({ location = 'final' }: { location?: string }) {
           <CtaLink href="/register" event="cta_create_account" location={location}>
             {t.cta.createAccount}
           </CtaLink>
-          <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location={location} variant="ghost">
-            <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
-          </CtaLink>
+          <WhatsAppButton location={location} />
+          <TelegramButton location={location} />
         </div>
       </Container>
     </section>

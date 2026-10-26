@@ -2,15 +2,16 @@
 
 import { OfficialText } from '@/components/official-badge'
 import { useState } from 'react'
-import { Check, ChevronDown, Send } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
+import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
+import { telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
 import { SelectionSummary } from '@/components/selection-summary'
-import { trackCta } from '@/lib/analytics'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
-import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
+import { hasSelection, useSelection } from '@/lib/selection'
 
 function Checkmark({ active }: { active: boolean }) {
   return (
@@ -26,7 +27,7 @@ function Checkmark({ active }: { active: boolean }) {
 }
 
 export function Configurator({ location = 'configurator', headingAs = 'h2' }: { location?: string; headingAs?: 'h1' | 'h2' }) {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const c = t.config
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
   const [explainOpen, setExplainOpen] = useState(false)
@@ -197,16 +198,17 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                 <CtaLink href="/register" event="cta_configurator_register" location={location}>
                   {c.register}
                 </CtaLink>
-                <a
-                  href={buildTelegramLink(selection, { ...c.message, powersNone: c.message.powersNone }, null)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackCta('cta_configurator_telegram', location)}
-                  className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
-                >
-                  <Send className="size-4" aria-hidden="true" />
-                  {c.telegram}
-                </a>
+                <WhatsAppButton
+                  href={whatsAppFor({ lang, selection: hasNetwork ? selection : null })}
+                  event="cta_configurator_whatsapp"
+                  location={location}
+                />
+                <TelegramButton
+                  href={telegramFor({ lang, selection: hasNetwork ? selection : null })}
+                  event="cta_configurator_telegram"
+                  location={location}
+                  label={c.telegram}
+                />
               </div>
 
               <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{c.saved}</p>

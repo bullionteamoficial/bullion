@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { getAdminOverview, ADMIN_PAGE_SIZE } from '@/lib/supabase/admin-overview'
 import { getClientSummaries } from '@/lib/supabase/control-center'
 import { getSalesLeads } from '@/lib/supabase/sales-leads'
+import { getLeadContacts } from '@/lib/supabase/lead-contacts'
+import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
-import { saveLeadAction } from './actions'
+import { saveLeadAction, recordLeadContactAction } from './actions'
 
 export const metadata = { title: 'BULLION · Oportunidades comerciales' }
 
@@ -21,7 +23,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const page = Number.isInteger(parsed) && parsed > 0 && parsed < 100000 ? parsed : 1
   const overview = await getAdminOverview('', 'none', page)
   const ids = overview.rows.map(row => row.user_id)
-  const [summaries, sales] = await Promise.all([getClientSummaries(ids), getSalesLeads(ids)])
+  const [summaries, sales, contacts] = await Promise.all([getClientSummaries(ids), getSalesLeads(ids), getLeadContacts(ids)])
 
   return (
     <>
@@ -31,8 +33,10 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         Usuarios registrados sin licencia. Registrá su estado comercial, próximo contacto y notas internas.
         Ningún mensaje se envía automáticamente desde esta pantalla.
       </p>
+      {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente. Verificá que el mensaje haya sido enviado antes de marcarlo.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
       {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo guardar el seguimiento. Revisá los datos y la migración.</p> : null}
+      {!contacts.available ? <p role="status" className="mt-4 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">Los contactos por WhatsApp estarán disponibles después de aplicar la migración.</p> : null}
       {!sales.available ? <p role="status" className="mt-4 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">Los estados comerciales estarán disponibles después de aplicar la migración de base de datos.</p> : null}
       <div className="mt-7 rounded-2xl border border-gold/30 bg-gold/[0.05] p-5">
         <p className="eyebrow">Cuentas sin licencia</p>
@@ -42,6 +46,11 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {overview.rows.map(row => {
           const summary = summaries.get(row.user_id)
           const lead = sales.rows.get(row.user_id)
+          const contact = contacts.rows.get(row.user_id)
+          const canWhatsapp = Boolean(contact?.whatsapp_consent && contact.whatsapp_e164)
+          const whatsappHref = canWhatsapp && contact?.whatsapp_e164
+            ? buildCustomerWhatsAppLink(contact.whatsapp_e164, 'Hola, te escribimos de BULLION por tu consulta de licencia. ¿Necesitás ayuda?')
+            : null
           const requestLabel = summary?.request_status === 'pending' ? 'Solicitud pendiente'
             : summary?.request_status === 'approved' ? 'Solicitud aprobada'
             : summary?.request_status === 'rejected' ? 'Solicitud rechazada'
@@ -52,13 +61,21 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                 <div>
                   <p className="break-all font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
                   <p className="mt-1 text-xs text-muted-foreground">Registro: {formatDate(row.registered_at)} · {requestLabel}</p>
-                  {lead?.last_contact_at ? <p className="mt-1 text-xs text-muted-foreground">Último contacto: {formatDate(lead.last_contact_at)}</p> : null}
+                  {lead?.last_contact_at ? <p className="mt-1 text-xs text-muted-foreground">Último contacto: {formatDate(lead.last_contact_at)}{contact?.last_contact_channel ? ' · Canal: ' + contact.last_contact_channel : ''}</p> : null}
+                  <p className="mt-1 text-xs text-muted-foreground">WhatsApp: {canWhatsapp ? contact?.whatsapp_e164 : 'No autorizado / no informado'}</p>
                 </div>
                 <div className="flex gap-2">
+                  {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full bg-[#25D366] px-4 py-2 text-xs font-semibold text-[#082413] hover:bg-[#4BE588]">Abrir WhatsApp</a> : null}
                   {row.email ? <a href={'mailto:' + row.email + '?subject=' + encodeURIComponent('BULLION — Ayuda con tu licencia')} className="btn-ghost rounded-full px-4 py-2 text-xs">Escribir correo</a> : null}
                   <Link href={'/admin/clients/' + row.user_id} className="btn-ghost rounded-full px-4 py-2 text-xs">Ver cliente</Link>
                 </div>
               </div>
+              {whatsappHref ? <form action={recordLeadContactAction} className="mt-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="user_id" value={row.user_id} />
+                <input type="hidden" name="page" value={page} />
+                <input type="hidden" name="channel" value="whatsapp" />
+                <button type="submit" className="rounded-full border border-white/20 px-4 py-2 text-xs text-muted-foreground hover:text-foreground">Registrar contacto por WhatsApp (solo si ya lo enviaste)</button>
+              </form> : null}
               <form action={saveLeadAction} className="mt-4 grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-[1fr_1fr_auto]">
                 <input type="hidden" name="user_id" value={row.user_id} />
                 <input type="hidden" name="page" value={page} />

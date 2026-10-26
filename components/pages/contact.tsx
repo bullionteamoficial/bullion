@@ -1,17 +1,17 @@
 'use client'
 
 import { OfficialBadge, OfficialText } from '@/components/official-badge'
-import { Check, MessageCircle, Send, ShieldCheck } from 'lucide-react'
-import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
+import { WHATSAPP_DISPLAY } from '@/lib/contact'
+import { Check, Send, ShieldCheck } from 'lucide-react'
+import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
+import { whatsAppFor } from '@/lib/contact-message'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Container, PageHeader } from '@/components/section-heading'
-import { TELEGRAM_URL } from '@/lib/content'
 
 export function ContactPage() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const p = t.pages.contact
-  const whatsapp = buildWhatsAppLink('Hola BULLION, quiero consultar sobre una licencia.')
 
   return (
     <>
@@ -23,18 +23,16 @@ export function ContactPage() {
             <span className="flex size-12 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold">
               <Send className="size-5" aria-hidden="true" />
             </span>
-            <h2 className="font-display mt-6 text-2xl font-bold text-foreground"><OfficialText>{p.telegramTitle}</OfficialText></h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.telegramText}</OfficialText></p>
+            <h2 className="font-display mt-6 text-2xl font-bold text-foreground">{lang === 'es' ? 'Contacto directo con BULLION' : 'Contact BULLION directly'}</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{lang === 'es' ? 'Consultá por WhatsApp. Telegram sigue disponible como canal oficial alternativo.' : 'Contact us through WhatsApp. Telegram remains an official alternative.'}</p>
             <p className="font-display mt-6 flex items-center text-3xl font-extrabold">
-              <span className="text-gold-gradient">{p.handle}</span>
-              <OfficialBadge className="ml-2 size-5 align-baseline" />
+              <span className="text-gold-gradient">{WHATSAPP_DISPLAY}</span>
             </p>
-            <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="contact" className="mt-6">
-              <Send className="size-4" aria-hidden="true" />
-              <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
-            </CtaLink>
-
-            {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} mt-3`}><MessageCircle className="size-4" aria-hidden="true"/> Hablar por WhatsApp</a> : null}
+            <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><OfficialText>{p.handle}</OfficialText><OfficialBadge className="size-4" /></p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <WhatsAppButton href={whatsAppFor({ lang })} location="contact" />
+              <TelegramButton location="contact" label={lang === 'es' ? 'Hablar por Telegram' : 'Chat on Telegram'} />
+            </div>
 
             <h3 className="font-display mt-10 text-base font-semibold text-foreground">{p.includeTitle}</h3>
             <ul className="mt-4 space-y-3">

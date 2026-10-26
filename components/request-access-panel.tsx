@@ -2,16 +2,19 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Check, Copy, Inbox, MessageCircle, Send } from 'lucide-react'
-import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
-import { requestAccessAction } from '@/app/dashboard/actions'
+import { Check, Copy, Inbox, Trash2 } from 'lucide-react'
+import { removeContactPrefsAction, requestAccessAction, saveContactPrefsAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { OfficialText } from '@/components/official-badge'
+import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
+import { WhatsAppPrefsFields } from '@/components/whatsapp-prefs-fields'
+import { parseE164 } from '@/lib/contact'
+import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
-import { buildTelegramMessage, hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
-import { TELEGRAM_URL } from '@/lib/content'
+import { hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
 import { SelectionSummary } from '@/components/selection-summary'
 import type { MyAccess } from '@/lib/supabase/my-access'
+import type { ContactPrefs } from '@/lib/supabase/contact-prefs'
 
 const COPY = {
   en: {
@@ -33,19 +36,24 @@ const COPY = {
     pendingErr: 'You already have a request under review.',
     limit: 'Too many requests today. Please try again later.',
     invalid: 'Select at least one network before sending.',
-    unknown: 'We could not send your request. Please try again.',
-    telegramTitle: 'Continue with BullionTeam',
-    telegramText: 'Your saved request is ready. Continue on Telegram so we can coordinate activation without asking for the configuration again.',
-    continueTelegram: 'Continue on Telegram',
+    phone: 'Check your WhatsApp number and accept the authorization, or leave the number empty.',
+    whatsapp_saved: 'WhatsApp number saved.',
+    whatsapp_removed: 'WhatsApp number removed.',
+    unknown: 'We could not complete that. Please try again.',
+    continueTitle: 'Continue with BullionTeam',
+    continueText: 'Your saved request is ready. Write to us on WhatsApp (recommended) or Telegram and we will coordinate activation without asking for the configuration again.',
     copyMessage: 'Copy message',
     copied: 'Message copied',
-    copyError: 'Copy the message manually from the box below.',
-    requestMessage: 'Request message',
-    pendingAmount: 'price on request',
     preferredContact: 'Preferred contact channel',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
     whatsappAction: 'Continue on WhatsApp',
+    telegramAction: 'Continue on Telegram',
+    prefsTitle: 'Your WhatsApp contact',
+    prefsSaved: 'Saved number',
+    prefsNone: 'No number saved yet.',
+    prefsSave: 'Save number',
+    prefsRemove: 'Remove number',
   },
   es: {
     title: 'Envía tu solicitud',
@@ -66,19 +74,24 @@ const COPY = {
     pendingErr: 'Ya tienes una solicitud en revisión.',
     limit: 'Demasiadas solicitudes hoy. Inténtalo más tarde.',
     invalid: 'Selecciona al menos una red antes de enviar.',
-    unknown: 'No pudimos enviar tu solicitud. Inténtalo de nuevo.',
-    telegramTitle: 'Continuá con BullionTeam',
-    telegramText: 'Tu solicitud guardada está lista. Continuá por Telegram para coordinar la activación sin tener que repetir la configuración.',
-    continueTelegram: 'Continuar por Telegram',
+    phone: 'Revisa tu número de WhatsApp y acepta la autorización, o deja el número vacío.',
+    whatsapp_saved: 'Número de WhatsApp guardado.',
+    whatsapp_removed: 'Número de WhatsApp eliminado.',
+    unknown: 'No pudimos completar la acción. Inténtalo de nuevo.',
+    continueTitle: 'Continuá con BullionTeam',
+    continueText: 'Tu solicitud guardada está lista. Escribinos por WhatsApp (recomendado) o Telegram y coordinamos la activación sin repetir la configuración.',
     copyMessage: 'Copiar mensaje',
     copied: 'Mensaje copiado',
-    copyError: 'Copiá manualmente el mensaje del cuadro inferior.',
-    requestMessage: 'Mensaje de la solicitud',
-    pendingAmount: 'importe pendiente de cotización',
     preferredContact: 'Canal de contacto preferido',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
     whatsappAction: 'Continuar por WhatsApp',
+    telegramAction: 'Continuar por Telegram',
+    prefsTitle: 'Tu contacto por WhatsApp',
+    prefsSaved: 'Número guardado',
+    prefsNone: 'Todavía no guardaste un número.',
+    prefsSave: 'Guardar número',
+    prefsRemove: 'Eliminar número',
   },
 } as const
 
@@ -96,7 +109,17 @@ function Submit({ label, pendingLabel, disabled }: { label: string; pendingLabel
   )
 }
 
-export function RequestAccessPanel({ access, notice, email }: { access: MyAccess | null; notice?: string; email?: string }) {
+export function RequestAccessPanel({
+  access,
+  notice,
+  email,
+  contactPrefs,
+}: {
+  access: MyAccess | null
+  notice?: string
+  email?: string
+  contactPrefs?: ContactPrefs | null
+}) {
   const { lang } = useLanguage()
   const { selection } = useSelection()
   const [copied, setCopied] = useState(false)
@@ -112,42 +135,25 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
     pending: c.pendingErr,
     limit: c.limit,
     invalid: c.invalid,
+    phone: c.phone,
+    whatsapp_saved: c.whatsapp_saved,
+    whatsapp_removed: c.whatsapp_removed,
     unknown: c.unknown,
   }
   const feedback = notice ? messages[notice] : null
-  const isError = notice !== undefined && notice !== 'sent'
+  const isError = notice !== undefined && !['sent', 'whatsapp_saved', 'whatsapp_removed'].includes(notice)
 
   const confirmedSelection = access?.request_networks?.length
     ? selectionFromPersistedRequest(access.request_networks, access.request_powers)
     : null
-  const telegramLabels = {
-    intro:
-      lang === 'es'
-        ? 'Hola, equipo de BULLION.\n\nAcabo de enviar una solicitud de licencia desde mi cuenta.'
-        : 'Hello, BULLION team.\n\nI have just sent a license request from my account.',
-    networks: lang === 'es' ? 'Redes solicitadas' : 'Requested networks',
-    powers: lang === 'es' ? 'Potencias solicitadas' : 'Requested powers',
-    powersNone: lang === 'es' ? 'x1 incluido' : 'x1 included',
-    multi: 'Multi-Chain',
-    total: lang === 'es' ? 'Importe mensual de referencia' : 'Reference monthly amount',
-    email: lang === 'es' ? 'Correo de mi cuenta' : 'Account email',
-    pending: lang === 'es' ? 'importe pendiente de cotización' : 'price on request',
-  }
-  const telegramMessage = confirmedSelection
-    ? `${buildTelegramMessage(confirmedSelection, telegramLabels, email)}\n${
-        lang === 'es'
-          ? '\nMe gustaría coordinar los próximos pasos para activar mi licencia. ¡Gracias!'
-          : '\nI would like to coordinate the next steps to activate my license. Thank you!'
-      }`
-    : ''
-  const telegramLink = telegramMessage ? `${TELEGRAM_URL}?text=${encodeURIComponent(telegramMessage)}` : ''
-  const whatsappLink = telegramMessage ? buildWhatsAppLink(telegramMessage) : null
-  const hasWhatsApp = Boolean(buildWhatsAppLink('Consulta BULLION'))
+  const messageInput = { lang, selection: confirmedSelection, email, requestId: contactPrefs?.latest_request_id, intent: 'activate' as const }
+  const message = confirmedSelection ? buildContactMessage(messageInput) : ''
+  const stored = parseE164(contactPrefs?.whatsapp_e164)
 
-  const copyTelegramMessage = async () => {
-    if (!telegramMessage) return
+  const copyMessage = async () => {
+    if (!message) return
     try {
-      await navigator.clipboard.writeText(telegramMessage)
+      await navigator.clipboard.writeText(message)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2200)
     } catch {
@@ -175,31 +181,18 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
         <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')}</p>
         {confirmedSelection ? (
           <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <Send className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
-              <div>
-                <h3 className="font-display text-sm font-bold text-foreground"><OfficialText>{c.telegramTitle}</OfficialText></h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.telegramText}</OfficialText></p>
-              </div>
-            </div>
+            <h3 className="font-display text-sm font-bold text-foreground">{c.continueTitle}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.continueText}</p>
             <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
-              <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/80">{telegramMessage}</p>
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/80">{message}</p>
             </div>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true" />{c.whatsappAction}</a> : null}
-              <a
-                href={telegramLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
-              >
-                <Send className="size-4" aria-hidden="true" />
-                <OfficialText focusable={false}>{c.continueTelegram}</OfficialText>
-              </a>
+              <WhatsAppButton href={whatsAppFor(messageInput)} location="request-pending" label={c.whatsappAction} />
+              <TelegramButton href={telegramFor(messageInput)} location="request-pending" label={c.telegramAction} />
               <button
                 type="button"
-                onClick={copyTelegramMessage}
-                className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-foreground"
+                onClick={copyMessage}
+                className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-foreground"
               >
                 {copied ? <Check className="size-4 text-gold" aria-hidden="true" /> : <Copy className="size-4 text-gold" aria-hidden="true" />}
                 {copied ? c.copied : c.copyMessage}
@@ -207,6 +200,35 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
             </div>
           </div>
         ) : null}
+        <div className="mt-5 rounded-2xl border border-white/10 p-4 sm:p-5">
+          <h3 className="font-display text-sm font-bold text-foreground">{c.prefsTitle}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {contactPrefs?.whatsapp_e164 ? `${c.prefsSaved}: ${contactPrefs.whatsapp_e164}` : c.prefsNone}
+          </p>
+          <form action={saveContactPrefsAction} className="mt-3 space-y-3">
+            <WhatsAppPrefsFields
+              defaultCountry={stored?.country ?? 'AR'}
+              defaultNumber={stored?.national ?? ''}
+              defaultConsent={contactPrefs?.whatsapp_consent ?? false}
+            />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="submit" className="btn-ghost inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium text-foreground">
+                {c.prefsSave}
+              </button>
+              {contactPrefs?.whatsapp_e164 ? (
+                <button
+                  type="submit"
+                  formAction={removeContactPrefsAction}
+                  formNoValidate
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                  {c.prefsRemove}
+                </button>
+              ) : null}
+            </div>
+          </form>
+        </div>
       </section>
     )
   }
@@ -243,11 +265,18 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
         {powers.map((p) => (
           <input key={p} type="hidden" name="powers" value={p} />
         ))}
-        {hasWhatsApp ? <fieldset className="rounded-xl border border-white/10 p-3">
+        <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
-          <div className="flex gap-5 text-sm"><label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" defaultChecked />{c.whatsapp}</label>
-          <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]"/>{c.telegram}</label></div>
-        </fieldset> : <input type="hidden" name="contact_channel" value="telegram" />}
+          <div className="flex gap-5 text-sm">
+            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" defaultChecked />{c.whatsapp}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]" />{c.telegram}</label>
+          </div>
+        </fieldset>
+        <WhatsAppPrefsFields
+          defaultCountry={stored?.country ?? 'AR'}
+          defaultNumber={stored?.national ?? ''}
+          defaultConsent={contactPrefs?.whatsapp_consent ?? false}
+        />
         <div>
           <label htmlFor="request-message" className="text-xs uppercase tracking-wider text-muted-foreground">
             {c.message}
