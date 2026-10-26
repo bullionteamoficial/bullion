@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { trackCta, type CtaEvent } from '@/lib/analytics'
 import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { TELEGRAM_URL } from '@/lib/content'
@@ -76,7 +76,7 @@ export function TelegramButton({ href = TELEGRAM_URL, location, label, className
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <button type="button" onClick={copyMessage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9]">
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        <TelegramIcon />
         {copied ? (lang === 'es' ? 'Resumen copiado correctamente' : 'Summary copied successfully') : copyLabel}
       </button>
       {copied && (
