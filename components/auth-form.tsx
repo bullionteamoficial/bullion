@@ -16,7 +16,7 @@ import { createClient, getAuthError, authRedirectUrl, isValidEmail, isValidPassw
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter()
   const supabase = createClient()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const a = t.auth
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,6 +25,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
 
@@ -40,7 +41,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     if (mode === 'login') {
       result = await supabase.auth.signInWithPassword({ email, password })
     } else {
-      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl() } })
+      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { marketing_opt_in: marketingOptIn, marketing_opt_in_at: marketingOptIn ? new Date().toISOString() : null } } })
     }
     setLoading(false)
     if (result.error) return setError(getAuthError(result.error, a.errors.generic))
@@ -149,6 +150,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   autoComplete="new-password"
                   required
                 />
+              </label>
+            )}
+            {!isLogin && (
+              <label className="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground">
+                <input type="checkbox" className="mt-0.5 accent-[#d6af62]" checked={marketingOptIn} onChange={e => setMarketingOptIn(e.target.checked)} />
+                <span>{lang === 'es' ? 'Quiero recibir por email recordatorios opcionales sobre mi licencia y asistencia comercial. Puedo darme de baja en cualquier momento.' : 'I want to receive optional license reminders and sales assistance by email. I can unsubscribe at any time.'}</span>
               </label>
             )}
             {error && (

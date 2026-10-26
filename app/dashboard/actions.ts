@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { NETWORK_OPTIONS, POWER_OPTIONS } from '@/lib/control-center-shared'
 import { createClient } from '@/lib/supabase/server'
+import { notifyTeamOfRequest } from '@/lib/outreach-server'
 
 function failureCode(code: string | undefined) {
   if (code === '23505') return 'pending'
@@ -31,7 +32,7 @@ export async function requestAccessAction(formData: FormData) {
   // Normalize control characters, not HTML: React escapes text on rendering.
   const cleanedMessage = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
   const channel = formData.get('contact_channel') === 'whatsapp' ? 'WhatsApp' : 'Telegram'
-  const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\\n' + cleanedMessage : '')).slice(0, 500)
+  const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\n' + cleanedMessage : '')).slice(0, 500)
 
   if (networks.length === 0) redirect('/dashboard?request=invalid')
 
@@ -47,5 +48,6 @@ export async function requestAccessAction(formData: FormData) {
     p_message: message || null,
   })
 
+  if (!error) await notifyTeamOfRequest(user.email ?? 'Sin correo', networks, powers, channel)
   redirect(`/dashboard?request=${error ? failureCode(error.code) : 'sent'}`)
 }
