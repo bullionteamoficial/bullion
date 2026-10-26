@@ -47,27 +47,57 @@ export function WhatsAppButton({ href, location, label, className = '', event = 
 export function TelegramButton({ href = TELEGRAM_URL, location, label, className = '', event = 'cta_telegram', message }: ButtonProps) {
   const { lang } = useLanguage()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
+  const copyLabel = label ?? (lang === 'es' ? 'Copiar resumen para Telegram' : 'Copy summary for Telegram')
+  const openLabel = lang === 'es' ? 'Abrir chat oficial de Telegram' : 'Open official Telegram chat'
 
-  const copyBeforeOpening = () => {
+  if (!message) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, location)} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9] ${className}`}>
+        <TelegramIcon />
+        {label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
+      </a>
+    )
+  }
+
+  const copyMessage = async () => {
     trackCta(event, location)
-    if (!message || !navigator.clipboard) return
-    void navigator.clipboard.writeText(message).then(() => {
+    setCopyFailed(false)
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(message)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 2200)
-    }).catch(() => setCopied(false))
+    } catch {
+      setCopied(false)
+      setCopyFailed(true)
+    }
   }
 
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={copyBeforeOpening}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9] ${className}`}
-    >
-      {message ? (copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />) : <TelegramIcon />}
-      {copied ? (lang === 'es' ? 'Mensaje copiado · abrir Telegram' : 'Message copied · open Telegram') : label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
-    </a>
+    <div className={`flex flex-col gap-2 ${className}`}>
+      <button type="button" onClick={copyMessage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9]">
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {copied ? (lang === 'es' ? 'Resumen copiado correctamente' : 'Summary copied successfully') : copyLabel}
+      </button>
+      {copied && (
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open`)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#229ED9]/60 px-5 py-3 text-sm font-semibold text-[#75cfff] transition-colors hover:bg-[#229ED9]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9]">
+          <TelegramIcon />
+          {openLabel}
+        </a>
+      )}
+      {copyFailed && (
+        <div className="flex flex-col gap-2 rounded-xl border border-[#229ED9]/40 bg-[#229ED9]/[0.08] p-3 text-left">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {lang === 'es' ? 'No pudimos copiar automáticamente. Seleccioná el texto, copialo y luego abrí Telegram.' : 'Automatic copy was unavailable. Select the text, copy it, then open Telegram.'}
+          </p>
+          <textarea readOnly value={message} aria-label={lang === 'es' ? 'Resumen para copiar en Telegram' : 'Summary to copy into Telegram'} onFocus={(event) => event.currentTarget.select()} className="min-h-28 w-full resize-y rounded-lg border border-border bg-background/80 p-3 text-xs leading-relaxed text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#229ED9]" />
+          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open-fallback`)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#229ED9]/60 px-4 py-2 text-sm font-semibold text-[#75cfff]">
+            <TelegramIcon />
+            {openLabel}
+          </a>
+        </div>
+      )}
+    </div>
   )
 }
 
