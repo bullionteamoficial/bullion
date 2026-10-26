@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Check, Copy, Inbox, Send } from 'lucide-react'
+import { Check, Copy, Inbox, MessageCircle, Send } from 'lucide-react'
+import { buildWhatsAppLink } from '@/lib/contact'
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { OfficialText } from '@/components/official-badge'
@@ -16,7 +17,7 @@ const COPY = {
   en: {
     title: 'Send your request',
     text: 'We will review it and activate your license once your purchase is confirmed.',
-    noSelection: 'Choose your networks in Plans first, then send your request here.',
+    noSelection: 'Choose your Networks above, then submit your request below.',
     message: 'Message for BullionTeam (optional)',
     review: 'Review your monthly request',
     process: 'This sends a request for review, not a payment. BullionTeam will confirm the final amount and activation directly with you.',
@@ -41,11 +42,15 @@ const COPY = {
     copyError: 'Copy the message manually from the box below.',
     requestMessage: 'Request message',
     pendingAmount: 'price on request',
+    preferredContact: 'Preferred contact channel',
+    whatsapp: 'WhatsApp',
+    telegram: 'Telegram',
+    whatsappAction: 'Continue on WhatsApp',
   },
   es: {
     title: 'Envía tu solicitud',
     text: 'La revisaremos y activaremos tu licencia cuando se confirme tu compra.',
-    noSelection: 'Primero elige tus redes en Planes y luego envía aquí tu solicitud.',
+    noSelection: 'Elegí tus Networks arriba y enviá tu solicitud acá mismo.',
     message: 'Mensaje para BullionTeam (opcional)',
     review: 'Revisa tu solicitud mensual',
     process: 'Esto envía una solicitud para revisión, no un pago. BullionTeam confirmará el importe final y la activación directamente contigo.',
@@ -70,6 +75,10 @@ const COPY = {
     copyError: 'Copiá manualmente el mensaje del cuadro inferior.',
     requestMessage: 'Mensaje de la solicitud',
     pendingAmount: 'importe pendiente de cotización',
+    preferredContact: 'Canal de contacto preferido',
+    whatsapp: 'WhatsApp',
+    telegram: 'Telegram',
+    whatsappAction: 'Continuar por WhatsApp',
   },
 } as const
 
@@ -132,6 +141,8 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
       }`
     : ''
   const telegramLink = telegramMessage ? `${TELEGRAM_URL}?text=${encodeURIComponent(telegramMessage)}` : ''
+  const whatsappLink = telegramMessage ? buildWhatsAppLink(telegramMessage) : null
+  const hasWhatsApp = Boolean(buildWhatsAppLink('Consulta BULLION'))
 
   const copyTelegramMessage = async () => {
     if (!telegramMessage) return
@@ -175,6 +186,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
               <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/80">{telegramMessage}</p>
             </div>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"><MessageCircle className="size-4" />{c.whatsappAction}</a> : null}
               <a
                 href={telegramLink}
                 target="_blank"
@@ -231,6 +243,11 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
         {powers.map((p) => (
           <input key={p} type="hidden" name="powers" value={p} />
         ))}
+        {hasWhatsApp ? <fieldset className="rounded-xl border border-white/10 p-3">
+          <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
+          <div className="flex gap-5 text-sm"><label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" defaultChecked />{c.whatsapp}</label>
+          <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]"/>{c.telegram}</label></div>
+        </fieldset> : <input type="hidden" name="contact_channel" value="telegram" />}
         <div>
           <label htmlFor="request-message" className="text-xs uppercase tracking-wider text-muted-foreground">
             {c.message}

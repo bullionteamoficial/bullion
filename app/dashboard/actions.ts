@@ -29,7 +29,9 @@ export async function requestAccessAction(formData: FormData) {
   const rawMessage = formData.get('message')
   if (rawMessage !== null && typeof rawMessage !== 'string') redirect('/dashboard?request=invalid')
   // Normalize control characters, not HTML: React escapes text on rendering.
-  const message = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
+  const cleanedMessage = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
+  const channel = formData.get('contact_channel') === 'whatsapp' ? 'WhatsApp' : 'Telegram'
+  const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\\n' + cleanedMessage : '')).slice(0, 500)
 
   if (networks.length === 0) redirect('/dashboard?request=invalid')
 

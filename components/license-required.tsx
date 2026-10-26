@@ -1,155 +1,194 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Send } from 'lucide-react'
+import { ArrowRight, Check, MessageCircle, Send } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
-import {
-  AccountStatusBanner,
-  ActivationSteps,
-  NetworkExplorer,
-  PowersStrip,
-  WELCOME_COPY,
-  WelcomeHero,
-  type BannerAction,
-  type BannerState,
-  type StepState,
-} from '@/components/license-welcome'
+import { AccountStatusBanner, type BannerState } from '@/components/license-welcome'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
-import { OfficialText } from '@/components/official-badge'
 import { RequestAccessPanel } from '@/components/request-access-panel'
-import { SelectionSummary } from '@/components/selection-summary'
-import { trackCta } from '@/lib/analytics'
-import { buildTelegramLink, hasSelection, useSelection } from '@/lib/selection'
+import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
+import { buildTelegramLink, networkTotal, useSelection } from '@/lib/selection'
+import { buildWhatsAppLink } from '@/lib/contact'
 import type { MyAccess } from '@/lib/supabase/my-access'
 
-const CONFIGURATOR_HREF = '/plans#configurator'
-
 export function LicenseRequired({ email, access, notice }: { email?: string; access?: MyAccess | null; notice?: string }) {
-  const { t, lang } = useLanguage()
-  const { selection } = useSelection()
-  const l = t.license
-  const c = WELCOME_COPY[lang]
-
+  const { lang, t } = useLanguage()
+  const { selection, toggleNetwork, togglePower, clear } = useSelection()
   const state: BannerState = access && access.access_state !== 'active' ? access.access_state : 'none'
-  const chosen = hasSelection(selection) && selection.networks.length > 0
-  const requested = state === 'pending' || state === 'approved'
+  const pending = state === 'pending' || state === 'approved'
+  const multi = selection.networks.includes('MULTI')
+  const chosen = selection.networks.length > 0
+  const quoted = selection.powers.some(power => power !== 'x2')
+  const estimate = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
+  const whatsapp = buildWhatsAppLink(lang === 'es'
+    ? 'Hola, BULLION. Tengo una consulta sobre mi primera licencia.'
+    : 'Hello BULLION. I have a question about my first license.')
+  const telegram = buildTelegramLink(selection, t.config.message, email)
 
-  const telegram: BannerAction = {
-    label: c.talk,
-    href: buildTelegramLink(selection, t.config.message, email),
-    external: true,
-    onClick: () => trackCta('cta_telegram', 'license-required'),
+  const c = lang === 'es' ? {
+    eyebrow: 'ACTIVACIÓN DE LICENCIA',
+    title: 'Elegí tu licencia y empezá a minar.',
+    description: 'Configurá tu acceso a BULLION MINING en un solo lugar. El equipo activa tu licencia después de confirmar la compra.',
+    networks: '01 — Elegí tus Networks',
+    powers: '02 — Seleccioná tus Powers',
+    multi: 'Multi-Chain · las 6 Networks',
+    include: 'Power x1 incluido',
+    additional: 'Adicional',
+    quote: 'Consultar precio',
+    summary: 'Tu selección mensual',
+    estimate: 'Importe de referencia',
+    choose: 'Seleccioná una Network para continuar',
+    ready: '03 — Solicitá tu activación',
+    note: 'No estás realizando una compra ni un pago. Las potencias a consulta se cotizan por separado y ningún resultado de minería está garantizado.',
+    contact: '¿Necesitás ayuda?',
+    telegram: 'Telegram oficial',
+    whatsapp: 'WhatsApp Business',
+    clear: 'Borrar selección',
+    start: 'Configurar mi licencia',
+    request: 'Solicitar activación',
+    pending: 'Ver estado de mi solicitud',
+    month: '/mes',
+    all: 'Todas las Networks',
+  } : {
+    eyebrow: 'LICENSE ACTIVATION',
+    title: 'Choose your license and start mining.',
+    description: 'Configure your BULLION MINING access in one place. Our team activates your license after confirming the purchase.',
+    networks: '01 — Choose your Networks',
+    powers: '02 — Select your Powers',
+    multi: 'Multi-Chain · all 6 Networks',
+    include: 'Power x1 included',
+    additional: 'Add-on',
+    quote: 'Price on request',
+    summary: 'Your monthly selection',
+    estimate: 'Reference amount',
+    choose: 'Choose a Network to continue',
+    ready: '03 — Request activation',
+    note: 'This is not a purchase or payment. Other power levels are quoted separately and mining results are not guaranteed.',
+    contact: 'Need help?',
+    telegram: 'Official Telegram',
+    whatsapp: 'WhatsApp Business',
+    clear: 'Clear selection',
+    start: 'Configure my license',
+    request: 'Request activation',
+    pending: 'View my request status',
+    month: '/month',
+    all: 'All Networks',
   }
-  const primary: BannerAction =
-    state === 'pending'
-      ? { label: c.viewRequest, href: '#request' }
-      : { label: c.configure, href: CONFIGURATOR_HREF }
-
-  const bannerAction: BannerAction | undefined =
-    state === 'approved' || state === 'revoked'
-      ? { ...telegram, label: c.statusAction[state] }
-      : state === 'rejected' || state === 'expired'
-        ? { label: c.statusAction[state], href: CONFIGURATOR_HREF }
-        : undefined
-
-  const stepStates: StepState[] = [
-    chosen || requested ? 'done' : 'current',
-    requested ? 'done' : chosen ? 'current' : 'todo',
-    requested ? 'current' : 'todo',
-  ]
+  const target = pending ? '#solicitud' : chosen ? '#solicitud' : '#configurar'
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-white/[0.08]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" aria-label="BULLION">
-            <BullionWordmark />
-          </Link>
+          <Link href="/" aria-label="BULLION"><BullionWordmark /></Link>
           <LanguageToggle />
         </div>
       </header>
-
-      <main className="mx-auto max-w-6xl space-y-16 px-5 pb-32 pt-8 sm:space-y-20 sm:pb-20 sm:pt-12">
-        <div className="space-y-4">
-          <WelcomeHero email={email} primary={primary} telegram={telegram} />
-          <AccountStatusBanner state={state} expiresAt={access?.license_expires_at} action={bannerAction} />
-        </div>
-
-        <NetworkExplorer />
-        <PowersStrip />
-        <ActivationSteps states={stepStates} />
-
-        <section id="request" aria-labelledby="request-heading" className="scroll-mt-24">
-          <div className="max-w-2xl">
-            <p className="eyebrow">{c.requestEyebrow}</p>
-            <h2 id="request-heading" className="font-display mt-3 text-2xl font-extrabold leading-tight text-foreground sm:text-3xl">
-              {c.requestTitle}
-            </h2>
-            <p className="mt-3 text-pretty leading-relaxed text-muted-foreground"><OfficialText>{c.requestText}</OfficialText></p>
-          </div>
-
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="space-y-6">
-              <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="selection-title">
-                <h3 id="selection-title" className="font-display text-base font-bold text-foreground">
-                  {l.selectionTitle}
-                </h3>
-                {chosen ? (
-                  <div className="mt-4">
-                    <SelectionSummary selection={selection} showNote={false} />
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-muted-foreground">{l.selectionEmpty}</p>
-                )}
-                <Link
-                  href={CONFIGURATOR_HREF}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:text-gold-light"
-                >
-                  {chosen ? l.changeSelection : l.configure}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </section>
-
-              <section className="rounded-2xl border border-gold/25 bg-gold/[0.04] p-6 sm:p-7" aria-labelledby="assist-title">
-                <h3 id="assist-title" className="font-display text-base font-bold text-foreground">
-                  {c.assistTitle}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.assistText}</OfficialText></p>
-                <a
-                  href={telegram.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={telegram.onClick}
-                  className="btn-gold mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:w-auto"
-                >
-                  <Send className="size-4" aria-hidden="true" />
-                  <OfficialText focusable={false}>{l.telegram}</OfficialText>
-                </a>
-              </section>
-            </div>
-
-            <RequestAccessPanel access={access ?? null} notice={notice} email={email} />
-          </div>
+      <main className="mx-auto max-w-6xl px-5 pb-32 pt-8 sm:pb-20 sm:pt-12">
+        <section className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[radial-gradient(ellipse_at_85%_0%,rgb(214_175_98_/_0.16),transparent_65%)] px-6 py-8 sm:px-10 sm:py-10">
+          <p className="eyebrow">{c.eyebrow}</p>
+          <h1 className="font-display mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-tight text-foreground sm:text-5xl">{c.title}</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{c.description}</p>
+          {email ? <p className="mt-4 break-all text-xs text-gold/80">{email}</p> : null}
+          <a className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" href={target}>
+            {pending ? c.pending : chosen ? c.request : c.start}<ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </section>
 
-        <nav aria-label="BULLION" className="flex flex-wrap gap-3">
-          <Link href="/plans" className="btn-ghost rounded-full px-5 py-2.5 text-center text-sm font-medium">
-            {l.plans}
-          </Link>
-          <Link href="/" className="btn-ghost rounded-full px-5 py-2.5 text-center text-sm font-medium">
-            {l.home}
-          </Link>
+        <div className="mt-5"><AccountStatusBanner state={state} expiresAt={access?.license_expires_at} /></div>
+
+        {!pending ? (
+          <section id="configurar" className="mt-8 scroll-mt-24 space-y-7">
+            <div className="grid gap-7 lg:grid-cols-[1.35fr_0.85fr]">
+              <div className="space-y-7">
+                <fieldset className="card-premium card-static rounded-2xl p-5 sm:p-7">
+                  <legend className="sr-only">{c.networks}</legend>
+                  <h2 className="font-display text-xl font-bold text-foreground">{c.networks}</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">USD {PLAN_PRICE} {c.month} · {c.include}</p>
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {NETWORKS.map(n => {
+                      const active = multi || selection.networks.includes(n.symbol)
+                      return (
+                        <button key={n.symbol} type="button" disabled={multi} aria-pressed={active}
+                          onClick={() => toggleNetwork(n.symbol)}
+                          className={['flex min-h-20 items-start justify-between gap-2 rounded-xl border p-3 text-left transition disabled:opacity-65',
+                            active ? 'border-gold/70 bg-gold/[0.09]' : 'border-white/10 bg-white/[0.02] hover:border-gold/40'].join(' ')}>
+                          <span><span className="block text-sm font-semibold">{n.name}</span><span className="mt-1 block text-xs text-muted-foreground">{n.symbol}</span></span>
+                          {active ? <Check className="size-4 shrink-0 text-gold" aria-hidden="true" /> : null}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <button type="button" aria-pressed={multi} onClick={() => toggleNetwork('MULTI')}
+                    className={['mt-3 flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left',
+                      multi ? 'border-gold/70 bg-gold/[0.12]' : 'border-gold/30 bg-gold/[0.04] hover:border-gold/60'].join(' ')}>
+                    <span><span className="block font-semibold">{c.multi}</span><span className="text-xs text-muted-foreground">{c.all}</span></span>
+                    <span className="shrink-0 font-display text-lg font-bold text-gold">USD {MULTI_CHAIN_PRICE}</span>
+                  </button>
+                </fieldset>
+
+                <fieldset className="card-premium card-static rounded-2xl p-5 sm:p-7">
+                  <legend className="sr-only">{c.powers}</legend>
+                  <h2 className="font-display text-xl font-bold text-foreground">{c.powers}</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">{c.include}</p>
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {POWER_MULTIPLIERS.map(p => {
+                      const active = selection.powers.includes(p)
+                      return (
+                        <button key={p} type="button" aria-pressed={active} onClick={() => togglePower(p)}
+                          className={['rounded-xl border px-3 py-4 text-left transition',
+                            active ? 'border-gold/70 bg-gold/[0.09]' : 'border-white/10 bg-white/[0.02] hover:border-gold/40'].join(' ')}>
+                          <span className="flex items-center justify-between font-display text-xl font-bold">{p}{active ? <Check className="size-4 text-gold" /> : null}</span>
+                          <span className="mt-2 block text-xs text-muted-foreground">{p === 'x2' ? 'USD ' + POWER_X2_PRICE + c.month : c.quote}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </fieldset>
+              </div>
+              <aside className="h-fit rounded-2xl border border-gold/30 bg-surface p-6 lg:sticky lg:top-20">
+                <h2 className="font-display text-lg font-bold">{c.summary}</h2>
+                {chosen ? (
+                  <>
+                    <p className="mt-5 text-sm text-muted-foreground">{multi ? 'Multi-Chain' : selection.networks.join(' · ')}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Power x1{selection.powers.length ? ' + ' + selection.powers.join(' + ') : ''}</p>
+                    <p className="mt-5 text-xs text-muted-foreground">{c.estimate}</p>
+                    <p className="mt-1 font-display text-3xl font-extrabold">USD {estimate}<span className="ml-2 text-sm font-normal text-muted-foreground">{c.month}</span></p>
+                    {quoted ? <p className="mt-2 text-xs text-gold">+ {c.quote} (x4 / x8 / x12)</p> : null}
+                    <a href="#solicitud" className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
+                      {c.request}<ArrowRight className="size-4" />
+                    </a>
+                    <button type="button" onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">{c.clear}</button>
+                  </>
+                ) : <p className="mt-5 text-sm text-muted-foreground">{c.choose}</p>}
+                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{c.note}</p>
+              </aside>
+            </div>
+          </section>
+        ) : null}
+
+        <section id="solicitud" className="mt-8 scroll-mt-24">
+          <h2 className="mb-5 font-display text-2xl font-bold">{c.ready}</h2>
+          <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_0.65fr]">
+            <RequestAccessPanel access={access ?? null} notice={notice} email={email} />
+            <aside className="rounded-2xl border border-white/10 bg-surface p-6">
+              <h3 className="font-display text-lg font-bold">{c.contact}</h3>
+              <div className="mt-5 flex flex-col gap-3">
+                {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm"><MessageCircle className="size-4"/>{c.whatsapp}</a> : null}
+                <a href={telegram} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm"><Send className="size-4"/>{c.telegram}</a>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <nav aria-label="BULLION" className="mt-10 flex gap-4 text-sm text-muted-foreground">
+          <Link href="/plans" className="hover:text-gold">{lang === 'es' ? 'Ver planes' : 'See plans'}</Link>
+          <Link href="/" className="hover:text-gold">{lang === 'es' ? 'Volver al inicio' : 'Home'}</Link>
         </nav>
       </main>
-
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-background/90 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
-        <Link
-          href={primary.href}
-          className="btn-gold flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
-        >
-          {primary.label}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-background/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm sm:hidden">
+        <a href={target} className="btn-gold flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
+          {pending ? c.pending : chosen ? c.request : c.start}<ArrowRight className="size-4"/>
+        </a>
       </div>
     </div>
   )
