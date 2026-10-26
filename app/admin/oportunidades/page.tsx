@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
 import { getAdminOverview, ADMIN_PAGE_SIZE } from '@/lib/supabase/admin-overview'
-import { getClientSummaries } from '@/lib/supabase/control-center'
-import { getSalesLeads } from '@/lib/supabase/sales-leads'
+import { getClientSummaries, getControlMetrics, getHistory } from '@/lib/supabase/control-center'
+import { getSalesLeads, type SalesLead } from '@/lib/supabase/sales-leads'
 import { getLeadContacts } from '@/lib/supabase/lead-contacts'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
@@ -10,103 +11,262 @@ import { saveLeadAction, recordLeadContactAction } from './actions'
 export const metadata = { title: 'BULLION · Oportunidades comerciales' }
 
 const STAGES = [
-  { value: 'nuevo', label: 'Nuevo registro' },
+  { value: 'nuevo', label: 'Nuevo' },
   { value: 'contactado', label: 'Contactado' },
   { value: 'interesado', label: 'Interesado' },
   { value: 'cerrado', label: 'Cerrado' },
   { value: 'descartado', label: 'Descartado' },
-]
+] as const
 
-export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<{ page?: string, ok?: string, error?: string }> }) {
+const STAGE_STYLE: Record<string, string> = {
+  nuevo: 'border-sky-400/20 bg-sky-400/10 text-sky-200',
+  contactado: 'border-violet-400/20 bg-violet-400/10 text-violet-200',
+  interesado: 'border-gold/30 bg-gold/10 text-gold',
+  cerrado: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200',
+  descartado: 'border-white/10 bg-white/[0.03] text-muted-foreground',
+}
+
+const REQUEST_LABEL: Record<string, string> = {
+  pending: 'Pendiente',
+  approved: 'Aprobada',
+  rejected: 'Rechazada',
+}
+
+type Params = {
+  page?: string
+  q?: string
+  stage?: string
+  request?: string
+  order?: string
+  selected?: string
+  ok?: string
+  error?: string
+}
+
+function safePage(value?: string) {
+  const parsed = Number(value ?? '1')
+  return Number.isInteger(parsed) && parsed > 0 && parsed < 100000 ? parsed : 1
+}
+
+function localDate(value: string | null) {
+  if (!value) return '—'
+  return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value + (value.length === 10 ? 'T12:00:00' : '')))
+}
+
+function buildQuery(params: Params, changes: Partial<Params>) {
+  const next = new URLSearchParams()
+  for (const [key, value] of Object.entries({ ...params, ...changes })) {
+    if (value && !['ok', 'error'].includes(key)) next.set(key, value)
+  }
+  return `?${next.toString()}`
+}
+
+function stageLabel(stage: string) {
+  return STAGES.find(item => item.value === stage)?.label ?? 'Nuevo'
+}
+
+function Metric({ label, value, detail }: { label: string; value: number; detail?: string }) {
+  return (
+    <div className="border-r border-white/[0.07] px-4 py-3 last:border-r-0">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{value}</span>
+        {detail ? <span className="text-[10px] text-muted-foreground">{detail}</span> : null}
+      </div>
+    </div>
+  )
+}
+
+export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
-  const parsed = Number(params.page ?? '1')
-  const page = Number.isInteger(parsed) && parsed > 0 && parsed < 100000 ? parsed : 1
-  const overview = await getAdminOverview('', 'none', page)
+  const page = safePage(params.page)
+  const search = (params.q ?? '').trim().slice(0, 120)
+  const stageFilter = STAGES.some(item => item.value === params.stage) ? params.stage! : 'all'
+  const requestFilter = ['pending', 'approved', 'rejected', 'none'].includes(params.request ?? '') ? params.request! : 'all'
+  const order = params.order === 'oldest' || params.order === 'followup' ? params.order : 'newest'
+
+  const [overview, controlMetrics] = await Promise.all([
+    getAdminOverview(search, 'none', page),
+    getControlMetrics(),
+  ])
   const ids = overview.rows.map(row => row.user_id)
-  const [summaries, sales, contacts] = await Promise.all([getClientSummaries(ids), getSalesLeads(ids), getLeadContacts(ids)])
+  const [summaries, sales, contacts] = await Promise.all([
+    getClientSummaries(ids),
+    getSalesLeads(ids),
+    getLeadContacts(ids),
+  ])
+
+  let rows = overview.rows.filter(row => {
+    const lead = sales.rows.get(row.user_id)
+    const summary = summaries.get(row.user_id)
+    const stageMatches = stageFilter === 'all' || (lead?.stage ?? 'nuevo') === stageFilter
+    const requestStatus = summary?.request_status ?? 'none'
+    return stageMatches && (requestFilter === 'all' || requestStatus === requestFilter)
+  })
+
+  rows = [...rows].sort((a, b) => {
+    if (order === 'oldest') return Date.parse(a.registered_at) - Date.parse(b.registered_at)
+    if (order === 'followup') {
+      const aDate = sales.rows.get(a.user_id)?.follow_up_on ?? '9999-12-31'
+      const bDate = sales.rows.get(b.user_id)?.follow_up_on ?? '9999-12-31'
+      return aDate.localeCompare(bDate)
+    }
+    return Date.parse(b.registered_at) - Date.parse(a.registered_at)
+  })
+
+  const today = new Date().toISOString().slice(0, 10)
+  const pageLeads = ids.map(id => sales.rows.get(id)).filter(Boolean) as SalesLead[]
+  const newCount = pageLeads.filter(lead => lead.stage === 'nuevo' && !lead.last_contact_at).length + ids.filter(id => !sales.rows.has(id)).length
+  const followingCount = pageLeads.filter(lead => ['contactado', 'interesado'].includes(lead.stage)).length
+  const dueCount = pageLeads.filter(lead => lead.follow_up_on && lead.follow_up_on <= today).length
+
+  const selectedRow = params.selected ? overview.rows.find(row => row.user_id === params.selected) : undefined
+  const selectedLead = selectedRow ? sales.rows.get(selectedRow.user_id) : undefined
+  const selectedSummary = selectedRow ? summaries.get(selectedRow.user_id) : undefined
+  const selectedContact = selectedRow ? contacts.rows.get(selectedRow.user_id) : undefined
+  const history = selectedRow ? (await getHistory(selectedRow.user_id, 30)).filter(item => item.action === 'lead_contact_logged') : []
+  const selectedWhatsApp = selectedContact?.whatsapp_consent && selectedContact.whatsapp_e164
+    ? buildCustomerWhatsAppLink(selectedContact.whatsapp_e164, 'Hola, te escribimos de BULLION por tu consulta de licencia. ¿Necesitás ayuda?')
+    : null
+
+  const preserved = { q: search || undefined, stage: stageFilter === 'all' ? undefined : stageFilter, request: requestFilter === 'all' ? undefined : requestFilter, order: order === 'newest' ? undefined : order, page: String(page) }
 
   return (
     <>
-      <p className="eyebrow">Seguimiento comercial</p>
-      <h1 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Oportunidades</h1>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        Usuarios registrados sin licencia. Registrá su estado comercial, próximo contacto y notas internas.
-        Ningún mensaje se envía automáticamente desde esta pantalla.
-      </p>
-      {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente. Verificá que el mensaje haya sido enviado antes de marcarlo.</p> : null}
-      {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
-      {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo guardar el seguimiento. Revisá los datos y la migración.</p> : null}
-      {!contacts.available ? <p role="status" className="mt-4 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">Los contactos por WhatsApp estarán disponibles después de aplicar la migración.</p> : null}
-      {!sales.available ? <p role="status" className="mt-4 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">Los estados comerciales estarán disponibles después de aplicar la migración de base de datos.</p> : null}
-      <div className="mt-7 rounded-2xl border border-gold/30 bg-gold/[0.05] p-5">
-        <p className="eyebrow">Cuentas sin licencia</p>
-        <p className="mt-2 font-display text-3xl font-bold text-foreground">{overview.totalFiltered}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">Seguimiento comercial</p>
+          <h1 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">Oportunidades</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Gestión de usuarios registrados sin licencia y solicitudes de activación.</p>
+        </div>
+        <Link href="/admin/requests" className="btn-ghost inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">
+          Ver solicitudes <ExternalLink className="size-3.5" aria-hidden="true" />
+        </Link>
       </div>
-      <div className="mt-6 space-y-4">
-        {overview.rows.map(row => {
-          const summary = summaries.get(row.user_id)
+
+      {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
+      {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
+      {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo completar la acción. Revisá los datos.</p> : null}
+
+      <section aria-label="Indicadores comerciales" className="mt-6 grid overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] grid-cols-2 md:grid-cols-5">
+        <Metric label="Sin licencia" value={overview.totalFiltered} />
+        <Metric label="Nuevas" value={newCount} detail="esta página" />
+        <Metric label="En seguimiento" value={followingCount} detail="esta página" />
+        <Metric label="Solicitudes pendientes" value={controlMetrics.pendingRequests} />
+        <Metric label="Seguimientos hoy/vencidos" value={dueCount} detail="esta página" />
+      </section>
+
+      <form className="mt-5 grid gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3 md:grid-cols-[minmax(220px,1fr)_160px_160px_150px_auto]" role="search">
+        <label className="relative">
+          <span className="sr-only">Buscar por correo</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input name="q" defaultValue={search} placeholder="Buscar por correo…" className="h-10 w-full rounded-lg border border-white/10 bg-surface pl-9 pr-3 text-sm text-foreground outline-none focus:border-gold/50" />
+        </label>
+        <select name="stage" defaultValue={stageFilter} aria-label="Filtrar por estado comercial" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+          <option value="all">Todos los estados</option>
+          {STAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </select>
+        <select name="request" defaultValue={requestFilter} aria-label="Filtrar por solicitud" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+          <option value="all">Todas las solicitudes</option>
+          <option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="none">Sin solicitud</option>
+        </select>
+        <select name="order" defaultValue={order} aria-label="Ordenar oportunidades" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+          <option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="followup">Próximo seguimiento</option>
+        </select>
+        <button className="btn-gold h-10 rounded-lg px-5 text-sm font-semibold">Aplicar</button>
+      </form>
+
+      <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08]">
+        <div className="hidden grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] items-center gap-3 border-b border-white/[0.08] bg-white/[0.035] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground lg:grid">
+          <span>Usuario</span><span>Estado</span><span>Solicitud</span><span>Último contacto</span><span>Seguimiento</span><span />
+        </div>
+        {rows.map(row => {
           const lead = sales.rows.get(row.user_id)
+          const summary = summaries.get(row.user_id)
           const contact = contacts.rows.get(row.user_id)
-          const canWhatsapp = Boolean(contact?.whatsapp_consent && contact.whatsapp_e164)
-          const whatsappHref = canWhatsapp && contact?.whatsapp_e164
-            ? buildCustomerWhatsAppLink(contact.whatsapp_e164, 'Hola, te escribimos de BULLION por tu consulta de licencia. ¿Necesitás ayuda?')
-            : null
-          const requestLabel = summary?.request_status === 'pending' ? 'Solicitud pendiente'
-            : summary?.request_status === 'approved' ? 'Solicitud aprobada'
-            : summary?.request_status === 'rejected' ? 'Solicitud rechazada'
-            : 'Sin solicitud'
+          const stage = lead?.stage ?? 'nuevo'
+          const request = summary?.request_status
           return (
-            <article key={row.user_id} className="card-premium rounded-2xl p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="break-all font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Registro: {formatDate(row.registered_at)} · {requestLabel}</p>
-                  {lead?.last_contact_at ? <p className="mt-1 text-xs text-muted-foreground">Último contacto: {formatDate(lead.last_contact_at)}{contact?.last_contact_channel ? ' · Canal: ' + contact.last_contact_channel : ''}</p> : null}
-                  <p className="mt-1 text-xs text-muted-foreground">WhatsApp: {canWhatsapp ? contact?.whatsapp_e164 : 'No autorizado / no informado'}</p>
-                </div>
-                <div className="flex gap-2">
-                  {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full bg-[#25D366] px-4 py-2 text-xs font-semibold text-[#082413] hover:bg-[#4BE588]">Abrir WhatsApp</a> : null}
-                  {row.email ? <a href={'mailto:' + row.email + '?subject=' + encodeURIComponent('BULLION — Ayuda con tu licencia')} className="btn-ghost rounded-full px-4 py-2 text-xs">Escribir correo</a> : null}
-                  <Link href={'/admin/clients/' + row.user_id} className="btn-ghost rounded-full px-4 py-2 text-xs">Ver cliente</Link>
+            <Link key={row.user_id} href={buildQuery(preserved, { selected: row.user_id })} className="group grid gap-3 border-b border-white/[0.06] px-4 py-4 transition-colors last:border-b-0 hover:bg-white/[0.035] lg:grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] lg:items-center">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Registro {formatDate(row.registered_at)}</p>
+                <div className="mt-2 flex flex-wrap gap-1 lg:hidden">
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
+                  <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-muted-foreground">{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</span>
                 </div>
               </div>
-              {whatsappHref ? <form action={recordLeadContactAction} className="mt-3 flex flex-wrap items-center gap-2">
-                <input type="hidden" name="user_id" value={row.user_id} />
-                <input type="hidden" name="page" value={page} />
-                <input type="hidden" name="channel" value="whatsapp" />
-                <button type="submit" className="rounded-full border border-white/20 px-4 py-2 text-xs text-muted-foreground hover:text-foreground">Registrar contacto por WhatsApp (solo si ya lo enviaste)</button>
-              </form> : null}
-              <form action={saveLeadAction} className="mt-4 grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-[1fr_1fr_auto]">
-                <input type="hidden" name="user_id" value={row.user_id} />
-                <input type="hidden" name="page" value={page} />
-                <label className="text-xs text-muted-foreground">Etapa comercial
-                  <select name="stage" defaultValue={lead?.stage ?? 'nuevo'} disabled={!sales.available}
-                    className="mt-1 block w-full rounded-lg border border-white/20 bg-surface p-2.5 text-sm text-foreground">
-                    {STAGES.map(stage => <option key={stage.value} value={stage.value}>{stage.label}</option>)}
-                  </select>
-                </label>
-                <label className="text-xs text-muted-foreground">Próximo seguimiento
-                  <input type="date" name="follow_up_on" defaultValue={lead?.follow_up_on ?? ''} disabled={!sales.available}
-                    className="mt-1 block w-full rounded-lg border border-white/20 bg-surface p-2.5 text-sm text-foreground" />
-                </label>
-                <button type="submit" disabled={!sales.available} className="btn-gold mt-auto rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">Guardar</button>
-                <label className="text-xs text-muted-foreground sm:col-span-3">Notas internas
-                  <textarea name="note" defaultValue={lead?.note ?? ''} maxLength={500} disabled={!sales.available}
-                    rows={2} className="mt-1 block w-full rounded-lg border border-white/20 bg-surface p-3 text-sm text-foreground" placeholder="Intereses, dudas, próximo paso..." />
-                </label>
-              </form>
-            </article>
+              <span className={`hidden w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold lg:inline-flex ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
+              <div className="hidden text-xs text-muted-foreground lg:block">
+                <p>{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</p>
+                {summary && (summary.networks.length || summary.powers.length) ? <p className="mt-1 truncate text-[10px]">{summary.networks.join(', ')} {summary.powers.map(power => `x${power}`).join(', ')}</p> : null}
+              </div>
+              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{lead?.last_contact_at ? formatDate(lead.last_contact_at) : 'Sin contacto'}{contact?.last_contact_channel ? ` · ${contact.last_contact_channel}` : ''}</div>
+              <div className={`text-xs ${lead?.follow_up_on && lead.follow_up_on <= today ? 'font-semibold text-amber-200' : 'text-muted-foreground'}`}><span className="lg:hidden">Seguimiento: </span>{localDate(lead?.follow_up_on ?? null)}</div>
+              <ChevronRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-gold lg:block" aria-hidden="true" />
+            </Link>
           )
         })}
-        {overview.rows.length === 0 ? <p className="rounded-xl border border-white/10 p-8 text-center text-sm text-muted-foreground">No hay registros sin licencia en esta página.</p> : null}
+        {rows.length === 0 ? <div className="p-10 text-center"><p className="text-sm font-medium text-foreground">No hay oportunidades para estos filtros.</p><p className="mt-1 text-xs text-muted-foreground">Probá quitar filtros o buscar otro correo.</p></div> : null}
       </div>
-      <div className="mt-6 flex items-center justify-between text-sm">
+
+      <div className="mt-5 flex items-center justify-between text-sm">
         <span className="text-muted-foreground">Página {page} · {ADMIN_PAGE_SIZE} por página</span>
-        <div className="flex gap-3">
-          {page > 1 ? <Link href={'?page=' + (page - 1)} className="text-gold">Anterior</Link> : null}
-          {overview.hasNextPage ? <Link href={'?page=' + (page + 1)} className="text-gold">Siguiente</Link> : null}
+        <div className="flex gap-2">
+          {page > 1 ? <Link href={buildQuery(preserved, { page: String(page - 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs"><ChevronLeft className="size-3.5" />Anterior</Link> : null}
+          {overview.hasNextPage ? <Link href={buildQuery(preserved, { page: String(page + 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs">Siguiente<ChevronRight className="size-3.5" /></Link> : null}
         </div>
       </div>
+
+      {selectedRow ? (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm" role="presentation">
+          <Link href={buildQuery(preserved, { selected: undefined })} aria-label="Cerrar detalle" className="absolute inset-0" />
+          <aside role="dialog" aria-modal="true" aria-labelledby="opportunity-title" className="relative z-10 h-full w-full max-w-xl overflow-y-auto border-l border-gold/20 bg-[#0b0b0d] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-start justify-between border-b border-white/[0.08] bg-[#0b0b0d]/95 px-5 py-5 backdrop-blur sm:px-7">
+              <div className="min-w-0 pr-4"><p className="eyebrow">Detalle comercial</p><h2 id="opportunity-title" className="mt-2 truncate font-display text-xl font-bold text-foreground">{selectedRow.email ?? 'Sin correo'}</h2></div>
+              <Link href={buildQuery(preserved, { selected: undefined })} className="rounded-full border border-white/10 p-2 text-muted-foreground hover:text-foreground" aria-label="Cerrar"><X className="size-4" /></Link>
+            </div>
+            <div className="space-y-6 p-5 sm:p-7">
+              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08]">
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Registro</p><p className="mt-1 text-sm text-foreground">{formatDate(selectedRow.registered_at)}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.request_status ? REQUEST_LABEL[selectedSummary.request_status] : 'Sin solicitud'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Networks</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.networks.join(', ') || '—'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Powers</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.powers.map(power => `x${power}`).join(', ') || '—'}</p></div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {selectedWhatsApp ? <a href={selectedWhatsApp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#082413]"><MessageCircle className="size-4" />Abrir WhatsApp</a> : null}
+                {selectedRow.email ? <a href={`mailto:${selectedRow.email}?subject=${encodeURIComponent('BULLION — Ayuda con tu licencia')}`} className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs"><Mail className="size-4" />Redactar email</a> : null}
+                <Link href={`/admin/clients/${selectedRow.user_id}`} className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs">Perfil administrativo<ExternalLink className="size-3.5" /></Link>
+                <Link href="/admin/requests" className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs">Consultar solicitudes</Link>
+              </div>
+              {!selectedWhatsApp ? <p className="text-xs text-muted-foreground">WhatsApp no disponible: el usuario no lo informó o no autorizó el contacto.</p> : null}
+
+              <form action={saveLeadAction} className="space-y-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                <input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs text-muted-foreground">Estado comercial<select name="stage" defaultValue={selectedLead?.stage ?? 'nuevo'} disabled={!sales.available} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">{STAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+                  <label className="text-xs text-muted-foreground">Próximo seguimiento<input type="date" name="follow_up_on" defaultValue={selectedLead?.follow_up_on ?? ''} disabled={!sales.available} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground" /></label>
+                </div>
+                <label className="block text-xs text-muted-foreground">Notas internas<textarea name="note" defaultValue={selectedLead?.note ?? ''} maxLength={500} disabled={!sales.available} rows={4} className="mt-1 block w-full rounded-lg border border-white/10 bg-surface p-3 text-sm text-foreground" placeholder="Intereses, dudas y próximo paso…" /></label>
+                <button disabled={!sales.available} className="btn-gold rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">Guardar cambios</button>
+              </form>
+
+              <section><h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Registrar contacto</h3><p className="mt-1 text-xs text-muted-foreground">Abrir un enlace no registra el contacto. Confirmalo solo después de realizarlo.</p>
+                <div className="mt-3 flex flex-wrap gap-2">{(['whatsapp', 'email', 'phone', 'telegram'] as const).map(channel => {
+                  if (channel === 'whatsapp' && !selectedWhatsApp) return null
+                  return <form action={recordLeadContactAction} key={channel}><input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} /><input type="hidden" name="channel" value={channel} /><button className="rounded-full border border-white/15 px-3 py-2 text-xs capitalize text-muted-foreground hover:border-gold/30 hover:text-foreground">Registrar {channel}</button></form>
+                })}</div>
+              </section>
+
+              <section><h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Historial de contactos</h3><div className="mt-3 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                {history.map((item, index) => <div key={`${item.occurred_at}-${index}`} className="flex items-center justify-between gap-4 py-3 text-xs"><span className="capitalize text-foreground">{String(item.details.channel ?? 'Contacto')}</span><span className="text-muted-foreground">{formatDate(item.occurred_at)} · {item.actor_email ?? 'Admin'}</span></div>)}
+                {history.length === 0 ? <p className="py-5 text-xs text-muted-foreground">Todavía no hay contactos registrados.</p> : null}
+              </div></section>
+            </div>
+          </aside>
+        </div>
+      ) : null}
     </>
   )
 }
