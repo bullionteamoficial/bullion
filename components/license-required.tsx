@@ -9,7 +9,7 @@ import { RequestAccessPanel } from '@/components/request-access-panel'
 import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
 import { networkTotal, useSelection } from '@/lib/selection'
 import { ContactButtons } from '@/components/contact-buttons'
-import { telegramFor, whatsAppFor } from '@/lib/contact-message'
+import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import type { MyAccess } from '@/lib/supabase/my-access'
 import type { ContactPrefs } from '@/lib/supabase/contact-prefs'
 
@@ -35,6 +35,7 @@ export function LicenseRequired({
   const messageInput = { lang, selection, email, requestId: contactPrefs?.latest_request_id }
   const whatsapp = whatsAppFor(messageInput)
   const telegram = telegramFor(messageInput)
+  const telegramMessage = buildContactMessage(messageInput)
 
   const c = lang === 'es' ? {
     eyebrow: 'ACTIVACIÓN DE LICENCIA',
@@ -180,7 +181,7 @@ export function LicenseRequired({
             <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>
-              <ContactButtons location="license-required" whatsappHref={whatsapp} telegramHref={telegram} className="mt-5 !flex-col" />
+              <ContactButtons location="license-required" whatsappHref={whatsapp} telegramHref={telegram} telegramMessage={telegramMessage} className="mt-5 !flex-col" />
             </aside>
           </div>
         </section>

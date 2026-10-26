@@ -10,7 +10,7 @@ import { Reveal } from '@/components/reveal'
 import { Container, PageHeader, SectionHeading } from '@/components/section-heading'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
-import { whatsAppFor, telegramFor } from '@/lib/contact-message'
+import { buildContactMessage, whatsAppFor, telegramFor } from '@/lib/contact-message'
 
 function CheckList({ items }: { items: readonly string[] }) {
   return (
@@ -97,7 +97,7 @@ export function PlansPage() {
               </div>
               <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                 <WhatsAppButton href={whatsAppFor({ lang, selection: { networks: ['MULTI'], powers: [] } })} location="plans-multichain" />
-                <TelegramButton href={telegramFor({ lang, selection: { networks: ['MULTI'], powers: [] } })} location="plans-multichain" />
+                <TelegramButton href={telegramFor({ lang, selection: { networks: ['MULTI'], powers: [] } })} message={buildContactMessage({ lang, selection: { networks: ['MULTI'], powers: [] } })} location="plans-multichain" />
               </div>
             </div>
           </div>
@@ -131,7 +131,7 @@ export function PlansPage() {
             <p className="text-sm text-muted-foreground"><OfficialText>{p.powersPricing}</OfficialText></p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <WhatsAppButton href={whatsAppFor({ lang })} location="plans-powers" />
-              <TelegramButton href={telegramFor({ lang })} location="plans-powers" />
+              <TelegramButton href={telegramFor({ lang })} message={buildContactMessage({ lang })} location="plans-powers" />
             </div>
           </div>
         </Container>

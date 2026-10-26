@@ -26,17 +26,26 @@ export function buildContactMessage({ lang, selection, email, requestId, intent 
       : es ? 'Hola BULLION, quiero consultar sobre una licencia.' : 'Hello BULLION, I would like to ask about a license.',
   ]
   if (selection && selection.networks.length > 0) {
-    const names = selection.networks.includes('MULTI') ? 'Multi-Chain' : sortNetworks(selection.networks).join(', ')
+    const names = selection.networks.includes('MULTI')
+      ? `Multi-Chain (${es ? 'BTC, ETH, SOL, LTC, DOGE y XMR' : 'BTC, ETH, SOL, LTC, DOGE and XMR'})`
+      : sortNetworks(selection.networks).join(', ')
     const powers = sortPowers(selection.powers)
-    const quoted = powers.some(p => p !== 'x2')
+    const quotedPowers = powers.filter((power) => power !== 'x2')
     const monthly = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
+    lines.push('')
     lines.push('Networks: ' + names)
     lines.push('Powers: ' + (powers.length ? 'x1 + ' + powers.join(', ') : es ? 'x1 incluido' : 'x1 included'))
-    lines.push((es ? 'Importe mensual de referencia: ' : 'Reference monthly amount: ') + (quoted ? (es ? 'a cotizar' : 'price on request') : 'USD ' + monthly))
+    lines.push((es ? 'Importe conocido: ' : 'Known amount: ') + `USD ${monthly}/${es ? 'mes' : 'month'}`)
+    if (quotedPowers.length > 0) {
+      lines.push((es ? 'Cotización pendiente: ' : 'Pending quote: ') + quotedPowers.join(', '))
+    }
   }
-  if (email) lines.push((es ? 'Cuenta: ' : 'Account: ') + email)
+  if (email) lines.push('', (es ? 'Mi cuenta BULLION: ' : 'My BULLION account: ') + email)
   const ref = requestRef(requestId)
   if (ref) lines.push((es ? 'Solicitud: #' : 'Request: #') + ref)
+  lines.push('', es
+    ? 'Quisiera confirmar la disponibilidad, el precio final y las opciones de pago para continuar con la activación. Gracias.'
+    : 'I would like to confirm availability, the final price, and payment options to continue with activation. Thank you.')
   return lines.join('\n')
 }
 
@@ -44,6 +53,6 @@ export function whatsAppFor(input: MessageInput) {
   return buildWhatsAppLink(buildContactMessage(input))
 }
 
-export function telegramFor(input: MessageInput) {
-  return TELEGRAM_URL + '?text=' + encodeURIComponent(buildContactMessage(input))
+export function telegramFor(_input: MessageInput) {
+  return TELEGRAM_URL
 }
