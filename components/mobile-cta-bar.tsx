@@ -1,10 +1,8 @@
 'use client'
 
-import { OfficialText } from '@/components/official-badge'
-import { Send } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
+import { WhatsAppButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
-import { TELEGRAM_URL } from '@/lib/content'
 
 export function MobileCtaBar({ authenticated }: { authenticated: boolean }) {
   const { t } = useLanguage()
@@ -14,10 +12,7 @@ export function MobileCtaBar({ authenticated }: { authenticated: boolean }) {
         <CtaLink href={authenticated ? "/dashboard" : "/register"} event="cta_create_account" location="mobile-bar" className="flex-1">
           {authenticated ? "Mi dashboard" : t.sticky.create}
         </CtaLink>
-        <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="mobile-bar" variant="ghost" className="flex-1">
-          <Send className="size-4" aria-hidden="true" />
-          <OfficialText focusable={false}>{t.sticky.talk}</OfficialText>
-        </CtaLink>
+        <WhatsAppButton location="mobile-bar" label="WhatsApp" className="flex-1" />
       </div>
     </div>
   )

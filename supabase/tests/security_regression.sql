@@ -10,7 +10,7 @@ BEGIN
   FOREACH v_table IN ARRAY ARRAY[
     'profiles','licenses','access_requests','admin_license_audit',
     'admin_config_audit','client_entitlements',
-    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline'
+    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline','user_contact_preferences'
   ] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -57,7 +57,7 @@ DECLARE
   v_table text;
 BEGIN
   FOREACH v_table IN ARRAY ARRAY['access_requests','client_entitlements','admin_config_audit',
-    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline'] LOOP
+    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline','user_contact_preferences'] LOOP
     IF has_table_privilege('anon',format('public.%I',v_table),'SELECT,INSERT,UPDATE,DELETE')
        OR has_table_privilege('authenticated',format('public.%I',v_table),'SELECT,INSERT,UPDATE,DELETE') THEN
       RAISE EXCEPTION 'RPC-only table unexpectedly exposed: %',v_table;

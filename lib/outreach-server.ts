@@ -43,7 +43,26 @@ export async function sendBullionEmail(recipient: string, subject: string, body:
   return response.ok
 }
 
-export async function notifyTeamOfRequest(email: string, networks: string[], powers: number[], channel: string) {
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bullion-mu.vercel.app').replace(/\/$/, '')
+
+/** Commercial and welcome email stay off until the sender domain is verified and this flag is set. */
+export function emailSendingEnabled() {
+  return process.env.OUTREACH_SENDING_ENABLED === 'true'
+}
+
+/** Names only: never expose values. Used by the admin CRM to show what is missing. */
+export function getOutreachStatus() {
+  const missing = ['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'OUTREACH_SIGNING_SECRET', 'CRON_SECRET', 'SUPABASE_SERVICE_ROLE_KEY']
+    .filter(name => !process.env[name])
+  return {
+    missing,
+    alertInbox: Boolean(process.env.BULLION_SALES_ALERT_EMAIL),
+    sendingEnabled: emailSendingEnabled(),
+    ready: missing.length === 0 && emailSendingEnabled(),
+  }
+}
+
+export async function notifyTeamOfRequest(email: string, networks: string[], powers: number[], channel: string, whatsappNote?: string | null) {
   const inbox = process.env.BULLION_SALES_ALERT_EMAIL
   if (!inbox || !process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) return
   try {
@@ -52,7 +71,8 @@ export async function notifyTeamOfRequest(email: string, networks: string[], pow
       '\nNetworks: ' + networks.join(', ') +
       '\nPowers: ' + (powers.length ? powers.map(p => 'x' + p).join(', ') : 'x1') +
       '\nCanal preferido: ' + channel +
-      '\n\nRevisar: https://bullion-mu.vercel.app/admin/requests')
+      (whatsappNote ? '\nWhatsApp: ' + whatsappNote : '') +
+      '\n\nRevisar: ' + SITE_URL + '/admin/requests')
   } catch {
     // Notification failures must not block a real customer request.
   }

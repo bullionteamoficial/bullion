@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { NETWORK_OPTIONS, POWER_OPTIONS } from '@/lib/control-center-shared'
+import { toE164 } from '@/lib/contact'
 import { createClient } from '@/lib/supabase/server'
 import { notifyTeamOfRequest } from '@/lib/outreach-server'
 
@@ -10,6 +11,18 @@ function failureCode(code: string | undefined) {
   if (code === '54000') return 'limit'
   if (code === '22023') return 'invalid'
   return 'unknown'
+}
+
+type PhoneInput = { e164: string | null; consent: boolean; invalid: boolean }
+
+/** Reads the optional WhatsApp fields. A number is only kept with explicit consent. */
+function readWhatsApp(formData: FormData): PhoneInput {
+  const rawNumber = String(formData.get('whatsapp_number') ?? '').trim()
+  const consent = formData.get('whatsapp_consent') === 'on'
+  if (!rawNumber) return { e164: null, consent: false, invalid: false }
+  const e164 = toE164(String(formData.get('whatsapp_country') ?? ''), rawNumber)
+  if (!e164 || !consent) return { e164: null, consent: false, invalid: true }
+  return { e164, consent: true, invalid: false }
 }
 
 export async function requestAccessAction(formData: FormData) {
@@ -31,10 +44,12 @@ export async function requestAccessAction(formData: FormData) {
   if (rawMessage !== null && typeof rawMessage !== 'string') redirect('/dashboard?request=invalid')
   // Normalize control characters, not HTML: React escapes text on rendering.
   const cleanedMessage = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
-  const channel = formData.get('contact_channel') === 'whatsapp' ? 'WhatsApp' : 'Telegram'
+  const channel = formData.get('contact_channel') === 'telegram' ? 'Telegram' : 'WhatsApp'
   const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\n' + cleanedMessage : '')).slice(0, 500)
 
   if (networks.length === 0) redirect('/dashboard?request=invalid')
+  const whatsapp = readWhatsApp(formData)
+  if (whatsapp.invalid) redirect('/dashboard?request=phone')
 
   const supabase = await createClient()
   const {
@@ -48,6 +63,30 @@ export async function requestAccessAction(formData: FormData) {
     p_message: message || null,
   })
 
-  if (!error) await notifyTeamOfRequest(user.email ?? 'Sin correo', networks, powers, channel)
+  if (!error) {
+    if (whatsapp.e164) {
+      // Best effort: the request itself is already saved and must not fail because of the phone.
+      await supabase.rpc('set_my_contact_prefs', { p_whatsapp: whatsapp.e164, p_consent: true })
+    }
+    await notifyTeamOfRequest(user.email ?? 'Sin correo', networks, powers, channel, whatsapp.e164 ? 'WhatsApp autorizado' : null)
+  }
   redirect(`/dashboard?request=${error ? failureCode(error.code) : 'sent'}`)
+}
+
+export async function saveContactPrefsAction(formData: FormData) {
+  const whatsapp = readWhatsApp(formData)
+  if (!whatsapp.e164) redirect('/dashboard?request=phone')
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/dashboard')
+  const { error } = await supabase.rpc('set_my_contact_prefs', { p_whatsapp: whatsapp.e164, p_consent: true })
+  redirect('/dashboard?request=' + (error ? 'unknown' : 'whatsapp_saved'))
+}
+
+export async function removeContactPrefsAction() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/dashboard')
+  const { error } = await supabase.rpc('set_my_contact_prefs', { p_whatsapp: null, p_consent: false })
+  redirect('/dashboard?request=' + (error ? 'unknown' : 'whatsapp_removed'))
 }
