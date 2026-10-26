@@ -1,6 +1,7 @@
 'use client'
 
 import { OfficialBadge, OfficialText } from '@/components/official-badge'
+import { WHATSAPP_DISPLAY } from '@/lib/contact'
 import { Check, Send, ShieldCheck } from 'lucide-react'
 import { WhatsAppButton } from '@/components/contact-buttons'
 import { whatsAppFor } from '@/lib/contact-message'
@@ -23,12 +24,12 @@ export function ContactPage() {
             <span className="flex size-12 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold">
               <Send className="size-5" aria-hidden="true" />
             </span>
-            <h2 className="font-display mt-6 text-2xl font-bold text-foreground"><OfficialText>{p.telegramTitle}</OfficialText></h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.telegramText}</OfficialText></p>
+            <h2 className="font-display mt-6 text-2xl font-bold text-foreground">{lang === 'es' ? 'Contacto directo con BULLION' : 'Contact BULLION directly'}</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{lang === 'es' ? 'Consultá por WhatsApp. Telegram sigue disponible como canal oficial alternativo.' : 'Contact us through WhatsApp. Telegram remains an official alternative.'}</p>
             <p className="font-display mt-6 flex items-center text-3xl font-extrabold">
-              <span className="text-gold-gradient">{p.handle}</span>
-              <OfficialBadge className="ml-2 size-5 align-baseline" />
+              <span className="text-gold-gradient">{WHATSAPP_DISPLAY}</span>
             </p>
+            <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><OfficialText>{p.handle}</OfficialText><OfficialBadge className="size-4" /></p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <WhatsAppButton href={whatsAppFor({ lang })} location="contact" />
               <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="contact" variant="ghost">

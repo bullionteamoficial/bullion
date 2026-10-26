@@ -49,7 +49,7 @@ export function TelegramButton({ href = TELEGRAM_URL, location, label, className
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => trackCta(event, location)}
-      className={`btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-foreground ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9] ${className}`}
     >
       <TelegramIcon />
       {label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
