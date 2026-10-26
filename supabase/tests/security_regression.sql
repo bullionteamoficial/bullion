@@ -9,7 +9,8 @@ DECLARE
 BEGIN
   FOREACH v_table IN ARRAY ARRAY[
     'profiles','licenses','access_requests','admin_license_audit',
-    'admin_config_audit','client_entitlements'
+    'admin_config_audit','client_entitlements',
+    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline'
   ] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -55,7 +56,8 @@ DO $$
 DECLARE
   v_table text;
 BEGIN
-  FOREACH v_table IN ARRAY ARRAY['access_requests','client_entitlements','admin_config_audit'] LOOP
+  FOREACH v_table IN ARRAY ARRAY['access_requests','client_entitlements','admin_config_audit',
+    'lead_outreach_delivery','lead_outreach_unsubscribed','sales_lead_pipeline'] LOOP
     IF has_table_privilege('anon',format('public.%I',v_table),'SELECT,INSERT,UPDATE,DELETE')
        OR has_table_privilege('authenticated',format('public.%I',v_table),'SELECT,INSERT,UPDATE,DELETE') THEN
       RAISE EXCEPTION 'RPC-only table unexpectedly exposed: %',v_table;
@@ -77,7 +79,9 @@ DECLARE
     'admin_client_requests','admin_list_requests','admin_upcoming_expirations',
     'admin_control_metrics','admin_client_history','admin_set_client_networks',
     'admin_set_client_powers','admin_set_client_dashboard','admin_review_request',
-    'request_plan_access','get_my_access'
+    'request_plan_access','get_my_access',
+    'admin_get_demo_recording_mode','admin_set_demo_recording_mode','get_my_demo_recording_mode',
+    'admin_get_sales_leads','admin_set_sales_lead'
   ];
 BEGIN
   SELECT string_agg(DISTINCT p.proname,', ') INTO v_name

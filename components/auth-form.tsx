@@ -4,7 +4,8 @@ import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { ArrowRight, Check, LoaderCircle, MailCheck, Send } from 'lucide-react'
+import { ArrowRight, Check, LoaderCircle, MailCheck, MessageCircle, Send } from 'lucide-react'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { SelectionSummary } from '@/components/selection-summary'
@@ -16,7 +17,7 @@ import { createClient, getAuthError, authRedirectUrl, isValidEmail, isValidPassw
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter()
   const supabase = createClient()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const a = t.auth
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,8 +26,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
+  const isPreview = process.env.NEXT_PUBLIC_BULLION_PREVIEW_MODE === 'true'
+  const whatsapp = buildWhatsAppLink('Hola BULLION, necesito ayuda para activar mi primera licencia.')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -40,7 +44,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     if (mode === 'login') {
       result = await supabase.auth.signInWithPassword({ email, password })
     } else {
-      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl() } })
+      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { marketing_opt_in: marketingOptIn, marketing_opt_in_at: marketingOptIn ? new Date().toISOString() : null } } })
     }
     setLoading(false)
     if (result.error) return setError(getAuthError(result.error, a.errors.generic))
@@ -88,6 +92,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/login" className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
                 {a.success.login}
               </Link>
+              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} flex-1`}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
               <a
                 href={buildTelegramLink(selection, t.config.message, sentTo)}
                 target="_blank"
@@ -107,6 +112,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {isLogin ? a.loginTitle : a.registerTitle}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{isLogin ? a.loginText : a.registerText}</p>
+          {isPreview && (
+            <div role="note" className="mt-5 rounded-xl border border-gold/35 bg-gold/[0.07] px-4 py-3 text-sm leading-relaxed text-foreground/85">
+              <p className="font-semibold text-gold">{lang === 'es' ? 'Entorno de pruebas BULLION DEV' : 'BULLION DEV test environment'}</p>
+              <p className="mt-1">{lang === 'es' ? 'Esta vista usa una base independiente. Tu contraseña de la web pública puede ser diferente.' : 'This preview uses a separate database. Your production password may be different.'}</p>
+              {isLogin ? <Link href="/forgot-password" className="mt-2 inline-block font-semibold text-gold underline-offset-2 hover:underline">{lang === 'es' ? 'Recuperar acceso al entorno de pruebas →' : 'Reset preview account password →'}</Link> : null}
+            </div>
+          )}
 
           <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
             <label className="block text-sm font-medium text-foreground">
@@ -149,6 +161,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   autoComplete="new-password"
                   required
                 />
+              </label>
+            )}
+            {!isLogin && (
+              <label className="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground">
+                <input type="checkbox" className="mt-0.5 accent-[#d6af62]" checked={marketingOptIn} onChange={e => setMarketingOptIn(e.target.checked)} />
+                <span>{lang === 'es' ? 'Quiero recibir por email recordatorios opcionales sobre mi licencia y asistencia comercial. Puedo darme de baja en cualquier momento.' : 'I want to receive optional license reminders and sales assistance by email. I can unsubscribe at any time.'}</span>
               </label>
             )}
             {error && (
@@ -211,6 +229,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/before-you-start" className="text-sm font-medium text-gold hover:text-gold-light">
                 {a.panelLink} <span aria-hidden="true">→</span>
               </Link>
+              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
               <a
                 href={TELEGRAM_URL}
                 target="_blank"

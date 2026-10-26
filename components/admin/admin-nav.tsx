@@ -7,6 +7,7 @@ const ITEMS = [
   { href: '/admin', label: 'Resumen', exact: true },
   { href: '/admin/clients', label: 'Clientes', exact: false },
   { href: '/admin/requests', label: 'Solicitudes', exact: false },
+  { href: '/admin/oportunidades', label: 'Oportunidades', exact: false },
   { href: '/admin/expirations', label: 'Vencimientos', exact: false },
 ]
 

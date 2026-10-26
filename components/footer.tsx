@@ -6,12 +6,14 @@ import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark } from '@/components/navbar'
 import { TELEGRAM_URL } from '@/lib/content'
+import { buildWhatsAppLink } from '@/lib/contact'
 
 const linkClass = 'inline-flex py-1 text-sm text-muted-foreground transition-colors hover:text-gold-light'
 
 export function Footer() {
   const { t } = useLanguage()
   const f = t.footer
+  const whatsapp = buildWhatsAppLink('Hola BULLION, necesito información de licencias.')
 
   return (
     <footer className="border-t border-white/[0.07] bg-surface/60 px-5 pb-28 pt-14 sm:px-8 lg:pb-10">
@@ -43,6 +45,7 @@ export function Footer() {
                   <OfficialText focusable={false}>{f.bullionTeam}</OfficialText>
                 </a>
               </li>
+              {whatsapp ? <li><a className={linkClass} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></li> : null}
             </ul>
           </nav>
 

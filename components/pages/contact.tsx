@@ -1,7 +1,8 @@
 'use client'
 
 import { OfficialBadge, OfficialText } from '@/components/official-badge'
-import { Check, Send, ShieldCheck } from 'lucide-react'
+import { Check, MessageCircle, Send, ShieldCheck } from 'lucide-react'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Container, PageHeader } from '@/components/section-heading'
@@ -10,6 +11,7 @@ import { TELEGRAM_URL } from '@/lib/content'
 export function ContactPage() {
   const { t } = useLanguage()
   const p = t.pages.contact
+  const whatsapp = buildWhatsAppLink('Hola BULLION, quiero consultar sobre una licencia.')
 
   return (
     <>
@@ -31,6 +33,8 @@ export function ContactPage() {
               <Send className="size-4" aria-hidden="true" />
               <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
             </CtaLink>
+
+            {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} mt-3`}><MessageCircle className="size-4" aria-hidden="true"/> Hablar por WhatsApp</a> : null}
 
             <h3 className="font-display mt-10 text-base font-semibold text-foreground">{p.includeTitle}</h3>
             <ul className="mt-4 space-y-3">

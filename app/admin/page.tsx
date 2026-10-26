@@ -19,6 +19,7 @@ export default async function AdminHomePage() {
     { label: 'Clientes registrados', value: overview.metrics.totalClients, icon: Users, href: '/admin/clients' },
     { label: 'Licencias activas', value: overview.metrics.activeLicenses, icon: CircleDollarSign, href: '/admin/clients?status=active' },
     { label: 'Solicitudes pendientes', value: control.pendingRequests, icon: Inbox, href: '/admin/requests', highlight: control.pendingRequests > 0 },
+    { label: 'Registros sin licencia', value: control.clientsWithoutLicense, icon: UserX, href: '/admin/oportunidades', highlight: control.clientsWithoutLicense > 0 },
     { label: 'Vencen en 7 días', value: control.expiring7d, icon: AlarmClock, href: '/admin/expirations?days=7', highlight: control.expiring7d > 0 },
     { label: 'Vencen en 30 días', value: control.expiring30d, icon: CalendarClock, href: '/admin/expirations?days=30' },
     { label: 'Licencias vencidas', value: overview.metrics.expiredLicenses, icon: UserX, href: '/admin/expirations' },

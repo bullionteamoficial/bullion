@@ -1,0 +1,88 @@
+import { NextResponse } from 'next/server'
+import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, sendBullionEmail } from '@/lib/outreach-server'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+const DAY = 86_400_000
+
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET
+  if (!secret || request.headers.get('authorization') !== 'Bearer ' + secret) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const supabase = getOutreachAdminClient()
+  if (!supabase || !outreachIsConfigured()) {
+    return NextResponse.json({ error: 'Email automation not configured' }, { status: 503 })
+  }
+  const now = Date.now()
+  let checked = 0
+  let sent = 0
+  const limit = 30 // Hard cap per scheduled run to prevent accidental mass mail.
+  for (let page = 1; page <= 5 && sent < limit; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
+    if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
+    const users = data.users
+    if (!users.length) break
+    const candidates = users.filter(user => {
+      const age = now - new Date(user.created_at).getTime()
+      return user.email && user.email_confirmed_at && user.user_metadata?.marketing_opt_in === true &&
+        age >= DAY && age <= 8 * DAY && !user.banned_until
+    })
+    checked += candidates.length
+    if (!candidates.length) continue
+    const ids = candidates.map(user => user.id)
+    const [licenses, requests, unsubscribes, deliveries] = await Promise.all([
+      supabase.from('licenses').select('user_id,starts_at,expires_at').eq('status','active').in('user_id', ids),
+      supabase.from('access_requests').select('user_id').in('status', ['pending', 'approved']).in('user_id', ids),
+      supabase.from('lead_outreach_unsubscribed').select('user_id').in('user_id', ids),
+      supabase.from('lead_outreach_delivery').select('user_id,stage').in('user_id', ids),
+    ])
+    if (licenses.error || requests.error || unsubscribes.error || deliveries.error) {
+      return NextResponse.json({ error: 'Outreach database migration is missing or query failed' }, { status: 503 })
+    }
+    const active = new Set((licenses.data ?? []).filter(row =>
+      new Date(row.starts_at).getTime() <= now &&
+      (!row.expires_at || new Date(row.expires_at).getTime() > now)
+    ).map(row => row.user_id))
+    const inProgress = new Set((requests.data ?? []).map(row => row.user_id))
+    const unsubscribed = new Set((unsubscribes.data ?? []).map(row => row.user_id))
+    const delivered = new Set((deliveries.data ?? []).map(row => row.user_id + ':' + row.stage))
+
+    for (const user of candidates) {
+      if (sent >= limit) break
+      if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id)) continue
+      const age = now - new Date(user.created_at).getTime()
+      const stage = age >= 3 * DAY ? '72h' : '24h'
+      if (delivered.has(user.id + ':' + stage)) continue
+      const sig = getUnsubscribeSignature(user.id)
+      if (!sig) continue
+      // Unique insert reserves the email stage, avoiding duplicates on concurrent cron runs.
+      const { error: reserveError } = await supabase.from('lead_outreach_delivery').insert({ user_id: user.id, stage })
+      if (reserveError) continue
+      const unsubscribe = 'https://bullion-mu.vercel.app/api/outreach/unsubscribe?u=' + encodeURIComponent(user.id) + '&s=' + sig
+      const subject = stage === '24h' ? 'BULLION | Tu cuenta está lista' : 'BULLION | ¿Necesitás ayuda con tu licencia?'
+      const body = stage === '24h'
+        ? 'Tu cuenta BULLION está lista. Podés elegir tus Networks y Powers, consultar los importes y solicitar una activación desde el dashboard.\n\n'
+        : '¿Tenés dudas sobre Networks, Powers o cómo solicitar la activación? Nuestro equipo puede ayudarte.\n\n'
+      let ok = false
+      try {
+        ok = await sendBullionEmail(user.email!, subject,
+          body + 'Ver mis opciones: https://bullion-mu.vercel.app/dashboard\n\n' +
+          'Tu licencia se activa únicamente cuando se confirma la compra. No garantizamos ganancias ni resultados de minería.\n\n' +
+          'Para dejar de recibir recordatorios comerciales: ' + unsubscribe,
+          'bullion-onboarding-' + user.id + '-' + stage)
+      } catch {
+        ok = false
+      }
+      if (ok) {
+        await supabase.from('lead_outreach_delivery').update({ sent_at: new Date().toISOString() }).eq('user_id', user.id).eq('stage', stage)
+        sent += 1
+      } else {
+        // Idempotency key on the email provider limits duplicates after network errors.
+        await supabase.from('lead_outreach_delivery').delete().eq('user_id', user.id).eq('stage', stage)
+      }
+    }
+    if (users.length < 200) break
+  }
+  return NextResponse.json({ checked, sent })
+}
