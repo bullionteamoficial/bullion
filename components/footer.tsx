@@ -45,7 +45,7 @@ export function Footer() {
                   <OfficialText focusable={false}>{f.bullionTeam}</OfficialText>
                 </a>
               </li>
-              {whatsapp ? <li><a className={linkClass} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp Business</a></li> : null}
+              {whatsapp ? <li><a className={linkClass} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></li> : null}
             </ul>
           </nav>
 

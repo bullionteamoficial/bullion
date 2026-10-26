@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, MailCheck, MessageCircle, Send } from 'lucide-react'
-import { buildWhatsAppLink } from '@/lib/contact'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { SelectionSummary } from '@/components/selection-summary'
@@ -92,7 +92,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/login" className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
                 {a.success.login}
               </Link>
-              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"><MessageCircle className="size-4" />WhatsApp Business</a> : null}
+              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} flex-1`}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
               <a
                 href={buildTelegramLink(selection, t.config.message, sentTo)}
                 target="_blank"
@@ -229,7 +229,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Link href="/before-you-start" className="text-sm font-medium text-gold hover:text-gold-light">
                 {a.panelLink} <span aria-hidden="true">→</span>
               </Link>
-              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"><MessageCircle className="size-4" />WhatsApp Business</a> : null}
+              {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a> : null}
               <a
                 href={TELEGRAM_URL}
                 target="_blank"

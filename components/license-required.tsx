@@ -8,7 +8,7 @@ import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { RequestAccessPanel } from '@/components/request-access-panel'
 import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
 import { buildTelegramLink, networkTotal, useSelection } from '@/lib/selection'
-import { buildWhatsAppLink } from '@/lib/contact'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import type { MyAccess } from '@/lib/supabase/my-access'
 
 export function LicenseRequired({ email, access, notice }: { email?: string; access?: MyAccess | null; notice?: string }) {
@@ -42,7 +42,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
     note: 'No estás realizando una compra ni un pago. Las potencias a consulta se cotizan por separado y ningún resultado de minería está garantizado.',
     contact: '¿Necesitás ayuda?',
     telegram: 'Telegram oficial',
-    whatsapp: 'WhatsApp Business',
+    whatsapp: 'Hablar por WhatsApp',
     clear: 'Borrar selección',
     start: 'Configurar mi licencia',
     request: 'Solicitar activación',
@@ -66,7 +66,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
     note: 'This is not a purchase or payment. Other power levels are quoted separately and mining results are not guaranteed.',
     contact: 'Need help?',
     telegram: 'Official Telegram',
-    whatsapp: 'WhatsApp Business',
+    whatsapp: 'Chat on WhatsApp',
     clear: 'Clear selection',
     start: 'Configure my license',
     request: 'Request activation',
@@ -174,7 +174,7 @@ export function LicenseRequired({ email, access, notice }: { email?: string; acc
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>
               <div className="mt-5 flex flex-col gap-3">
-                {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm"><MessageCircle className="size-4"/>{c.whatsapp}</a> : null}
+                {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true"/>{c.whatsapp}</a> : null}
                 <a href={telegram} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm"><Send className="size-4"/>{c.telegram}</a>
               </div>
             </aside>

@@ -2,7 +2,7 @@
 
 import { OfficialBadge, OfficialText } from '@/components/official-badge'
 import { Check, MessageCircle, Send, ShieldCheck } from 'lucide-react'
-import { buildWhatsAppLink } from '@/lib/contact'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Container, PageHeader } from '@/components/section-heading'
@@ -34,7 +34,7 @@ export function ContactPage() {
               <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
             </CtaLink>
 
-            {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"><MessageCircle className="size-4"/> WhatsApp Business</a> : null}
+            {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${WHATSAPP_CTA_CLASS} mt-3`}><MessageCircle className="size-4" aria-hidden="true"/> Hablar por WhatsApp</a> : null}
 
             <h3 className="font-display mt-10 text-base font-semibold text-foreground">{p.includeTitle}</h3>
             <ul className="mt-4 space-y-3">

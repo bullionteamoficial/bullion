@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { Check, Copy, Inbox, MessageCircle, Send } from 'lucide-react'
-import { buildWhatsAppLink } from '@/lib/contact'
+import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
 import { requestAccessAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { OfficialText } from '@/components/official-badge'
@@ -186,7 +186,7 @@ export function RequestAccessPanel({ access, notice, email }: { access: MyAccess
               <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground/80">{telegramMessage}</p>
             </div>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"><MessageCircle className="size-4" />{c.whatsappAction}</a> : null}
+              {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className={WHATSAPP_CTA_CLASS}><MessageCircle className="size-4" aria-hidden="true" />{c.whatsappAction}</a> : null}
               <a
                 href={telegramLink}
                 target="_blank"
