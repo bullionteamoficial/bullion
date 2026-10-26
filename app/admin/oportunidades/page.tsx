@@ -1,9 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
-import { getAdminOverview, ADMIN_PAGE_SIZE } from '@/lib/supabase/admin-overview'
-import { getClientSummaries, getControlMetrics, getHistory } from '@/lib/supabase/control-center'
-import { getSalesLeads, type SalesLead } from '@/lib/supabase/sales-leads'
-import { getLeadContacts } from '@/lib/supabase/lead-contacts'
+import { getControlMetrics, getHistory } from '@/lib/supabase/control-center'
+import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
 import { saveLeadAction, recordLeadContactAction } from './actions'
@@ -85,48 +83,17 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const requestFilter = ['pending', 'approved', 'rejected', 'none'].includes(params.request ?? '') ? params.request! : 'all'
   const order = params.order === 'oldest' || params.order === 'followup' ? params.order : 'newest'
 
-  const [overview, controlMetrics] = await Promise.all([
-    getAdminOverview(search, 'none', page),
+  const [opportunities, controlMetrics] = await Promise.all([
+    getSalesOpportunities({ search, stage: stageFilter, request: requestFilter, order, page }),
     getControlMetrics(),
   ])
-  const ids = overview.rows.map(row => row.user_id)
-  const [summaries, sales, contacts] = await Promise.all([
-    getClientSummaries(ids),
-    getSalesLeads(ids),
-    getLeadContacts(ids),
-  ])
-
-  let rows = overview.rows.filter(row => {
-    const lead = sales.rows.get(row.user_id)
-    const summary = summaries.get(row.user_id)
-    const stageMatches = stageFilter === 'all' || (lead?.stage ?? 'nuevo') === stageFilter
-    const requestStatus = summary?.request_status ?? 'none'
-    return stageMatches && (requestFilter === 'all' || requestStatus === requestFilter)
-  })
-
-  rows = [...rows].sort((a, b) => {
-    if (order === 'oldest') return Date.parse(a.registered_at) - Date.parse(b.registered_at)
-    if (order === 'followup') {
-      const aDate = sales.rows.get(a.user_id)?.follow_up_on ?? '9999-12-31'
-      const bDate = sales.rows.get(b.user_id)?.follow_up_on ?? '9999-12-31'
-      return aDate.localeCompare(bDate)
-    }
-    return Date.parse(b.registered_at) - Date.parse(a.registered_at)
-  })
-
+  const rows = opportunities.rows
   const today = new Date().toISOString().slice(0, 10)
-  const pageLeads = ids.map(id => sales.rows.get(id)).filter(Boolean) as SalesLead[]
-  const newCount = pageLeads.filter(lead => lead.stage === 'nuevo' && !lead.last_contact_at).length + ids.filter(id => !sales.rows.has(id)).length
-  const followingCount = pageLeads.filter(lead => ['contactado', 'interesado'].includes(lead.stage)).length
-  const dueCount = pageLeads.filter(lead => lead.follow_up_on && lead.follow_up_on <= today).length
 
-  const selectedRow = params.selected ? overview.rows.find(row => row.user_id === params.selected) : undefined
-  const selectedLead = selectedRow ? sales.rows.get(selectedRow.user_id) : undefined
-  const selectedSummary = selectedRow ? summaries.get(selectedRow.user_id) : undefined
-  const selectedContact = selectedRow ? contacts.rows.get(selectedRow.user_id) : undefined
+  const selectedRow = params.selected ? rows.find(row => row.user_id === params.selected) : undefined
   const history = selectedRow ? (await getHistory(selectedRow.user_id, 30)).filter(item => item.action === 'lead_contact_logged') : []
-  const selectedWhatsApp = selectedContact?.whatsapp_consent && selectedContact.whatsapp_e164
-    ? buildCustomerWhatsAppLink(selectedContact.whatsapp_e164, 'Hola, te escribimos de BULLION por tu consulta de licencia. ¿Necesitás ayuda?')
+  const selectedWhatsApp = selectedRow?.whatsapp_consent && selectedRow.whatsapp_e164
+    ? buildCustomerWhatsAppLink(selectedRow.whatsapp_e164, 'Hola, te escribimos de BULLION por tu consulta de licencia. ¿Necesitás ayuda?')
     : null
 
   const preserved = { q: search || undefined, stage: stageFilter === 'all' ? undefined : stageFilter, request: requestFilter === 'all' ? undefined : requestFilter, order: order === 'newest' ? undefined : order, page: String(page) }
@@ -149,11 +116,11 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo completar la acción. Revisá los datos.</p> : null}
 
       <section aria-label="Indicadores comerciales" className="mt-6 grid overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] grid-cols-2 md:grid-cols-5">
-        <Metric label="Sin licencia" value={overview.totalFiltered} />
-        <Metric label="Nuevas" value={newCount} detail="esta página" />
-        <Metric label="En seguimiento" value={followingCount} detail="esta página" />
+        <Metric label="Sin licencia" value={opportunities.totalFiltered} />
+        <Metric label="Nuevas" value={opportunities.metrics.newCount} />
+        <Metric label="En seguimiento" value={opportunities.metrics.followingCount} />
         <Metric label="Solicitudes pendientes" value={controlMetrics.pendingRequests} />
-        <Metric label="Seguimientos hoy/vencidos" value={dueCount} detail="esta página" />
+        <Metric label="Seguimientos hoy/vencidos" value={opportunities.metrics.dueCount} />
       </section>
 
       <form className="mt-5 grid gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3 md:grid-cols-[minmax(220px,1fr)_160px_160px_150px_auto]" role="search">
@@ -181,11 +148,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           <span>Usuario</span><span>Estado</span><span>Solicitud</span><span>Último contacto</span><span>Seguimiento</span><span />
         </div>
         {rows.map(row => {
-          const lead = sales.rows.get(row.user_id)
-          const summary = summaries.get(row.user_id)
-          const contact = contacts.rows.get(row.user_id)
-          const stage = lead?.stage ?? 'nuevo'
-          const request = summary?.request_status
+          const stage = row.stage
+          const request = row.request_status
           return (
             <Link key={row.user_id} href={buildQuery(preserved, { selected: row.user_id })} className="group grid gap-3 border-b border-white/[0.06] px-4 py-4 transition-colors last:border-b-0 hover:bg-white/[0.035] lg:grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] lg:items-center">
               <div className="min-w-0">
@@ -199,10 +163,10 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <span className={`hidden w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold lg:inline-flex ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
               <div className="hidden text-xs text-muted-foreground lg:block">
                 <p>{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</p>
-                {summary && (summary.networks.length || summary.powers.length) ? <p className="mt-1 truncate text-[10px]">{summary.networks.join(', ')} {summary.powers.map(power => `x${power}`).join(', ')}</p> : null}
+                {row.networks.length || row.powers.length ? <p className="mt-1 truncate text-[10px]">{row.networks.join(', ')} {row.powers.map(power => `x${power}`).join(', ')}</p> : null}
               </div>
-              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{lead?.last_contact_at ? formatDate(lead.last_contact_at) : 'Sin contacto'}{contact?.last_contact_channel ? ` · ${contact.last_contact_channel}` : ''}</div>
-              <div className={`text-xs ${lead?.follow_up_on && lead.follow_up_on <= today ? 'font-semibold text-amber-200' : 'text-muted-foreground'}`}><span className="lg:hidden">Seguimiento: </span>{localDate(lead?.follow_up_on ?? null)}</div>
+              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{row.last_contact_at ? formatDate(row.last_contact_at) : 'Sin contacto'}{row.last_contact_channel ? ` · ${row.last_contact_channel}` : ''}</div>
+              <div className={`text-xs ${row.follow_up_on && row.follow_up_on <= today ? 'font-semibold text-amber-200' : 'text-muted-foreground'}`}><span className="lg:hidden">Seguimiento: </span>{localDate(row.follow_up_on)}</div>
               <ChevronRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-gold lg:block" aria-hidden="true" />
             </Link>
           )
@@ -211,10 +175,10 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       </div>
 
       <div className="mt-5 flex items-center justify-between text-sm">
-        <span className="text-muted-foreground">Página {page} · {ADMIN_PAGE_SIZE} por página</span>
+        <span className="text-muted-foreground">Página {page} · {SALES_PAGE_SIZE} por página · {opportunities.totalFiltered} resultados</span>
         <div className="flex gap-2">
           {page > 1 ? <Link href={buildQuery(preserved, { page: String(page - 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs"><ChevronLeft className="size-3.5" />Anterior</Link> : null}
-          {overview.hasNextPage ? <Link href={buildQuery(preserved, { page: String(page + 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs">Siguiente<ChevronRight className="size-3.5" /></Link> : null}
+          {opportunities.hasNextPage ? <Link href={buildQuery(preserved, { page: String(page + 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs">Siguiente<ChevronRight className="size-3.5" /></Link> : null}
         </div>
       </div>
 
@@ -229,9 +193,9 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
             <div className="space-y-6 p-5 sm:p-7">
               <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08]">
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Registro</p><p className="mt-1 text-sm text-foreground">{formatDate(selectedRow.registered_at)}</p></div>
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.request_status ? REQUEST_LABEL[selectedSummary.request_status] : 'Sin solicitud'}</p></div>
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Networks</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.networks.join(', ') || '—'}</p></div>
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Powers</p><p className="mt-1 text-sm text-foreground">{selectedSummary?.powers.map(power => `x${power}`).join(', ') || '—'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedRow.request_status ? REQUEST_LABEL[selectedRow.request_status] : 'Sin solicitud'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Networks</p><p className="mt-1 text-sm text-foreground">{selectedRow.networks.join(', ') || '—'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Powers</p><p className="mt-1 text-sm text-foreground">{selectedRow.powers.map(power => `x${power}`).join(', ') || '—'}</p></div>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -243,19 +207,19 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               {!selectedWhatsApp ? <p className="text-xs text-muted-foreground">WhatsApp no disponible: el usuario no lo informó o no autorizó el contacto.</p> : null}
 
               <form action={saveLeadAction} className="space-y-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} />
+                <input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} /><input type="hidden" name="return_to" value={`/admin/oportunidades${buildQuery(preserved, { selected: selectedRow.user_id })}`} />
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="text-xs text-muted-foreground">Estado comercial<select name="stage" defaultValue={selectedLead?.stage ?? 'nuevo'} disabled={!sales.available} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">{STAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-                  <label className="text-xs text-muted-foreground">Próximo seguimiento<input type="date" name="follow_up_on" defaultValue={selectedLead?.follow_up_on ?? ''} disabled={!sales.available} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground" /></label>
+                  <label className="text-xs text-muted-foreground">Estado comercial<select name="stage" defaultValue={selectedRow.stage} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">{STAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+                  <label className="text-xs text-muted-foreground">Próximo seguimiento<input type="date" name="follow_up_on" defaultValue={selectedRow.follow_up_on ?? ''} className="mt-1 block h-10 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground" /></label>
                 </div>
-                <label className="block text-xs text-muted-foreground">Notas internas<textarea name="note" defaultValue={selectedLead?.note ?? ''} maxLength={500} disabled={!sales.available} rows={4} className="mt-1 block w-full rounded-lg border border-white/10 bg-surface p-3 text-sm text-foreground" placeholder="Intereses, dudas y próximo paso…" /></label>
-                <button disabled={!sales.available} className="btn-gold rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">Guardar cambios</button>
+                <label className="block text-xs text-muted-foreground">Notas internas<textarea name="note" defaultValue={selectedRow.note} maxLength={500} rows={4} className="mt-1 block w-full rounded-lg border border-white/10 bg-surface p-3 text-sm text-foreground" placeholder="Intereses, dudas y próximo paso…" /></label>
+                <button className="btn-gold rounded-lg px-5 py-2.5 text-sm font-semibold">Guardar cambios</button>
               </form>
 
               <section><h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Registrar contacto</h3><p className="mt-1 text-xs text-muted-foreground">Abrir un enlace no registra el contacto. Confirmalo solo después de realizarlo.</p>
                 <div className="mt-3 flex flex-wrap gap-2">{(['whatsapp', 'email', 'phone', 'telegram'] as const).map(channel => {
                   if (channel === 'whatsapp' && !selectedWhatsApp) return null
-                  return <form action={recordLeadContactAction} key={channel}><input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} /><input type="hidden" name="channel" value={channel} /><button className="rounded-full border border-white/15 px-3 py-2 text-xs capitalize text-muted-foreground hover:border-gold/30 hover:text-foreground">Registrar {channel}</button></form>
+                  return <form action={recordLeadContactAction} key={channel}><input type="hidden" name="user_id" value={selectedRow.user_id} /><input type="hidden" name="page" value={page} /><input type="hidden" name="return_to" value={`/admin/oportunidades${buildQuery(preserved, { selected: selectedRow.user_id })}`} /><input type="hidden" name="channel" value={channel} /><button className="rounded-full border border-white/15 px-3 py-2 text-xs capitalize text-muted-foreground hover:border-gold/30 hover:text-foreground">Registrar {channel}</button></form>
                 })}</div>
               </section>
 
