@@ -75,11 +75,43 @@ begin
 end;
 $$;
 
+-- The CRM read RPC is executable by authenticated callers but rejects non-admins.
+do $$
+begin
+  begin
+    perform public.admin_sales_opportunities(null, 'all', 'all', 'newest', 1, 25);
+    raise exception 'expected non-admin CRM query to fail';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
 select set_config(
   'request.jwt.claims',
   json_build_object('sub', current_setting('test.admin_id'), 'role', 'authenticated')::text,
   true
 );
+
+-- Admin CRM queries return a complete, count-bearing payload and validate inputs.
+do $$
+declare
+  v_result jsonb;
+begin
+  v_result := public.admin_sales_opportunities(null, 'all', 'all', 'newest', 1, 25);
+  if jsonb_typeof(v_result->'rows') <> 'array'
+     or not (v_result ? 'total_filtered')
+     or not (v_result ? 'new_count')
+     or not (v_result ? 'following_count')
+     or not (v_result ? 'due_count') then
+    raise exception 'invalid CRM query payload';
+  end if;
+  begin
+    perform public.admin_sales_opportunities(null, 'invalid', 'all', 'newest', 1, 25);
+    raise exception 'expected invalid CRM filter to fail';
+  exception when invalid_parameter_value then null;
+  end;
+end;
+$$;
 
 -- Cleanup is acceptable only because test.client_id is a disposable isolated user.
 delete from public.licenses
