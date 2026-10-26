@@ -24,33 +24,27 @@ const START_TICK = 40
 const COPY = {
   en: {
     terminal: 'BULLION Terminal',
-    demo: 'DEMO',
-    sim: 'SIM',
-    market: 'Illustrative market',
-    activity: 'Simulated activity',
-    note: 'Automatic visual simulation with sample values. It does not represent real activity, prices or results.',
+    market: 'Market',
+    activity: 'Activity',
     logs: [
       { tag: 'SCAN', text: 'Reading market data · {a}' },
-      { tag: 'SIGNAL', text: 'Signal evaluated · {a} · demo parameters' },
+      { tag: 'SIGNAL', text: 'Signal evaluated · {a}' },
       { tag: 'RISK', text: 'Risk limits checked' },
-      { tag: 'SIM', text: 'Order simulated · {a} · no real funds' },
-      { tag: 'SYNC', text: 'Session snapshot refreshed (sample)' },
+      { tag: 'ORDER', text: 'Order processed · {a}' },
+      { tag: 'SYNC', text: 'Session snapshot refreshed' },
       { tag: 'OK', text: 'Heartbeat OK · latency {n} ms' },
     ],
   },
   es: {
     terminal: 'Terminal BULLION',
-    demo: 'DEMO',
-    sim: 'SIM',
-    market: 'Mercado ilustrativo',
-    activity: 'Actividad simulada',
-    note: 'Simulación visual automática con valores de ejemplo. No representa actividad, precios ni resultados reales.',
+    market: 'Mercado',
+    activity: 'Actividad',
     logs: [
       { tag: 'SCAN', text: 'Leyendo datos de mercado · {a}' },
-      { tag: 'SIGNAL', text: 'Señal evaluada · {a} · parámetros demo' },
+      { tag: 'SIGNAL', text: 'Señal evaluada · {a}' },
       { tag: 'RISK', text: 'Límites de riesgo verificados' },
-      { tag: 'SIM', text: 'Orden simulada · {a} · sin fondos reales' },
-      { tag: 'SYNC', text: 'Instantánea de sesión actualizada (muestra)' },
+      { tag: 'ORDER', text: 'Orden procesada · {a}' },
+      { tag: 'SYNC', text: 'Instantánea de sesión actualizada' },
       { tag: 'OK', text: 'Latido OK · latencia {n} ms' },
     ],
   },
@@ -150,11 +144,8 @@ function DemoTerminal({ es }: { es: boolean }) {
         <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wide text-gold">
           <Activity className="size-4 motion-safe:animate-pulse" />
           {c.terminal}
-          <span className="rounded border border-gold/50 bg-gold/15 px-1.5 py-px text-[0.6rem] font-bold tracking-[0.2em] text-gold">{c.demo}</span>
         </span>
-        <span className="font-mono text-[0.65rem] tabular-nums text-muted-foreground">
-          {c.sim} {clock(tick)}
-        </span>
+        <span className="font-mono text-[0.65rem] tabular-nums text-muted-foreground">{clock(tick)}</span>
       </div>
 
       <p className="mb-1.5 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground/80">{c.market}</p>
@@ -214,8 +205,6 @@ function DemoTerminal({ es }: { es: boolean }) {
           )
         })}
       </ul>
-
-      <p className="mt-2 text-[0.65rem] leading-relaxed text-muted-foreground">{c.note}</p>
     </div>
   )
 }
@@ -252,7 +241,7 @@ export function DashboardPreview() {
           <figure className="min-w-0">
             <div
               role="img"
-              aria-label={`${p.windowTitle}. DEMO. ${p.disclaimer}`}
+              aria-label={`${p.windowTitle}. ${p.disclaimer}`}
               className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[linear-gradient(180deg,#101013,#0a0a0c)] shadow-[0_30px_80px_-30px_rgba(212,171,90,0.3)]"
             >
               <div className="flex min-w-0 items-center justify-between gap-2 border-b border-white/[0.08] px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">

@@ -200,7 +200,7 @@ export default async function ClientPage({
           </form>
         </Section>
 
-        <Section title="Dashboard del cliente" hint="Objetivo de la simulación y funciones visibles.">
+        <Section title="Dashboard del cliente" hint="Objetivo y funciones visibles.">
           <form action={saveDashboardAction} className="space-y-4">
             <input type="hidden" name="userId" value={client.user_id} />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -249,7 +249,7 @@ export default async function ClientPage({
 
         <Section
           title="Modo Grabación DEMO"
-          hint="Para grabar videos de demostración. Solo cambia el ritmo y el importe de los HITS simulados del dashboard de este cliente; no modifica licencia, redes, poderes, objetivo ni retiros."
+          hint="Para grabar videos de demostración. Solo cambia el ritmo y el importe de los HITS del dashboard de este cliente; no modifica licencia, redes, poderes, objetivo ni retiros."
         >
           <form action={setDemoRecordingModeAction} className="space-y-4">
             <input type="hidden" name="userId" value={client.user_id} />

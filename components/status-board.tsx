@@ -1,7 +1,7 @@
 'use client'
 
 import { OfficialText } from '@/components/official-badge'
-import { Check, Clock, FlaskConical } from 'lucide-react'
+import { Check, Clock, Info } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Container } from '@/components/section-heading'
 
@@ -11,7 +11,7 @@ export function StatusBoard() {
 
   const columns = [
     { key: 'live', data: s.live, icon: Check, tone: 'border-gold/40 bg-gold/10 text-gold' },
-    { key: 'demo', data: s.demo, icon: FlaskConical, tone: 'border-white/20 bg-white/5 text-foreground' },
+    { key: 'demo', data: s.demo, icon: Info, tone: 'border-white/20 bg-white/5 text-foreground' },
     { key: 'soon', data: s.soon, icon: Clock, tone: 'border-white/10 bg-transparent text-muted-foreground' },
   ] as const
 

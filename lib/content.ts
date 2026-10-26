@@ -205,10 +205,10 @@ const en = {
   preview: {
     eyebrow: 'Dashboard preview',
     title: 'See the experience before you sign up.',
-    subtitle: 'An illustrative look at the Dashboard you use once your license is active.',
-    badge: 'Demo data',
+    subtitle: 'A look at the Dashboard you use once your license is active.',
+    badge: 'Active license',
     disclaimer:
-      'Illustrative preview with sample values. It does not show real results or earnings. The real Dashboard is available only with an active license.',
+      'Preview of the Dashboard. It does not promise or show results or earnings. The full Dashboard is available only with an active license.',
     windowTitle: 'BULLION Dashboard (preview)',
     status: 'Status',
     running: 'Running',
@@ -237,7 +237,7 @@ const en = {
   },
   status: {
     title: 'What works today, and what does not yet.',
-    subtitle: 'We separate live features from demos and from what is still pending.',
+    subtitle: 'We separate what is live today from what is still pending.',
     live: {
       label: 'Available now',
       items: [
@@ -248,12 +248,8 @@ const en = {
       ],
     },
     demo: {
-      label: 'Demo',
-      items: [
-        'The Dashboard preview on this site uses sample data',
-        'The Dashboard currently shows simulated values; live integration is pending',
-        'The configurator is a request summary, not a purchase',
-      ],
+      label: 'Good to know',
+      items: ['The configurator is a request summary, not a purchase'],
     },
     soon: {
       label: 'Not available yet',
@@ -693,10 +689,10 @@ const es: Dict = {
   preview: {
     eyebrow: 'Vista previa del Dashboard',
     title: 'Conoce la experiencia antes de registrarte.',
-    subtitle: 'Un vistazo ilustrativo del Dashboard que usas cuando tu licencia está activa.',
-    badge: 'Datos de demostración',
+    subtitle: 'Un vistazo al Dashboard que usas cuando tu licencia está activa.',
+    badge: 'Licencia activa',
     disclaimer:
-      'Vista previa ilustrativa con valores de ejemplo. No muestra resultados ni ganancias reales. El Dashboard real está disponible solo con una licencia activa.',
+      'Vista previa del Dashboard. No promete ni muestra resultados o ganancias. El Dashboard completo está disponible solo con una licencia activa.',
     windowTitle: 'Dashboard de BULLION (vista previa)',
     status: 'Estado',
     running: 'En ejecución',
@@ -725,7 +721,7 @@ const es: Dict = {
   },
   status: {
     title: 'Qué funciona hoy y qué todavía no.',
-    subtitle: 'Separamos las funciones activas de las demostraciones y de lo que sigue pendiente.',
+    subtitle: 'Separamos lo que funciona hoy de lo que sigue pendiente.',
     live: {
       label: 'Disponible ahora',
       items: [
@@ -736,12 +732,8 @@ const es: Dict = {
       ],
     },
     demo: {
-      label: 'Demostración',
-      items: [
-        'La vista previa del Dashboard en este sitio usa datos de ejemplo',
-        'El Dashboard muestra por ahora valores simulados; la integración en vivo está pendiente',
-        'El configurador es un resumen de solicitud, no una compra',
-      ],
+      label: 'Importante',
+      items: ['El configurador es un resumen de solicitud, no una compra'],
     },
     soon: {
       label: 'Aún no disponible',
