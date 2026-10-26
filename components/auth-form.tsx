@@ -29,6 +29,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [marketingOptIn, setMarketingOptIn] = useState(false)
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
+  const isPreview = process.env.NEXT_PUBLIC_BULLION_PREVIEW_MODE === 'true'
   const whatsapp = buildWhatsAppLink('Hola BULLION, necesito ayuda para activar mi primera licencia.')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -111,6 +112,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {isLogin ? a.loginTitle : a.registerTitle}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{isLogin ? a.loginText : a.registerText}</p>
+          {isPreview && (
+            <div role="note" className="mt-5 rounded-xl border border-gold/35 bg-gold/[0.07] px-4 py-3 text-sm leading-relaxed text-foreground/85">
+              <p className="font-semibold text-gold">{lang === 'es' ? 'Entorno de pruebas BULLION DEV' : 'BULLION DEV test environment'}</p>
+              <p className="mt-1">{lang === 'es' ? 'Esta vista usa una base independiente. Tu contraseña de la web pública puede ser diferente.' : 'This preview uses a separate database. Your production password may be different.'}</p>
+              {isLogin ? <Link href="/forgot-password" className="mt-2 inline-block font-semibold text-gold underline-offset-2 hover:underline">{lang === 'es' ? 'Recuperar acceso al entorno de pruebas →' : 'Reset preview account password →'}</Link> : null}
+            </div>
+          )}
 
           <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
             <label className="block text-sm font-medium text-foreground">
