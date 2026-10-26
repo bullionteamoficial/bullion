@@ -3,12 +3,11 @@
 import { OfficialBadge, OfficialText } from '@/components/official-badge'
 import { WHATSAPP_DISPLAY } from '@/lib/contact'
 import { Check, Send, ShieldCheck } from 'lucide-react'
-import { WhatsAppButton } from '@/components/contact-buttons'
+import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
 import { whatsAppFor } from '@/lib/contact-message'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Container, PageHeader } from '@/components/section-heading'
-import { TELEGRAM_URL } from '@/lib/content'
 
 export function ContactPage() {
   const { t, lang } = useLanguage()
@@ -32,10 +31,7 @@ export function ContactPage() {
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><OfficialText>{p.handle}</OfficialText><OfficialBadge className="size-4" /></p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <WhatsAppButton href={whatsAppFor({ lang })} location="contact" />
-              <CtaLink href={TELEGRAM_URL} external event="cta_telegram" location="contact" variant="ghost">
-                <Send className="size-4" aria-hidden="true" />
-                <OfficialText focusable={false}>{t.cta.talk}</OfficialText>
-              </CtaLink>
+              <TelegramButton location="contact" label={lang === 'es' ? 'Hablar por Telegram' : 'Chat on Telegram'} />
             </div>
 
             <h3 className="font-display mt-10 text-base font-semibold text-foreground">{p.includeTitle}</h3>

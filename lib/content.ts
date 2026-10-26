@@ -60,7 +60,7 @@ const en = {
       { title: 'Additional Powers', text: 'Add x2, x4, x8 or x12 when you want more operating capability.' },
       { title: 'Centralized Dashboard', text: 'Access and operate the software enabled for your license from one place.' },
       { title: 'Account management', text: 'Create your account for free and manage your access with your email.' },
-      { title: 'Direct support', text: 'Talk to BullionTeam on Telegram about plans, Powers and your account.' },
+      { title: 'Direct support', text: 'Talk to BullionTeam on WhatsApp or Telegram about plans, Powers and your account.' },
     ],
   },
   networks: {
@@ -107,7 +107,7 @@ const en = {
     steps: [
       { title: 'Create an account', text: 'Register with your email. It is free and takes less than a minute.' },
       { title: 'Choose your Network', text: 'Pick the Network you want and ask about Powers.' },
-      { title: 'Coordinate with BullionTeam', text: 'Agree on the purchase directly with BullionTeam on Telegram.' },
+      { title: 'Coordinate with BullionTeam', text: 'Agree on the purchase directly with BullionTeam on WhatsApp or Telegram.' },
       { title: 'Receive your activation', text: 'Your license is activated once your purchase is confirmed.' },
       { title: 'Access the software and start mining', text: 'Once your license is active, open your Dashboard to access the digital mining software, view its activity and use the available functions according to your Networks and Powers.' }
     ],
@@ -121,7 +121,7 @@ const en = {
       { title: 'Monthly licenses', text: 'Each license lasts one month and renews monthly. You can cancel whenever you want.' },
       { title: 'What a plan includes', text: 'A Network license includes the Bullion software for that Network, with Power x1. Powers are separate.' },
       { title: 'Access activation', text: 'Registering is free and does not activate a license. Access is enabled once your purchase is confirmed.' },
-      { title: 'Support', text: 'Reach BullionTeam directly on Telegram for plans, Powers and account questions.' },
+      { title: 'Support', text: 'Reach BullionTeam directly on WhatsApp or Telegram for plans, Powers and account questions.' },
       { title: 'Account security', text: 'Sign-up uses email confirmation. Never share your password with anyone, including anyone claiming to be BullionTeam.' },
       { title: 'Risks and limitations', text: 'Digital assets involve risk. Nothing on this site is financial advice or a guarantee of returns.' },
     ],
@@ -134,7 +134,7 @@ const en = {
       { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
       { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $500/month; other Powers are priced through BullionTeam.' },
       { q: 'Do I get access when I register?', a: 'No. Registering is free, but your license is activated only after your purchase is confirmed by BullionTeam.' },
-      { q: 'How do I buy?', a: 'Create your account, choose your Network and contact BullionTeam on Telegram to coordinate the purchase.' },
+      { q: 'How do I buy?', a: 'Create your account, choose your Network and contact BullionTeam on WhatsApp or Telegram to coordinate the purchase.' },
       { q: 'Can I cancel my license?', a: 'Yes. Licenses last one month and you can cancel whenever you want.' },
     ],
   },
@@ -244,7 +244,7 @@ const en = {
         'Free account creation with email confirmation',
         'Login and a Dashboard locked until your license is active',
         'License activation by BullionTeam after your purchase is confirmed',
-        'Direct contact with BullionTeam on Telegram',
+        'Direct contact with BullionTeam on WhatsApp or Telegram',
       ],
     },
     demo: {
@@ -268,7 +268,7 @@ const en = {
       details: [
         'Sign up with your email and password and confirm your email. No purchase is needed to register, and registering never grants paid access.',
         'Review the six Networks and the Powers. Each Network costs $99/month, Multi-Chain covers all six for $495/month, and x2 adds $500/month and other Powers are quoted by BullionTeam.',
-        'Message BullionTeam on Telegram with your account email, the Network you want and any Powers. They will guide you through the purchase.',
+        'Message BullionTeam on WhatsApp or Telegram with your account email, the Network you want and any Powers. They will guide you through the purchase.',
         'After BullionTeam confirms your purchase, your license is activated on your account. Until then, your account stays without an active license.',
         'Sign in and open your Dashboard. You will only see the functions that correspond to your active license.',
       ],
@@ -338,12 +338,12 @@ const en = {
       paymentTitle: 'Payment',
       paymentText: 'Several payment methods are currently used, and cryptocurrency is the main one. BullionTeam will confirm the details with you before any payment.',
       requirementsTitle: 'What you need',
-      requirements: ['A valid email address to create your account', 'The Network (or Multi-Chain) you want', 'A message to BullionTeam on Telegram'],
+      requirements: ['A valid email address to create your account', 'The Network (or Multi-Chain) you want', 'A message to BullionTeam on WhatsApp or Telegram'],
       risksTitle: 'Risks and limitations',
       risks: [
         'Digital assets involve risk. Nothing on this site is financial advice or a guarantee of returns.',
         'Registering does not grant access. A license is activated only after your purchase is confirmed.',
-        'Official contact is only through the Telegram link on this website. Never share your password with anyone.',
+        'Only use the official WhatsApp or Telegram links published on this website. Never share your password with anyone.',
       ],
     },
     help: {
@@ -351,7 +351,7 @@ const en = {
       title: 'Answers to common questions.',
       subtitle: 'Everything about licenses, Networks, Powers, purchase and your account.',
       stillTitle: 'Still have questions?',
-      stillText: 'BullionTeam answers directly on Telegram.',
+      stillText: 'BullionTeam answers directly on WhatsApp or Telegram.',
       categories: [
         {
           title: 'General',
@@ -383,7 +383,7 @@ const en = {
         {
           title: 'Purchase and activation',
           items: [
-            { q: 'How do I buy BULLION?', a: 'Create your account, choose your Network and contact BullionTeam on Telegram. They coordinate the purchase with you and activate your license once it is confirmed.' },
+            { q: 'How do I buy BULLION?', a: 'Create your account, choose your Network and contact BullionTeam on WhatsApp or Telegram. They coordinate the purchase with you and activate your license once it is confirmed.' },
             { q: 'Do I get access just by registering?', a: 'No. Registering is free and does not activate a license. Access is enabled only after your purchase is confirmed.' },
             { q: 'Which payment methods are used?', a: 'Cryptocurrency is the main payment method, and other methods are currently used as well. BullionTeam confirms the details with you.' },
           ],
@@ -400,7 +400,7 @@ const en = {
           title: 'Security and risks',
           items: [
             { q: 'How do I keep my account safe?', a: 'Use a strong, unique password and never share it. BULLION does not send passwords by email.' },
-            { q: 'How can I contact BullionTeam?', a: 'Use the official Telegram link on this website: t.me/bullionteam.' },
+            { q: 'How can I contact BullionTeam?', a: 'Use the official WhatsApp link on this website, or Telegram at t.me/bullionteam.' },
             { q: 'Are returns guaranteed?', a: 'No. Digital assets involve risk, and nothing on this site is financial advice or a guarantee of returns.' },
           ],
         },
@@ -411,7 +411,7 @@ const en = {
       title: 'Talk to BullionTeam.',
       subtitle: 'The fastest way to buy a license, ask about Powers or get help with your account.',
       telegramTitle: 'Official Telegram',
-      telegramText: 'Message BullionTeam directly. This is the only official contact channel.',
+      telegramText: 'Message BullionTeam directly on WhatsApp or Telegram. Both are official contact channels.',
       handle: '@bullionteam',
       includeTitle: 'What to include in your message',
       include: [
@@ -467,7 +467,7 @@ const en = {
       steps: [
         'Open the confirmation email and click the link.',
         'Sign in. Your account will show a pending license.',
-        'Message BullionTeam on Telegram with your email and selection.',
+        'Message BullionTeam on WhatsApp or Telegram with your email and selection.',
         'Your license is activated once BullionTeam confirms your purchase.',
       ],
       spam: 'Cannot find it? Check your spam folder.',
@@ -489,7 +489,7 @@ const en = {
     steps: [
       { title: 'Account created', text: 'Your email is confirmed and you are signed in.' },
       { title: 'Choose your Networks and Powers', text: 'Review plans, or use the configurator to prepare your request.' },
-      { title: 'Talk to BullionTeam', text: 'Share your account email and selection on Telegram to coordinate the purchase.' },
+      { title: 'Talk to BullionTeam', text: 'Share your account email and selection on WhatsApp or Telegram to coordinate the purchase.' },
       { title: 'Activation', text: 'BullionTeam activates your license after confirming the purchase.' },
     ],
     selectionTitle: 'Your saved selection',
@@ -548,7 +548,7 @@ const es: Dict = {
       { title: 'Powers adicionales', text: 'Suma x2, x4, x8 o x12 cuando quieras más capacidad operativa.' },
       { title: 'Dashboard centralizado', text: 'Accede y opera desde un solo lugar el software habilitado para tu licencia.' },
       { title: 'Gestión de cuenta', text: 'Crea tu cuenta gratis y administra tu acceso con tu correo.' },
-      { title: 'Soporte directo', text: 'Habla con BullionTeam por Telegram sobre planes, Powers y tu cuenta.' },
+      { title: 'Soporte directo', text: 'Habla con BullionTeam por WhatsApp o Telegram sobre planes, Powers y tu cuenta.' },
     ],
   },
   networks: {
@@ -595,7 +595,7 @@ const es: Dict = {
     steps: [
       { title: 'Crear una cuenta', text: 'Regístrate con tu correo. Es gratis y toma menos de un minuto.' },
       { title: 'Elegir tu Red', text: 'Elige la Red que quieres y consulta los Powers.' },
-      { title: 'Coordinar con BullionTeam', text: 'Acuerda la compra directamente con BullionTeam por Telegram.' },
+      { title: 'Coordinar con BullionTeam', text: 'Acuerda la compra directamente con BullionTeam por WhatsApp o Telegram.' },
       { title: 'Recibir tu activación', text: 'Tu licencia se activa una vez confirmada la compra.' },
       { title: 'Accedé al software y comenzá a minar', text: 'Una vez activada tu licencia, ingresá a tu Dashboard para acceder al software de minería digital, visualizar su actividad y utilizar las funciones disponibles según tus Redes y Powers.' }
     ],
@@ -609,7 +609,7 @@ const es: Dict = {
       { title: 'Licencias mensuales', text: 'Cada licencia dura un mes y se renueva mensualmente. Puedes cancelar cuando quieras.' },
       { title: 'Qué incluye cada plan', text: 'Una licencia de Red incluye el software de Bullion para esa Red, con Power x1. Los Powers son aparte.' },
       { title: 'Activación del acceso', text: 'Registrarse es gratis y no activa una licencia. El acceso se habilita una vez confirmada tu compra.' },
-      { title: 'Soporte', text: 'Contacta directamente a BullionTeam por Telegram para planes, Powers y consultas de tu cuenta.' },
+      { title: 'Soporte', text: 'Contacta directamente a BullionTeam por WhatsApp o Telegram para planes, Powers y consultas de tu cuenta.' },
       { title: 'Seguridad de la cuenta', text: 'El registro usa confirmación por correo. Nunca compartas tu contraseña con nadie, ni siquiera con quien diga ser BullionTeam.' },
       { title: 'Riesgos y limitaciones', text: 'Los activos digitales implican riesgo. Nada en este sitio es asesoramiento financiero ni garantía de rendimientos.' },
     ],
@@ -622,7 +622,7 @@ const es: Dict = {
       { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
       { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 500/mes; los demás Powers se consultan con BullionTeam.' },
       { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis, pero tu licencia se activa solo después de que BullionTeam confirme tu compra.' },
-      { q: '¿Cómo compro?', a: 'Crea tu cuenta, elige tu Red y contacta a BullionTeam por Telegram para coordinar la compra.' },
+      { q: '¿Cómo compro?', a: 'Crea tu cuenta, elige tu Red y contacta a BullionTeam por WhatsApp o Telegram para coordinar la compra.' },
       { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Las licencias duran un mes y puedes cancelar cuando quieras.' },
     ],
   },
@@ -732,7 +732,7 @@ const es: Dict = {
         'Creación de cuenta gratis con confirmación por correo',
         'Ingreso y un Dashboard bloqueado hasta que tu licencia esté activa',
         'Activación de la licencia por BullionTeam tras confirmar tu compra',
-        'Contacto directo con BullionTeam por Telegram',
+        'Contacto directo con BullionTeam por WhatsApp o Telegram',
       ],
     },
     demo: {
@@ -756,7 +756,7 @@ const es: Dict = {
       details: [
         'Regístrate con tu correo y contraseña y confirma tu correo. No necesitas comprar para registrarte, y registrarte nunca otorga acceso pago.',
         'Revisa las seis Redes y los Powers. Cada Red cuesta USD 99/mes, Multi-Chain cubre las seis por USD 495/mes y x2 suma USD 500/mes y los demás Powers los cotiza BullionTeam.',
-        'Escribe a BullionTeam por Telegram con el correo de tu cuenta, la Red que quieres y los Powers. Te guiarán en la compra.',
+        'Escribe a BullionTeam por WhatsApp o Telegram con el correo de tu cuenta, la Red que quieres y los Powers. Te guiarán en la compra.',
         'Cuando BullionTeam confirma tu compra, tu licencia se activa en tu cuenta. Hasta entonces, tu cuenta permanece sin licencia activa.',
         'Ingresa y abre tu Dashboard. Solo verás las funciones que corresponden a tu licencia activa.',
       ],
@@ -826,12 +826,12 @@ const es: Dict = {
       paymentTitle: 'Pago',
       paymentText: 'Actualmente se usan varios métodos de pago y la criptomoneda es el principal. BullionTeam confirmará los detalles contigo antes de cualquier pago.',
       requirementsTitle: 'Qué necesitas',
-      requirements: ['Un correo válido para crear tu cuenta', 'La Red (o Multi-Chain) que quieres', 'Un mensaje a BullionTeam por Telegram'],
+      requirements: ['Un correo válido para crear tu cuenta', 'La Red (o Multi-Chain) que quieres', 'Un mensaje a BullionTeam por WhatsApp o Telegram'],
       risksTitle: 'Riesgos y limitaciones',
       risks: [
         'Los activos digitales implican riesgo. Nada en este sitio es asesoramiento financiero ni garantía de rendimientos.',
         'Registrarse no otorga acceso. La licencia se activa solo después de confirmada tu compra.',
-        'El contacto oficial es únicamente el enlace de Telegram de este sitio. Nunca compartas tu contraseña con nadie.',
+        'Contactá al equipo solo mediante los enlaces oficiales de WhatsApp o Telegram publicados en este sitio. Nunca compartas tu contraseña con nadie.',
       ],
     },
     help: {
@@ -839,7 +839,7 @@ const es: Dict = {
       title: 'Respuestas a las preguntas frecuentes.',
       subtitle: 'Todo sobre licencias, Redes, Powers, compra y tu cuenta.',
       stillTitle: '¿Sigues con dudas?',
-      stillText: 'BullionTeam responde directamente por Telegram.',
+      stillText: 'BullionTeam responde directamente por WhatsApp o Telegram.',
       categories: [
         {
           title: 'General',
@@ -871,7 +871,7 @@ const es: Dict = {
         {
           title: 'Compra y activación',
           items: [
-            { q: '¿Cómo compro BULLION?', a: 'Crea tu cuenta, elige tu Red y contacta a BullionTeam por Telegram. Ellos coordinan la compra contigo y activan tu licencia una vez confirmada.' },
+            { q: '¿Cómo compro BULLION?', a: 'Crea tu cuenta, elige tu Red y contacta a BullionTeam por WhatsApp o Telegram. Ellos coordinan la compra contigo y activan tu licencia una vez confirmada.' },
             { q: '¿Tengo acceso solo por registrarme?', a: 'No. Registrarse es gratis y no activa una licencia. El acceso se habilita solo después de confirmada tu compra.' },
             { q: '¿Qué métodos de pago se usan?', a: 'La criptomoneda es el método principal y actualmente también se usan otros. BullionTeam confirma los detalles contigo.' },
           ],
@@ -888,7 +888,7 @@ const es: Dict = {
           title: 'Seguridad y riesgos',
           items: [
             { q: '¿Cómo mantengo segura mi cuenta?', a: 'Usa una contraseña fuerte y única, y nunca la compartas. BULLION no envía contraseñas por correo.' },
-            { q: '¿Cómo contacto a BullionTeam?', a: 'Usa el enlace oficial de Telegram de este sitio: t.me/bullionteam.' },
+            { q: '¿Cómo contacto a BullionTeam?', a: 'Usá el enlace oficial de WhatsApp de este sitio, o Telegram en t.me/bullionteam.' },
             { q: '¿Están garantizados los rendimientos?', a: 'No. Los activos digitales implican riesgo y nada en este sitio es asesoramiento financiero ni garantía de rendimientos.' },
           ],
         },
@@ -899,7 +899,7 @@ const es: Dict = {
       title: 'Habla con BullionTeam.',
       subtitle: 'La forma más rápida de comprar una licencia, consultar Powers u obtener ayuda con tu cuenta.',
       telegramTitle: 'Telegram oficial',
-      telegramText: 'Escribe directamente a BullionTeam. Es el único canal oficial de contacto.',
+      telegramText: 'Escribí directamente a BullionTeam por WhatsApp o Telegram. Ambos son canales oficiales.',
       handle: '@bullionteam',
       includeTitle: 'Qué incluir en tu mensaje',
       include: [
@@ -955,7 +955,7 @@ const es: Dict = {
       steps: [
         'Abre el correo de confirmación y haz clic en el enlace.',
         'Ingresa. Tu cuenta mostrará una licencia pendiente.',
-        'Escribe a BullionTeam por Telegram con tu correo y tu selección.',
+        'Escribe a BullionTeam por WhatsApp o Telegram con tu correo y tu selección.',
         'Tu licencia se activa cuando BullionTeam confirma tu compra.',
       ],
       spam: '¿No lo encuentras? Revisa tu carpeta de spam.',
@@ -977,7 +977,7 @@ const es: Dict = {
     steps: [
       { title: 'Cuenta creada', text: 'Tu correo está confirmado y ya ingresaste.' },
       { title: 'Elige tus Redes y Powers', text: 'Revisa los planes o usa el configurador para preparar tu solicitud.' },
-      { title: 'Habla con BullionTeam', text: 'Comparte por Telegram el correo de tu cuenta y tu selección para coordinar la compra.' },
+      { title: 'Habla con BullionTeam', text: 'Comparte por WhatsApp o Telegram el correo de tu cuenta y tu selección para coordinar la compra.' },
       { title: 'Activación', text: 'BullionTeam activa tu licencia después de confirmar la compra.' },
     ],
     selectionTitle: 'Tu selección guardada',
