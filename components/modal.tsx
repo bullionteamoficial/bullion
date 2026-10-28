@@ -83,7 +83,7 @@ export function Modal({
   if (!open || typeof document === 'undefined') return null
 
   return createPortal(
-    <div className="animate-fade fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6">
+    <div className="animate-fade fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/70 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center sm:p-6">
       <button
         type="button"
         aria-label="Cerrar diálogo"

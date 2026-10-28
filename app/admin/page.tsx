@@ -33,7 +33,7 @@ export default async function AdminHomePage() {
         Qué requiere tu atención hoy: solicitudes por revisar, licencias por vencer y la última actividad administrativa.
       </p>
 
-      <section aria-label="Métricas" className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <section aria-label="Métricas" className="mt-8 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ label, value, icon: Icon, href, highlight }) => (
           <Link key={label} href={href} className={`card-premium rounded-2xl p-5 ${highlight ? 'border-gold/50' : ''}`}>
             <div className="flex items-center justify-between gap-2">

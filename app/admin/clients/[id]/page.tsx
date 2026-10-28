@@ -193,7 +193,7 @@ export default async function ClientPage({
               <label htmlFor="powers-expires" className="eyebrow">
                 Vigencia de los extras (opcional)
               </label>
-              <input id="powers-expires" name="expiresOn" type="date" defaultValue={client.powers_expires_at?.slice(0, 10) ?? ''} className={`${fieldClass} mt-2 w-48`} />
+              <input id="powers-expires" name="expiresOn" type="date" defaultValue={client.powers_expires_at?.slice(0, 10) ?? ''} className={`${fieldClass} mt-2 w-full sm:w-48`} />
               <p className="mt-1 text-xs text-muted-foreground">Vacío = sin vencimiento. Al vencer, el cliente vuelve a x1 automáticamente.</p>
             </div>
             <SubmitButton>Guardar poderes</SubmitButton>

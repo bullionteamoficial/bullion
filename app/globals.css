@@ -3,6 +3,7 @@
 
 .auth-input {
   width: 100%;
+  min-width: 0;
   border: 1px solid color-mix(in srgb, white 14%, transparent);
   border-radius: 0.75rem;
   background: color-mix(in srgb, black 38%, transparent);
@@ -272,7 +273,41 @@ section[id] {
   body {
     @apply bg-void font-mono text-ink antialiased;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  main,
+  section,
+  article,
+  header,
+  footer,
+  nav,
+  aside,
+  form,
+  fieldset,
+  div {
+    min-width: 0;
+  }
+  img,
+  svg,
+  canvas,
+  video {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
+  [class*='overflow-x-auto'] {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
   }
   ::selection {
     background: color-mix(in oklab, var(--bullion-cyan) 35%, transparent);
@@ -291,6 +326,14 @@ section[id] {
   }
   ::-webkit-scrollbar-track {
     background: transparent;
+  }
+}
+
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
@@ -670,4 +713,22 @@ section[id] {
 }
 .admin-shell ::selection {
   background: rgb(214 175 98 / 0.3);
+}
+
+.admin-shell,
+.dashboard-theme,
+.pub {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell table {
+  overflow-wrap: normal;
+}
+
+@supports (padding: max(0px)) {
+  .admin-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }

@@ -72,4 +72,4 @@ export function RequestBadge({ status }: { status: keyof typeof REQUEST_STATUS_L
 }
 
 export const fieldClass =
-  'w-full rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-white/25 focus:border-gold/60 focus:ring-2 focus:ring-gold/20'
+  'min-w-0 w-full rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-white/25 focus:border-gold/60 focus:ring-2 focus:ring-gold/20'

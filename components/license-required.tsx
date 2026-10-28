@@ -113,7 +113,7 @@ export function LicenseRequired({
                   <legend className="sr-only">{c.networks}</legend>
                   <h2 className="font-display text-xl font-bold text-foreground">{c.networks}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">USD {PLAN_PRICE} {c.month} · {c.include}</p>
-                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="mt-5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3">
                     {NETWORKS.map(n => {
                       const active = multi || selection.networks.includes(n.symbol)
                       return (
@@ -128,7 +128,7 @@ export function LicenseRequired({
                     })}
                   </div>
                   <button type="button" aria-pressed={multi} onClick={() => toggleNetwork('MULTI')}
-                    className={['mt-3 flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left',
+                    className={['mt-3 flex w-full flex-col items-start justify-between gap-3 rounded-xl border p-4 text-left min-[360px]:flex-row min-[360px]:items-center',
                       multi ? 'border-gold/70 bg-gold/[0.12]' : 'border-gold/30 bg-gold/[0.04] hover:border-gold/60'].join(' ')}>
                     <span><span className="block font-semibold">{c.multi}</span><span className="text-xs text-muted-foreground">{c.all}</span></span>
                     <span className="shrink-0 font-display text-lg font-bold text-gold">USD {MULTI_CHAIN_PRICE}</span>
