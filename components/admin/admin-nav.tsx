@@ -14,7 +14,7 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname()
   return (
-    <nav aria-label="Secciones del panel" className="-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:w-auto sm:px-0">
+    <nav aria-label="Secciones del panel" className="grid w-full grid-cols-2 gap-2 min-[390px]:grid-cols-3 md:flex md:flex-wrap md:items-center md:justify-start md:gap-1 lg:w-auto">
       {ITEMS.map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href)
         return (
@@ -22,7 +22,7 @@ export function AdminNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+            className={`flex min-h-10 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-xs font-medium transition-colors md:rounded-full md:px-4 md:text-sm ${
               active
                 ? 'border-gold/30 bg-gold/10 text-gold'
                 : 'border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground'
