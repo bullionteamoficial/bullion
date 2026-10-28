@@ -272,7 +272,31 @@ section[id] {
   body {
     @apply bg-void font-mono text-ink antialiased;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  main,
+  section,
+  article,
+  header,
+  footer,
+  nav,
+  aside,
+  form,
+  fieldset,
+  div {
+    min-width: 0;
+  }
+  img,
+  svg,
+  canvas,
+  video {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
   }
   ::selection {
     background: color-mix(in oklab, var(--bullion-cyan) 35%, transparent);
@@ -670,4 +694,22 @@ section[id] {
 }
 .admin-shell ::selection {
   background: rgb(214 175 98 / 0.3);
+}
+
+.admin-shell,
+.dashboard-theme,
+.pub {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell table {
+  overflow-wrap: normal;
+}
+
+@supports (padding: max(0px)) {
+  .admin-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }

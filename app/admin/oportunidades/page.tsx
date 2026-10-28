@@ -174,9 +174,9 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {rows.length === 0 ? <div className="p-10 text-center"><p className="text-sm font-medium text-foreground">No hay oportunidades para estos filtros.</p><p className="mt-1 text-xs text-muted-foreground">Probá quitar filtros o buscar otro correo.</p></div> : null}
       </div>
 
-      <div className="mt-5 flex items-center justify-between text-sm">
-        <span className="text-muted-foreground">Página {page} · {SALES_PAGE_SIZE} por página · {opportunities.totalFiltered} resultados</span>
-        <div className="flex gap-2">
+      <div className="mt-5 flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs leading-relaxed text-muted-foreground sm:text-sm">Página {page} · {SALES_PAGE_SIZE} por página · {opportunities.totalFiltered} resultados</span>
+        <div className="flex flex-wrap gap-2">
           {page > 1 ? <Link href={buildQuery(preserved, { page: String(page - 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs"><ChevronLeft className="size-3.5" />Anterior</Link> : null}
           {opportunities.hasNextPage ? <Link href={buildQuery(preserved, { page: String(page + 1), selected: undefined })} className="btn-ghost inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs">Siguiente<ChevronRight className="size-3.5" /></Link> : null}
         </div>
@@ -185,8 +185,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       {selectedRow ? (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm" role="presentation">
           <Link href={buildQuery(preserved, { selected: undefined })} aria-label="Cerrar detalle" className="absolute inset-0" />
-          <aside role="dialog" aria-modal="true" aria-labelledby="opportunity-title" className="relative z-10 h-full w-full max-w-xl overflow-y-auto border-l border-gold/20 bg-[#0b0b0d] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-start justify-between border-b border-white/[0.08] bg-[#0b0b0d]/95 px-5 py-5 backdrop-blur sm:px-7">
+          <aside role="dialog" aria-modal="true" aria-labelledby="opportunity-title" className="relative z-10 h-[100dvh] w-full max-w-xl overflow-y-auto overscroll-contain border-l border-gold/20 bg-[#0b0b0d] pb-[env(safe-area-inset-bottom)] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-start justify-between border-b border-white/[0.08] bg-[#0b0b0d]/95 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur sm:px-7 sm:py-5">
               <div className="min-w-0 pr-4"><p className="eyebrow">Detalle comercial</p><h2 id="opportunity-title" className="mt-2 truncate font-display text-xl font-bold text-foreground">{selectedRow.email ?? 'Sin correo'}</h2></div>
               <Link href={buildQuery(preserved, { selected: undefined })} className="rounded-full border border-white/10 p-2 text-muted-foreground hover:text-foreground" aria-label="Cerrar"><X className="size-4" /></Link>
             </div>
@@ -224,7 +224,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               </section>
 
               <section><h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Historial de contactos</h3><div className="mt-3 divide-y divide-white/[0.07] border-y border-white/[0.07]">
-                {history.map((item, index) => <div key={`${item.occurred_at}-${index}`} className="flex items-center justify-between gap-4 py-3 text-xs"><span className="capitalize text-foreground">{String(item.details.channel ?? 'Contacto')}</span><span className="text-muted-foreground">{formatDate(item.occurred_at)} · {item.actor_email ?? 'Admin'}</span></div>)}
+                {history.map((item, index) => <div key={`${item.occurred_at}-${index}`} className="flex flex-col gap-1 py-3 text-xs min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between min-[380px]:gap-4"><span className="capitalize text-foreground">{String(item.details.channel ?? 'Contacto')}</span><span className="text-muted-foreground">{formatDate(item.occurred_at)} · {item.actor_email ?? 'Admin'}</span></div>)}
                 {history.length === 0 ? <p className="py-5 text-xs text-muted-foreground">Todavía no hay contactos registrados.</p> : null}
               </div></section>
             </div>

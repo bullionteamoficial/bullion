@@ -199,7 +199,7 @@ export function Dashboard({
     <div className="dashboard-theme">
       <ToastNotification toast={state.toast} />
 
-      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
         {notice ? (
           <p
             role="status"

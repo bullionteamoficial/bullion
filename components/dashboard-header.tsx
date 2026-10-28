@@ -62,7 +62,7 @@ export function DashboardHeader({
             style={{ ['--led-color' as string]: STATUS_COLOR[status] }}
             aria-hidden="true"
           />
-          {STATUS_COPY[status]}
+          <span className="hidden min-[360px]:inline">{STATUS_COPY[status]}</span>
         </p>
         <button
           type="button"

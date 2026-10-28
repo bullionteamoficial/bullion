@@ -14,7 +14,7 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname()
   return (
-    <nav aria-label="Secciones del panel" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+    <nav aria-label="Secciones del panel" className="-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:w-auto sm:px-0">
       {ITEMS.map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href)
         return (
