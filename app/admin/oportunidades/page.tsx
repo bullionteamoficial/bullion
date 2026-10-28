@@ -115,7 +115,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
       {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo completar la acción. Revisá los datos.</p> : null}
 
-      <section aria-label="Indicadores comerciales" className="mt-6 grid overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] grid-cols-2 md:grid-cols-5">
+      <section aria-label="Indicadores comerciales" className="mt-6 grid grid-cols-1 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] min-[360px]:grid-cols-2 md:grid-cols-5">
         <Metric label="Sin licencia" value={opportunities.totalFiltered} />
         <Metric label="Nuevas" value={opportunities.metrics.newCount} />
         <Metric label="En seguimiento" value={opportunities.metrics.followingCount} />
@@ -124,20 +124,20 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       </section>
 
       <form className="mt-5 grid gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3 md:grid-cols-[minmax(220px,1fr)_160px_160px_150px_auto]" role="search">
-        <label className="relative">
+        <label className="relative min-w-0">
           <span className="sr-only">Buscar por correo</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input name="q" defaultValue={search} placeholder="Buscar por correo…" className="h-10 w-full rounded-lg border border-white/10 bg-surface pl-9 pr-3 text-sm text-foreground outline-none focus:border-gold/50" />
         </label>
-        <select name="stage" defaultValue={stageFilter} aria-label="Filtrar por estado comercial" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+        <select name="stage" defaultValue={stageFilter} aria-label="Filtrar por estado comercial" className="h-10 min-w-0 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
           <option value="all">Todos los estados</option>
           {STAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
-        <select name="request" defaultValue={requestFilter} aria-label="Filtrar por solicitud" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+        <select name="request" defaultValue={requestFilter} aria-label="Filtrar por solicitud" className="h-10 min-w-0 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
           <option value="all">Todas las solicitudes</option>
           <option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="none">Sin solicitud</option>
         </select>
-        <select name="order" defaultValue={order} aria-label="Ordenar oportunidades" className="h-10 rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
+        <select name="order" defaultValue={order} aria-label="Ordenar oportunidades" className="h-10 min-w-0 w-full rounded-lg border border-white/10 bg-surface px-3 text-sm text-foreground">
           <option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="followup">Próximo seguimiento</option>
         </select>
         <button className="btn-gold h-10 rounded-lg px-5 text-sm font-semibold">Aplicar</button>
