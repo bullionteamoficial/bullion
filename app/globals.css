@@ -732,3 +732,44 @@ section[id] {
     padding-right: env(safe-area-inset-right);
   }
 }
+
+
+/* iOS Home Screen / Safari mobile chrome: one continuous premium surface.
+   The OS status bar itself remains under iOS control; no extra safe-area padding
+   is added here because the dashboard already accounts for it and WebKit may
+   apply an inset to standalone web apps on some iOS versions. */
+@media (max-width: 767px) {
+  html {
+    background-color: #0b0b0e;
+    background-image: radial-gradient(ellipse 100% 11rem at 14% 0%, rgb(214 175 98 / 0.09), transparent 78%);
+    background-repeat: no-repeat;
+  }
+
+  body {
+    background-color: #08080a;
+    background-image: linear-gradient(180deg, rgb(214 175 98 / 0.025), transparent 11rem);
+    background-repeat: no-repeat;
+  }
+
+  .dashboard-theme {
+    min-height: 100dvh;
+    background: radial-gradient(ellipse 90% 16rem at 12% 0%, rgb(214 175 98 / 0.085), transparent 78%),
+      linear-gradient(180deg, #0c0c10 0%, #050608 16rem);
+  }
+
+  .admin-shell {
+    background: radial-gradient(ellipse 95% 15rem at 12% 0%, rgb(214 175 98 / 0.09), transparent 80%),
+      linear-gradient(180deg, #0d0d11 0%, #07080a 17rem);
+  }
+
+  .pub {
+    background-image: radial-gradient(ellipse 95% 16rem at 15% 0%, rgb(214 175 98 / 0.045), transparent 80%);
+    background-repeat: no-repeat;
+  }
+}
+
+@media (display-mode: standalone) {
+  html {
+    background-color: #0b0b0e;
+  }
+}

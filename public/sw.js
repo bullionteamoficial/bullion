@@ -1,4 +1,4 @@
-const VERSION = 'v1'
+const VERSION = 'v2'
 const STATIC_CACHE = `bullion-static-${VERSION}`
 const OFFLINE_URL = '/offline.html'
 const STATIC_PREFIXES = ['/_next/static/', '/icons/', '/images/']

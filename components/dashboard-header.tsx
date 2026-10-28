@@ -45,7 +45,7 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   return (
     <>
-    <header className="animate-enter relative z-30 flex items-center justify-between gap-2 sm:hidden">
+    <header className="animate-enter relative z-30 flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#101014]/85 px-3 py-2.5 shadow-[0_10px_30px_-24px_rgba(214,175,98,0.35)] backdrop-blur-lg sm:hidden">
       <div className="flex min-w-0 items-center gap-2">
         <Hexagon className="size-5 shrink-0 text-neon-cyan" aria-hidden="true" />
         <h1 className="font-display text-lg font-black leading-none tracking-[0.14em] text-neon-cyan">BULLION</h1>
