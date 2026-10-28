@@ -268,7 +268,7 @@ export function RequestAccessPanel({
         ))}
         <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
-          <div className="flex gap-5 text-sm">
+          <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
             <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" defaultChecked />{c.whatsapp}</label>
             <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]" />{c.telegram}</label>
           </div>

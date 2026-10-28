@@ -60,7 +60,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 </Link>
                 <p className="mt-1 text-xs text-muted-foreground">Enviada el {formatDateTime(request.created_at)}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <AccessBadge state={request.access_state} />
                 <RequestBadge status={request.status} />
               </div>

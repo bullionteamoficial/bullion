@@ -39,13 +39,13 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <h2 id="clients-title" className="font-display text-xl font-semibold">
             {overview.totalFiltered} {overview.totalFiltered === 1 ? 'cliente' : 'clientes'}
           </h2>
-          <form method="get" className="flex flex-col gap-3 sm:flex-row">
-            <label className="relative block">
+          <form method="get" className="flex w-full min-w-0 flex-col gap-3 lg:w-auto lg:flex-row">
+            <label className="relative block min-w-0 flex-1">
               <span className="sr-only">Buscar por correo</span>
               <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input name="search" defaultValue={search} placeholder="Buscar por correo" className={`${fieldClass} pl-9 sm:w-64`} />
             </label>
-            <label className="relative block">
+            <label className="relative block min-w-0 flex-1">
               <span className="sr-only">Filtrar por estado de licencia</span>
               <Filter aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <select name="status" defaultValue={status} className={`${fieldClass} pl-9 sm:w-52`}>
@@ -105,7 +105,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           {overview.rows.length === 0 && <p className="p-12 text-center text-muted-foreground">No hay clientes que coincidan con la búsqueda.</p>}
         </div>
 
-        <footer className="flex items-center justify-between border-t border-line p-5 text-sm text-muted-foreground">
+        <footer className="flex flex-col gap-3 border-t border-line p-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>
             Página {page} · {ADMIN_PAGE_SIZE} por página
           </span>

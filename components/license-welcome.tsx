@@ -309,7 +309,7 @@ export function NetworkExplorer() {
   return (
     <section aria-labelledby="networks-title">
       <SectionHead id="networks-title" eyebrow={c.networksEyebrow} title={c.networksTitle} text={c.networksText} />
-      <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
         {NETWORKS.map((n) => {
           const on = isMulti || selection.networks.includes(n.symbol)
           return (

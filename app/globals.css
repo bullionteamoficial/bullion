@@ -3,6 +3,7 @@
 
 .auth-input {
   width: 100%;
+  min-width: 0;
   border: 1px solid color-mix(in srgb, white 14%, transparent);
   border-radius: 0.75rem;
   background: color-mix(in srgb, black 38%, transparent);
@@ -298,6 +299,16 @@ section[id] {
   button {
     max-width: 100%;
   }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
+  [class*='overflow-x-auto'] {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
   ::selection {
     background: color-mix(in oklab, var(--bullion-cyan) 35%, transparent);
   }
@@ -315,6 +326,14 @@ section[id] {
   }
   ::-webkit-scrollbar-track {
     background: transparent;
+  }
+}
+
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
