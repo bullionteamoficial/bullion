@@ -50,6 +50,7 @@
   --bullion-amber: #ffb000;
   --bullion-red: #ff1a4b;
   --bullion-purple: #9d00ff;
+  --bullion-gold: #d6af62;
   --bullion-ink: #eef1f5;
   --bullion-slate: #8e96a5;
 
@@ -244,6 +245,16 @@
       event-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
       hit-row 2.4s ease-out both;
   }
+  .animate-hit-premium {
+    animation: hit-premium 2.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-total-sheen {
+    background: linear-gradient(105deg, transparent 20%, rgba(243, 215, 138, 0.18) 46%, transparent 70%);
+    animation: total-sheen 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-accumulated-value {
+    animation: accumulated-value 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes hit-flash {
@@ -279,6 +290,56 @@
   100% {
     background-color: transparent;
     box-shadow: inset 2px 0 0 transparent;
+  }
+}
+
+@keyframes hit-premium {
+  0% {
+    opacity: 0.45;
+    filter: brightness(1.8) saturate(1.25);
+    transform: translateY(8px) scale(0.985);
+  }
+  18% {
+    opacity: 1;
+    filter: brightness(1.3) saturate(1.1);
+    transform: translateY(0) scale(1.015);
+  }
+  55% {
+    filter: brightness(1.08);
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes total-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  20% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes accumulated-value {
+  0% {
+    opacity: 0.65;
+    filter: brightness(1.5);
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: translateY(0);
   }
 }
 
