@@ -150,8 +150,8 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-8 lg:p-6">
-          <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-44">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[12.5rem_minmax(10.5rem,0.68fr)_minmax(0,1.6fr)] lg:gap-6 lg:px-7 lg:py-5">
+          <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-[12.5rem]">
             {running ? (
               <span
                 className="core-aura absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.28),transparent_68%)]"
@@ -227,7 +227,7 @@ export function MiningCore({
             <p className="mt-1.5 text-[9px] uppercase tracking-[0.2em] text-dim sm:mt-3 sm:text-[10px]">Total HITS</p>
             <p
               key={totalEvents}
-              className="animate-value-flash gold-metal truncate font-display text-3xl font-black leading-none tabular-nums sm:mt-1 sm:text-5xl"
+              className="animate-value-flash gold-metal truncate font-display text-3xl font-black leading-none tabular-nums sm:mt-1 sm:text-5xl lg:text-4xl"
             >
               {totalLabel}
             </p>
@@ -277,8 +277,8 @@ export function MiningCore({
             ) : null}
           </div>
 
-          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:col-span-1 lg:m-0 lg:rounded-lg lg:border lg:border-white/[0.07]">
-            <Waveform status={status} speed={speed} />
+          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:col-span-1 lg:m-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
+            <Waveform status={status} speed={speed} className="h-16 w-full lg:h-56 xl:h-64" />
           </div>
         </div>
       </section>
