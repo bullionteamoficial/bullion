@@ -10,6 +10,7 @@ import {
   savePowersAction,
   setDemoRecordingModeAction,
 } from '@/app/admin/actions'
+import { DemoRecordingBalanceForm } from '@/components/admin/demo-recording-balance-form'
 import { AccessBadge, Notice, RequestBadge, fieldClass } from '@/components/admin/feedback'
 import { HistoryList } from '@/components/admin/history-list'
 import { ReviewForm } from '@/components/admin/review-form'
@@ -28,6 +29,7 @@ import {
   getClientDetail,
   getClientLicenses,
   getClientRequests,
+  getDemoRecordingInitialValue,
   getDemoRecordingMode,
   getHistory,
 } from '@/lib/supabase/control-center'
@@ -57,11 +59,12 @@ export default async function ClientPage({
 
   const client = await getClientDetail(id)
   if (!client) notFound()
-  const [licenses, requests, history, demoRecordingMode] = await Promise.all([
+  const [licenses, requests, history, demoRecordingMode, demoRecordingInitialValue] = await Promise.all([
     getClientLicenses(id),
     getClientRequests(id),
     getHistory(id, 30),
     getDemoRecordingMode(id),
+    getDemoRecordingInitialValue(id),
   ])
 
   const target = licenses.find((l) => l.status === 'active') ?? licenses.find((l) => l.status === 'expired') ?? null
@@ -269,6 +272,12 @@ export default async function ClientPage({
               {demoRecordingMode ? 'Desactivar Modo Grabación DEMO' : 'Activar Modo Grabación DEMO'}
             </SubmitButton>
           </form>
+          {demoRecordingMode ? (
+            <DemoRecordingBalanceForm
+              userId={client.user_id}
+              initialValue={demoRecordingInitialValue}
+            />
+          ) : null}
         </Section>
       </div>
 

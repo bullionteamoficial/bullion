@@ -54,6 +54,8 @@ interface DashboardProps {
   requestNotice?: string
   /** Id del usuario cuando tiene activo el Modo Grabación DEMO; null en modo normal. */
   recordingUserId?: string | null
+  /** Base remota del modo DEMO; los HITS locales se suman por separado para evitar duplicados. */
+  recordingInitialValue?: number
   onLogout: () => void
   onClearData: () => void
 }
@@ -71,6 +73,7 @@ export function Dashboard({
   access,
   requestNotice,
   recordingUserId = null,
+  recordingInitialValue = 0,
   onLogout,
   onClearData,
 }: DashboardProps) {
@@ -245,7 +248,7 @@ export function Dashboard({
 
           <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <AccumulatedHitValue
-              value={state.totalSimulatedValue}
+              value={state.totalSimulatedValue + (recordingUserId ? recordingInitialValue : 0)}
               validHits={state.validEvents}
               latestEventId={latestHit?.id}
             />
