@@ -514,9 +514,18 @@ export function useSimulation(
   const setRecordingValue = useCallback(
     (value: number) => {
       if (!recording || !Number.isFinite(value) || value < 0) return
-      dispatch({ type: 'setRecordingValue', value: Math.round(value * 100) / 100 })
+      const nextValue = Math.round(value * 100) / 100
+      saveDemoState(
+        {
+          ...toPersisted(stateRef.current),
+          totalSimulatedValue: nextValue,
+          recordingBaseValue: nextValue,
+        },
+        recordingUserId,
+      )
+      dispatch({ type: 'setRecordingValue', value: nextValue })
     },
-    [recording],
+    [recording, recordingUserId],
   )
 
   const totalProcessed = useMemo(
