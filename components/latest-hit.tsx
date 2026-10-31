@@ -52,7 +52,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
   return (
     <section
       aria-label="Último HIT"
-      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 [--panel-accent:var(--bullion-gold)]"
+      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 lg:flex lg:h-full lg:flex-col [--panel-accent:var(--bullion-gold)]"
     >
       <div className="relative flex min-h-6 items-center justify-between gap-3 pb-2">
         <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80 sm:text-[11px]">Último HIT</h2>
@@ -68,13 +68,13 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
       </div>
 
       {!event ? (
-        <div className="relative flex min-h-[9rem] flex-col items-center justify-center gap-2 px-4 py-6 text-center">
+        <div className="relative flex min-h-[9rem] flex-col items-center justify-center gap-2 px-4 py-6 text-center lg:flex-1">
           <Hourglass className="size-5 text-gold/70" aria-hidden="true" />
           <p className="text-sm text-ink">Esperando el primer HIT</p>
           <p className="text-xs text-dim">Pulsa Iniciar para comenzar el proceso.</p>
         </div>
       ) : (
-        <div key={event.id} className={cn('relative pt-2', notice && 'animate-hit-premium')}>
+        <div key={event.id} className={cn('relative pt-2 lg:flex lg:flex-1 lg:flex-col lg:pt-4', notice && 'animate-hit-premium')}>
           {notice ? (
             <span
               key={notice.key}
@@ -103,7 +103,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
             </span>
           </div>
 
-          <div className="relative mt-4 flex items-end justify-between gap-3">
+          <div className="relative mt-4 flex items-end justify-between gap-3 lg:my-auto">
             <div className="min-w-0">
               <p className="mb-1 text-[9px] uppercase tracking-[0.18em] text-dim">Valor verificado</p>
               <p
@@ -119,7 +119,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
             </div>
           </div>
 
-          <div className="relative mt-4 flex gap-2">
+          <div className="relative mt-4 flex gap-2 lg:mt-0">
             <button
               type="button"
               onClick={() => onView(event.id)}

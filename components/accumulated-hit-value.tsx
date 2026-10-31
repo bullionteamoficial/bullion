@@ -47,7 +47,7 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
   return (
     <section
       aria-labelledby="accumulated-value-title"
-      className="dashboard-value-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 [--panel-accent:var(--bullion-gold)]"
+      className="dashboard-value-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 lg:flex lg:h-full lg:flex-col [--panel-accent:var(--bullion-gold)]"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_20%,rgba(227,189,98,0.15),transparent_48%)]" aria-hidden="true" />
       <span key={latestEventId ?? 'initial'} className="animate-total-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -66,13 +66,13 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
 
       <p
         key={latestEventId ?? 'initial'}
-        className="animate-accumulated-value relative mt-4 truncate font-display text-[clamp(2.35rem,11vw,4.75rem)] font-black leading-[0.88] tracking-[-0.055em] tabular-nums text-ink"
+        className="animate-accumulated-value relative mt-4 truncate font-display text-[clamp(2.35rem,11vw,4.75rem)] font-black leading-[0.88] tracking-[-0.055em] tabular-nums text-ink lg:my-auto"
       >
         <span className="gold-metal" aria-hidden="true">{formatUsd(displayedValue)}</span>
         <span className="sr-only" aria-live="polite">Valor acumulado {formatUsd(value)}</span>
       </p>
 
-      <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+      <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3 lg:mt-0">
         <span className="text-[10px] uppercase tracking-[0.16em] text-dim">Confirmados</span>
         <span className="font-display text-sm font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
       </div>
