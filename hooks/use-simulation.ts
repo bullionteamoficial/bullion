@@ -515,14 +515,12 @@ export function useSimulation(
     (value: number) => {
       if (!recording || !Number.isFinite(value) || value < 0) return
       const nextValue = Math.round(value * 100) / 100
-      saveDemoState(
-        {
-          ...toPersisted(stateRef.current),
-          totalSimulatedValue: nextValue,
-          recordingBaseValue: nextValue,
-        },
-        recordingUserId,
-      )
+      stateRef.current = {
+        ...stateRef.current,
+        totalSimulatedValue: nextValue,
+        recordingBaseValue: nextValue,
+      }
+      saveDemoState(toPersisted(stateRef.current), recordingUserId)
       dispatch({ type: 'setRecordingValue', value: nextValue })
     },
     [recording, recordingUserId],
