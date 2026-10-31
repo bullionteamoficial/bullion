@@ -150,7 +150,7 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[12.5rem_minmax(10.5rem,0.68fr)_minmax(0,1.6fr)] lg:gap-6 lg:px-7 lg:py-5">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:grid-rows-[12.5rem_minmax(10rem,1fr)] lg:items-stretch lg:gap-x-7 lg:gap-y-5 lg:px-7 lg:py-5">
           <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-[12.5rem]">
             {running ? (
               <span
@@ -212,7 +212,7 @@ export function MiningCore({
             </div>
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 lg:flex lg:h-full lg:flex-col lg:justify-center lg:border-l lg:border-white/[0.07] lg:pl-7">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-neon-cyan sm:text-xs">
                 BULLION MINING
@@ -277,8 +277,8 @@ export function MiningCore({
             ) : null}
           </div>
 
-          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:col-span-1 lg:m-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
-            <Waveform status={status} speed={speed} className="h-16 w-full lg:h-56 xl:h-64" />
+          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:m-0 lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
+            <Waveform status={status} speed={speed} className="h-16 w-full lg:h-full lg:min-h-40" />
           </div>
         </div>
       </section>
