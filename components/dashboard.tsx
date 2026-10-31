@@ -7,6 +7,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useLanguage } from '@/components/language-provider'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
+import { AccumulatedHitValue } from '@/components/accumulated-hit-value'
 import { CategorySelector } from '@/components/category-selector'
 import { CompactStats } from '@/components/compact-stats'
 import { DashboardHeader } from '@/components/dashboard-header'
@@ -231,15 +232,33 @@ export function Dashboard({
           onLogout={onLogout}
         />
 
-        <MiningCore
-          status={state.status}
-          speed={state.speed}
-          totalEvents={state.totalEvents}
-          validEvents={state.validEvents}
-          validRatio={validRatio}
-          activeCategories={state.activeCategories}
-          counts={state.categoryCounts}
-        />
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-stretch lg:gap-5">
+          <MiningCore
+            status={state.status}
+            speed={state.speed}
+            totalEvents={state.totalEvents}
+            validEvents={state.validEvents}
+            validRatio={validRatio}
+            activeCategories={state.activeCategories}
+            counts={state.categoryCounts}
+          />
+
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <AccumulatedHitValue
+              value={state.totalSimulatedValue}
+              validHits={state.validEvents}
+              latestEventId={latestHit?.id}
+            />
+            <LatestHit
+              event={latestHit}
+              withdrawalsEnabled={withdrawalsEnabled}
+              withdrawalsNote={access?.withdrawals_note}
+              withdrawBusyId={withdrawBusyId}
+              onView={setDetailId}
+              onWithdraw={requestWithdrawal}
+            />
+          </div>
+        </div>
 
         <div className="flex flex-col gap-3 sm:contents">
           <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
@@ -252,15 +271,6 @@ export function Dashboard({
             onSpeedChange={sim.setSpeed}
           />
         </div>
-
-        <LatestHit
-          event={latestHit}
-          withdrawalsEnabled={withdrawalsEnabled}
-          withdrawalsNote={access?.withdrawals_note}
-          withdrawBusyId={withdrawBusyId}
-          onView={setDetailId}
-          onWithdraw={requestWithdrawal}
-        />
 
         {showHistory ? (
           <RecentHits

@@ -50,31 +50,36 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
   const withdrawable = event?.status === 'VERIFIED'
 
   return (
-    <section aria-label="Último HIT" className="sm:hidden">
-      <div className="flex min-h-6 items-center justify-between gap-3 pb-2">
-        <h2 className="text-[11px] uppercase tracking-[0.22em] text-dim">Último HIT</h2>
-        <p role="status" aria-live="polite" className="min-w-0 truncate text-[11px] font-semibold tabular-nums text-gold">
+    <section
+      aria-label="Último HIT"
+      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 [--panel-accent:var(--bullion-gold)]"
+    >
+      <div className="relative flex min-h-6 items-center justify-between gap-3 pb-2">
+        <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80 sm:text-[11px]">Último HIT</h2>
+        <p role="status" aria-live="polite" className="min-w-0 truncate text-[10px] font-semibold tabular-nums text-gold sm:text-[11px]">
           {notice ? (
             <span key={notice.key} className="animate-hit-notice inline-block">
               {notice.text}
             </span>
-          ) : null}
+          ) : (
+            <span className="uppercase tracking-[0.16em] text-dim">Live feed</span>
+          )}
         </p>
       </div>
 
       {!event ? (
-        <div className="flex min-h-[8.5rem] flex-col items-center justify-center gap-2 border-y border-white/[0.07] px-4 py-6 text-center">
+        <div className="relative flex min-h-[9rem] flex-col items-center justify-center gap-2 px-4 py-6 text-center">
           <Hourglass className="size-5 text-gold/70" aria-hidden="true" />
           <p className="text-sm text-ink">Esperando el primer HIT</p>
           <p className="text-xs text-dim">Pulsa Iniciar para comenzar el proceso.</p>
         </div>
       ) : (
-        <div className="relative border-y border-gold/20 bg-gradient-to-b from-gold/[0.05] to-transparent py-4">
+        <div key={event.id} className={cn('relative pt-2', notice && 'animate-hit-premium')}>
           {notice ? (
             <span
               key={notice.key}
               aria-hidden="true"
-              className="animate-hit-flash pointer-events-none absolute inset-0 bg-gradient-to-b from-gold/15 to-transparent"
+              className="animate-hit-flash pointer-events-none absolute -inset-5 bg-[radial-gradient(circle_at_50%_35%,rgba(243,215,138,0.28),transparent_62%)]"
             />
           ) : null}
 
@@ -98,13 +103,16 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
             </span>
           </div>
 
-          <div className="relative mt-3 flex items-end justify-between gap-3">
-            <p
-              key={event.id}
-              className="animate-value-flash gold-metal gold-metal--quiet min-w-0 truncate font-display text-3xl font-black leading-none tabular-nums"
-            >
-              {formatUsd(event.value)}
-            </p>
+          <div className="relative mt-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="mb-1 text-[9px] uppercase tracking-[0.18em] text-dim">Valor verificado</p>
+              <p
+                key={event.id}
+                className="animate-value-flash gold-metal min-w-0 truncate font-display text-[clamp(2.15rem,9vw,3.6rem)] font-black leading-none tracking-[-0.045em] tabular-nums"
+              >
+                {formatUsd(event.value)}
+              </p>
+            </div>
             <div className="shrink-0 text-right text-[11px] tabular-nums text-dim">
               <p>{formatAmount(event.amount, event.category)}</p>
               <p className="mt-0.5">{formatTime(event.timestamp)}</p>
