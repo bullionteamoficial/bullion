@@ -232,7 +232,7 @@ export function Dashboard({
           onLogout={onLogout}
         />
 
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-stretch lg:gap-5">
+        <div className="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-stretch lg:gap-5">
           <MiningCore
             status={state.status}
             speed={state.speed}

@@ -66,7 +66,7 @@ export function MiningCore({
           </p>
         </div>
 
-        <div className="relative mx-auto mt-3 aspect-square w-[min(52vw,11.5rem)]">
+        <div className="relative mx-auto mt-3 aspect-square w-[min(48vw,10.5rem)]">
           {running ? (
             <span
               className="core-aura absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.14),transparent_68%)]"
@@ -142,7 +142,7 @@ export function MiningCore({
         </div>
 
         <div className="mt-2 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
-          <Waveform status={status} speed={speed} quiet className="h-8 w-full" />
+          <Waveform status={status} speed={speed} quiet className="h-6 w-full" />
         </div>
       </section>
 
@@ -150,7 +150,7 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-8 lg:p-6">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-8 lg:p-6">
           <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-44">
             {running ? (
               <span
