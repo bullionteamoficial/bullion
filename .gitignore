@@ -2,6 +2,8 @@
 __v0_runtime_loader.js
 __v0_devtools.tsx
 __v0_jsx-dev-runtime.ts
+AGENTS.md
+CLAUDE.md
 .snowflake/
 .v0-trash/
 .vercel/
