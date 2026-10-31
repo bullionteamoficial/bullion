@@ -4,7 +4,7 @@ import { DashboardAuthShell } from '@/components/dashboard-auth-shell'
 import { LicenseRequired } from '@/components/license-required'
 import { createClient } from '@/lib/supabase/server'
 import { getMyContactPrefs } from '@/lib/supabase/contact-prefs'
-import { getMyAccess, getMyDemoRecordingInitialValue, getMyDemoRecordingMode } from '@/lib/supabase/my-access'
+import { getMyAccess, getMyDemoRecordingMode } from '@/lib/supabase/my-access'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const supabase = await createClient()
@@ -24,12 +24,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   }
 
   const recordingMode = await getMyDemoRecordingMode()
-  const recordingInitialValue = recordingMode ? await getMyDemoRecordingInitialValue() : 0
 
   return (
     <DashboardAuthShell
       recordingUserId={recordingMode ? authenticatedUser.id : null}
-      recordingInitialValue={recordingInitialValue}
       email={authenticatedUser.email ?? 'Bullion user'}
       isAdmin={isAdmin}
       access={{

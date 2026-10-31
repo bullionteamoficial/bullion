@@ -81,7 +81,6 @@ DECLARE
     'admin_set_client_powers','admin_set_client_dashboard','admin_review_request',
     'request_plan_access','get_my_access',
     'admin_get_demo_recording_mode','admin_set_demo_recording_mode','get_my_demo_recording_mode',
-    'admin_get_demo_recording_initial_value','admin_set_demo_recording_initial_value','get_my_demo_recording_initial_value',
     'admin_get_sales_leads','admin_set_sales_lead','admin_sales_opportunities',
     'get_my_contact_prefs','set_my_contact_prefs',
     'admin_get_lead_contacts','admin_log_lead_contact'

@@ -31,7 +31,6 @@ export const HISTORY_ACTION_LABELS: Record<string, string> = {
   dashboard_updated: 'Configuración del dashboard actualizada',
   demo_recording_enabled: 'Modo Grabación DEMO activado',
   demo_recording_disabled: 'Modo Grabación DEMO desactivado',
-  demo_recording_initial_value_updated: 'Saldo inicial de grabación actualizado',
   request_created: 'Solicitud enviada por el cliente',
   request_approved: 'Solicitud aprobada',
   request_rejected: 'Solicitud rechazada',

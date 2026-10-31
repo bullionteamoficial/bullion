@@ -33,14 +33,6 @@ export async function getMyDemoRecordingMode(): Promise<boolean> {
   return !error && data === true
 }
 
-/** Devuelve cero si la migración aún no existe, falla o el modo DEMO está desactivado. */
-export async function getMyDemoRecordingInitialValue(): Promise<number> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('get_my_demo_recording_initial_value')
-  const value = Number(data)
-  return error || !Number.isFinite(value) || value < 0 ? 0 : value
-}
-
 export async function getMyAccess(): Promise<MyAccess | null> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('get_my_access')

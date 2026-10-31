@@ -17,8 +17,6 @@ function describe(item: HistoryItem) {
     }
     case 'dashboard_updated':
       return `Objetivo ${d.hit_target_usd} USD en ${formatWindow(Number(d.hit_window_minutes))} · retiros ${d.withdrawals_enabled ? 'habilitados' : 'bloqueados'}`
-    case 'demo_recording_initial_value_updated':
-      return `Valor inicial: USD ${d.value}`
     case 'request_created':
       return `Redes solicitadas: ${list(d.networks)}`
     case 'request_approved':

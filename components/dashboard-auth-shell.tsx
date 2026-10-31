@@ -13,7 +13,6 @@ interface DashboardAuthShellProps {
   access: DashboardAccess
   requestNotice?: string
   recordingUserId?: string | null
-  recordingInitialValue?: number
 }
 
 export function DashboardAuthShell({
@@ -22,7 +21,6 @@ export function DashboardAuthShell({
   access,
   requestNotice,
   recordingUserId = null,
-  recordingInitialValue = 0,
 }: DashboardAuthShellProps) {
   const router = useRouter()
 
@@ -49,7 +47,6 @@ export function DashboardAuthShell({
     <Dashboard
       key={recordingUserId ?? 'standard'}
       recordingUserId={recordingUserId}
-      recordingInitialValue={recordingInitialValue}
       username={email}
       isAdmin={isAdmin}
       access={access}

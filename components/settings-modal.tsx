@@ -1,6 +1,7 @@
 'use client'
 
-import { Trash2 } from 'lucide-react'
+import { ChevronDown, CircleDollarSign, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Modal } from '@/components/modal'
 import { NeonButton } from '@/components/neon-button'
@@ -11,6 +12,9 @@ interface SettingsModalProps {
   onClose: () => void
   soundEnabled: boolean
   onSoundChange: (enabled: boolean) => void
+  recordingEnabled?: boolean
+  recordingValue?: number
+  onRecordingValueChange?: (value: number) => void
   onClearData: () => void
 }
 
@@ -19,8 +23,44 @@ export function SettingsModal({
   onClose,
   soundEnabled,
   onSoundChange,
+  recordingEnabled = false,
+  recordingValue = 0,
+  onRecordingValueChange,
   onClearData,
 }: SettingsModalProps) {
+  const [recordingInput, setRecordingInput] = useState(recordingValue.toFixed(2))
+  const [recordingApplied, setRecordingApplied] = useState(false)
+  const wasOpen = useRef(false)
+
+  useEffect(() => {
+    if (open && !wasOpen.current && recordingEnabled) {
+      setRecordingInput(recordingValue.toFixed(2))
+      setRecordingApplied(false)
+    }
+    wasOpen.current = open
+  }, [open, recordingEnabled, recordingValue])
+
+  const parsedRecordingValue = Number(recordingInput)
+  const recordingInputValid =
+    /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(recordingInput) &&
+    Number.isFinite(parsedRecordingValue) &&
+    parsedRecordingValue >= 0
+  const recordingPreview = useMemo(() => {
+    if (!recordingInputValid) return 'Importe no válido'
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(parsedRecordingValue)
+  }, [parsedRecordingValue, recordingInputValid])
+
+  function applyRecordingValue() {
+    if (!recordingInputValid || !onRecordingValueChange) return
+    onRecordingValueChange(parsedRecordingValue)
+    setRecordingApplied(true)
+  }
+
   return (
     <Modal
       open={open}
@@ -69,6 +109,61 @@ export function SettingsModal({
             </span>
           </button>
         </div>
+
+        {recordingEnabled ? (
+          <details className="group border-t border-white/10 pt-5">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold/60 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-lg border border-gold/25 bg-gold/[0.08] text-gold">
+                  <CircleDollarSign className="size-4" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-xs font-semibold uppercase tracking-widest text-ink">
+                    Opciones de grabación
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-dim">Configuración local de este dispositivo.</span>
+                </span>
+              </span>
+              <ChevronDown className="size-4 text-dim transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+
+            <div className="mt-4 space-y-4 rounded-xl border border-gold/20 bg-black/25 p-4">
+              <div>
+                <label htmlFor="recording-initial-value" className="text-[10px] font-semibold uppercase tracking-widest text-dim">
+                  Valor acumulado inicial (USD)
+                </label>
+                <input
+                  id="recording-initial-value"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={recordingInput}
+                  onChange={(event) => {
+                    setRecordingInput(event.target.value)
+                    setRecordingApplied(false)
+                  }}
+                  className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/35 px-3 font-mono text-sm tabular-nums text-ink outline-none transition-colors placeholder:text-dim focus:border-gold/55 focus:ring-2 focus:ring-gold/15"
+                />
+              </div>
+              <div className="rounded-lg border border-gold/15 bg-gold/[0.05] px-3 py-2.5">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-dim">Vista previa</p>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums text-gold">{recordingPreview}</p>
+              </div>
+              {recordingApplied ? (
+                <p role="status" className="text-[11px] text-neon-green">Valor aplicado en este dispositivo.</p>
+              ) : null}
+              <NeonButton
+                tone="amber"
+                size="sm"
+                onClick={applyRecordingValue}
+                disabled={!recordingInputValid || !onRecordingValueChange}
+              >
+                Aplicar valor de grabación
+              </NeonButton>
+            </div>
+          </details>
+        ) : null}
 
         <div className="border-t border-white/10 pt-5">
           <p className="text-xs font-semibold uppercase tracking-widest text-ink">

@@ -162,22 +162,6 @@ export async function setDemoRecordingModeAction(formData: FormData) {
   )
 }
 
-export async function setDemoRecordingInitialValueAction(formData: FormData) {
-  await requireAdmin()
-  const userId = uuid(formData, 'userId')
-  if (!userId) redirect('/admin/clients')
-  const rawValue = formData.get('initialValue')
-  if (typeof rawValue !== 'string' || !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(rawValue)) {
-    finish(clientPath(userId), { error: 'invalid' })
-  }
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('admin_set_demo_recording_initial_value', {
-    p_user_id: userId,
-    p_value: rawValue,
-  })
-  finish(clientPath(userId), error ? { error: errorKey(error) } : { ok: 'demo_recording_balance_saved' })
-}
-
 export async function reviewRequestAction(formData: FormData) {
   await requireAdmin()
   const requestId = uuid(formData, 'requestId')

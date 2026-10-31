@@ -119,13 +119,6 @@ export async function getDemoRecordingMode(userId: string): Promise<boolean> {
   return !error && data === true
 }
 
-/** Conserva el valor como texto decimal para no perder precisión antes de enviarlo al formulario. */
-export async function getDemoRecordingInitialValue(userId: string): Promise<string> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('admin_get_demo_recording_initial_value', { p_user_id: userId })
-  return error || data === null ? '0' : String(data)
-}
-
 export async function getClientDetail(userId: string) {
   const [row] = await call<ClientDetail>('admin_get_client', { p_user_id: userId })
   if (!row) return null

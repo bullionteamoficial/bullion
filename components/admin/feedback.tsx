@@ -9,7 +9,6 @@ const OK_MESSAGES: Record<string, string> = {
   dashboard_saved: 'Configuración del dashboard guardada.',
   demo_recording_enabled: 'Modo Grabación DEMO activado para este cliente.',
   demo_recording_disabled: 'Modo Grabación DEMO desactivado para este cliente.',
-  demo_recording_balance_saved: 'Saldo inicial de grabación guardado correctamente.',
   request_approved: 'Solicitud aprobada.',
   request_rejected: 'Solicitud rechazada.',
 }
