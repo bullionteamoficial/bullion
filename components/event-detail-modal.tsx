@@ -3,6 +3,7 @@
 import { Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { useLanguage } from '@/components/language-provider'
 import { Modal } from '@/components/modal'
 import { NeonButton } from '@/components/neon-button'
 import { CATEGORIES, formatAmount } from '@/lib/simulation'
@@ -15,7 +16,11 @@ interface EventDetailModalProps {
 }
 
 export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
+  const { lang } = useLanguage()
   const [copied, setCopied] = useState(false)
+  const statusLabels = lang === 'es'
+    ? { QUEUED: 'EN COLA', PROCESSING: 'PROCESANDO', VERIFIED: 'VERIFICADO', REJECTED: 'RECHAZADO' }
+    : STATUS_LABEL
   const eventId = event?.id
 
   useEffect(() => {
@@ -35,11 +40,11 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
 
   const rows = event
     ? [
-        { label: 'Categoría', value: event.category },
-        { label: 'ID de HIT', value: event.id },
-        { label: 'Marca de tiempo', value: formatDateTime(event.timestamp) },
-        { label: 'Cantidad', value: formatAmount(event.amount, event.category) },
-        { label: 'Valor', value: formatUsd(event.value) },
+        { label: lang === 'es' ? 'Categoría' : 'Category', value: event.category },
+        { label: 'HIT ID', value: event.id },
+        { label: lang === 'es' ? 'Marca de tiempo' : 'Timestamp', value: formatDateTime(event.timestamp) },
+        { label: lang === 'es' ? 'Cantidad' : 'Amount', value: formatAmount(event.amount, event.category) },
+        { label: lang === 'es' ? 'Valor' : 'Value', value: formatUsd(event.value) },
       ]
     : []
 
@@ -47,16 +52,16 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
     <Modal
       open={event !== null}
       onClose={onClose}
-      title="HIT details"
+      title={lang === 'es' ? 'Detalles del HIT' : 'HIT details'}
       accent="cyan"
       footer={
         <>
           <NeonButton tone="ghost" onClick={onClose}>
-            Cerrar
+            {lang === 'es' ? 'Cerrar' : 'Close'}
           </NeonButton>
           <NeonButton tone="cyan" onClick={copyId}>
             <Copy className="size-3.5" aria-hidden="true" />
-            {copied ? 'Copiado' : 'Copiar ID'}
+            {copied ? (lang === 'es' ? 'Copiado' : 'Copied') : (lang === 'es' ? 'Copiar ID' : 'Copy ID')}
           </NeonButton>
         </>
       }
@@ -73,7 +78,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
                 <dd
                   className="break-all text-right font-semibold tabular-nums"
                   style={
-                    row.label === 'Categoría'
+                    row.value === event.category
                       ? { color: CATEGORIES[event.category].colorVar }
                       : undefined
                   }
@@ -83,7 +88,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
               </div>
             ))}
             <div className="flex items-center justify-between gap-4 text-xs">
-              <dt className="uppercase tracking-widest text-dim">Estado de proceso</dt>
+              <dt className="uppercase tracking-widest text-dim">{lang === 'es' ? 'Estado del proceso' : 'Process status'}</dt>
               <dd>
                 <span
                   className={cn(
@@ -91,7 +96,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
                     STATUS_BADGE[event.status],
                   )}
                 >
-                  {STATUS_LABEL[event.status]}
+                  {statusLabels[event.status]}
                 </span>
               </dd>
             </div>

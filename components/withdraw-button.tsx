@@ -1,5 +1,8 @@
+'use client'
+
 import { ArrowUpRight, Loader2 } from 'lucide-react'
 
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 
 interface WithdrawButtonProps {
@@ -13,6 +16,7 @@ interface WithdrawButtonProps {
 
 export function WithdrawButton({ onClick, disabled = false, loading = false, disabledReason, className }: WithdrawButtonProps) {
   const inactive = disabled || loading
+  const { lang } = useLanguage()
 
   return (
     <button
@@ -32,7 +36,7 @@ export function WithdrawButton({ onClick, disabled = false, loading = false, dis
       ) : (
         <ArrowUpRight className="size-3.5" aria-hidden="true" />
       )}
-      <span>Retirar</span>
+      <span>{lang === 'es' ? 'Retirar' : 'Withdraw'}</span>
     </button>
   )
 }

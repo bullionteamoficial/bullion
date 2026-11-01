@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { LogOut, Settings, ShieldCheck, User } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 
 interface UserMenuProps {
@@ -18,6 +19,10 @@ const ITEM_CLASS =
   'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-xs font-semibold tracking-wide transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]'
 
 export function UserMenu({ username, isAdmin, onOpenSettings, onLogout, className }: UserMenuProps) {
+  const { lang } = useLanguage()
+  const copy = lang === 'es'
+    ? { menu: 'Menú de usuario', signedIn: 'Sesión iniciada', settings: 'Configuración', admin: 'Panel Administrador', logout: 'Salir' }
+    : { menu: 'User menu', signedIn: 'Signed in', settings: 'Settings', admin: 'Admin Panel', logout: 'Log out' }
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -58,7 +63,7 @@ export function UserMenu({ username, isAdmin, onOpenSettings, onLogout, classNam
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label="Menú de usuario"
+        aria-label={copy.menu}
         className={cn(
           'flex size-11 items-center justify-center rounded-md border transition-colors',
           open
@@ -73,18 +78,18 @@ export function UserMenu({ username, isAdmin, onOpenSettings, onLogout, classNam
         <div
           id={menuId}
           role="menu"
-          aria-label="Menú de usuario"
+          aria-label={copy.menu}
           className="animate-fade absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-lg border border-white/15 bg-[#0b0d11] p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)]"
         >
           <div className="border-b border-white/10 px-3 pb-2.5 pt-2">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-dim">Sesión iniciada</p>
+            <p className="text-[9px] uppercase tracking-[0.2em] text-dim">{copy.signedIn}</p>
             <p className="mt-0.5 truncate text-xs font-semibold text-ink">{username}</p>
           </div>
 
           <div className="pt-1.5">
             <button type="button" role="menuitem" className={cn(ITEM_CLASS, 'text-ink')} onClick={() => run(onOpenSettings)}>
               <Settings className="size-4 text-dim" aria-hidden="true" />
-              Configuración
+              {copy.settings}
             </button>
             {isAdmin ? (
               <Link
@@ -94,12 +99,12 @@ export function UserMenu({ username, isAdmin, onOpenSettings, onLogout, classNam
                 onClick={() => setOpen(false)}
               >
                 <ShieldCheck className="size-4 text-gold" aria-hidden="true" />
-                Panel Administrador
+                {copy.admin}
               </Link>
             ) : null}
             <button type="button" role="menuitem" className={cn(ITEM_CLASS, 'text-neon-red')} onClick={() => run(onLogout)}>
               <LogOut className="size-4" aria-hidden="true" />
-              Salir
+              {copy.logout}
             </button>
           </div>
         </div>

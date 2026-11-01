@@ -1,3 +1,6 @@
+'use client'
+
+import { useLanguage } from '@/components/language-provider'
 import { Waveform } from '@/components/waveform'
 import { CATEGORIES } from '@/lib/simulation'
 import type { CategoryId, SimulationStatus, SpeedMultiplier } from '@/lib/types'
@@ -36,7 +39,11 @@ export function MiningCore({
   activeCategories,
   counts,
 }: MiningCoreProps) {
+  const { lang } = useLanguage()
   const running = status === 'running'
+  const statusCopy = lang === 'es'
+    ? { running: 'EN LÍNEA', paused: 'PAUSADO', idle: 'EN ESPERA' }
+    : STATUS_COPY
   const total = activeCategories.reduce((sum, id) => sum + (counts[id] ?? 0), 0)
 
   let cursor = 0
@@ -59,7 +66,7 @@ export function MiningCore({
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xs font-bold tracking-[0.26em] text-neon-cyan">BULLION MINING</h2>
           <p className="flex items-center gap-2 rounded-full border border-neon-cyan/30 px-3 py-1.5">
-            <span className="text-[11px] tracking-[0.16em] text-dim">POTENCIA</span>
+            <span className="text-[11px] tracking-[0.16em] text-dim">{lang === 'es' ? 'POTENCIA' : 'POWER'}</span>
             <span className="font-display text-base font-black leading-none tabular-nums text-neon-cyan">
               {powerLabel}
             </span>
@@ -136,7 +143,7 @@ export function MiningCore({
                 style={{ ['--led-color' as string]: STATUS_COLOR[status] }}
                 aria-hidden="true"
               />
-              {STATUS_COPY[status]}
+              {statusCopy[status]}
             </span>
           </div>
         </div>
@@ -204,10 +211,10 @@ export function MiningCore({
               </svg>
             ) : null}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[8px] uppercase tracking-[0.22em] text-dim sm:text-[9px]">Potencia</span>
+              <span className="text-[8px] uppercase tracking-[0.22em] text-dim sm:text-[9px]">{lang === 'es' ? 'Potencia' : 'Power'}</span>
               <span className="gold-metal font-display text-xl font-black leading-tight sm:text-3xl">{powerLabel}</span>
               <span className="text-[8px] font-bold tracking-[0.18em] sm:text-[10px]" style={{ color: STATUS_COLOR[status] }}>
-                {STATUS_COPY[status]}
+                {statusCopy[status]}
               </span>
             </div>
           </div>
@@ -235,7 +242,7 @@ export function MiningCore({
             <div className="mt-2.5 sm:mt-4">
               <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-dim sm:text-[10px]">
                 <span>
-                  Válidos <span className="font-semibold tabular-nums text-ink">{formatCount(validEvents)}</span>
+                  {lang === 'es' ? 'Válidos' : 'Valid'} <span className="font-semibold tabular-nums text-ink">{formatCount(validEvents)}</span>
                 </span>
                 <span className="font-semibold tabular-nums text-neon-green">{validRatio}%</span>
               </div>

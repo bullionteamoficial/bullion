@@ -1,6 +1,9 @@
+'use client'
+
 import { ArrowUpRight, Check, Eye } from 'lucide-react'
 import { memo } from 'react'
 
+import { useLanguage } from '@/components/language-provider'
 import { NeonButton } from '@/components/neon-button'
 import { CATEGORIES, formatAmount } from '@/lib/simulation'
 import type { SimEvent } from '@/lib/types'
@@ -19,6 +22,10 @@ export const EventCard = memo(function EventCard({
   onToggleReviewed,
   onWithdraw,
 }: EventCardProps) {
+  const { lang } = useLanguage()
+  const statusLabels = lang === 'es'
+    ? { QUEUED: 'EN COLA', PROCESSING: 'PROCESANDO', VERIFIED: 'VERIFICADO', REJECTED: 'RECHAZADO' }
+    : STATUS_LABEL
   const def = CATEGORIES[event.category]
 
   return (
@@ -42,7 +49,7 @@ export const EventCard = memo(function EventCard({
             STATUS_BADGE[event.status],
           )}
         >
-          {STATUS_LABEL[event.status]}
+          {statusLabels[event.status]}
         </span>
       </header>
 
@@ -52,13 +59,13 @@ export const EventCard = memo(function EventCard({
 
       <dl className="mt-2 grid grid-cols-2 gap-2 text-[10px] uppercase tracking-widest">
         <div>
-          <dt className="text-dim">Valor</dt>
+          <dt className="text-dim">{lang === 'es' ? 'Valor' : 'Value'}</dt>
           <dd className="mt-0.5 text-sm font-semibold normal-case tracking-normal text-ink">
             {formatUsd(event.value)}
           </dd>
         </div>
         <div>
-          <dt className="text-dim">Hora</dt>
+          <dt className="text-dim">{lang === 'es' ? 'Hora' : 'Time'}</dt>
           <dd className="mt-0.5 text-sm font-semibold normal-case tracking-normal tabular-nums text-ink">
             {formatTime(event.timestamp)}
           </dd>
@@ -68,17 +75,17 @@ export const EventCard = memo(function EventCard({
       <div className="mt-3 flex flex-wrap gap-2">
         <NeonButton tone="cyan" size="sm" onClick={() => onView(event.id)}>
           <Eye className="size-3.5" aria-hidden="true" />
-          Ver detalles
+          {lang === 'es' ? 'Ver detalles' : 'View details'}
         </NeonButton>
         {event.status === 'VERIFIED' ? (
           <NeonButton tone="green" size="sm" onClick={() => onWithdraw(event.id)}>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            RETIRAR
+            {lang === 'es' ? 'RETIRAR' : 'WITHDRAW'}
           </NeonButton>
         ) : (
           <NeonButton tone={event.reviewed ? 'green' : 'ghost'} size="sm" aria-pressed={event.reviewed} onClick={() => onToggleReviewed(event.id)}>
             <Check className="size-3.5" aria-hidden="true" />
-            {event.reviewed ? 'Revisado' : 'Marcar revisado'}
+            {event.reviewed ? (lang === 'es' ? 'Revisado' : 'Reviewed') : (lang === 'es' ? 'Marcar revisado' : 'Mark reviewed')}
           </NeonButton>
         )}
       </div>

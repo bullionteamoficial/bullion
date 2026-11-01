@@ -27,7 +27,7 @@ import { SimulationData } from '@/components/simulation-data'
 import { TerminalPanel } from '@/components/terminal-panel'
 import { ToastNotification } from '@/components/toast-notification'
 import { MiningCore } from '@/components/mining-core'
-import { REQUEST_NOTICES, UpgradeRequestModal } from '@/components/upgrade-request-modal'
+import { REQUEST_NOTICES, REQUEST_NOTICES_EN, UpgradeRequestModal } from '@/components/upgrade-request-modal'
 import { useSimulation } from '@/hooks/use-simulation'
 import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
 import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
@@ -92,9 +92,30 @@ export function Dashboard({
   const [withdrawAddress, setWithdrawAddress] = useState('')
   const [withdrawError, setWithdrawError] = useState('')
   const [withdrawSuccess, setWithdrawSuccess] = useState(false)
-  const { lang } = useLanguage()
+  const { lang, ready: languageReady } = useLanguage()
+  const copy = lang === 'es'
+    ? {
+        details: 'Detalles', configure: 'Configurar redes y potencia', network: 'red', networks: 'redes',
+        power: 'Potencia', metrics: 'Métricas', activeTime: 'Tiempo activo', operational: 'Operativo', paused: 'Pausado', idle: 'En espera',
+        totalHits: 'HITS totales', validHits: 'HITS válidos', validated: 'validados', processRate: 'Ritmo de proceso',
+        hitMonitor: 'Monitor de HITS', nodeStatus: 'Estado del nodo', license: 'Licencia', expires: 'Vence', none: 'Ninguna',
+        target: 'Objetivo HIT', withdrawalsUnavailable: 'Retiros no disponibles por ahora.', terminal: 'Terminal de proceso', lines: 'líneas',
+        history: 'Historial de HITS', events: 'eventos', resetTitle: 'Reiniciar sesión',
+        resetDescription: 'Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene.',
+        cancel: 'Cancelar', reset: 'Reiniciar', footer: 'historial de HITS',
+      }
+    : {
+        details: 'Details', configure: 'Configure networks and power', network: 'network', networks: 'networks',
+        power: 'Power', metrics: 'Metrics', activeTime: 'Active time', operational: 'Operational', paused: 'Paused', idle: 'Idle',
+        totalHits: 'Total HITS', validHits: 'Valid HITS', validated: 'validated', processRate: 'Process rate',
+        hitMonitor: 'HIT Monitor', nodeStatus: 'Node Status', license: 'License', expires: 'Expires', none: 'None',
+        target: 'HIT target', withdrawalsUnavailable: 'Withdrawals are currently unavailable.', terminal: 'Process Terminal', lines: 'lines',
+        history: 'HIT History', events: 'events', resetTitle: 'Reset session',
+        resetDescription: 'Counters, history, and the current session activity log will be cleared. Your settings will be preserved.',
+        cancel: 'Cancel', reset: 'Reset', footer: 'HITS history',
+      }
   const [lockedItem, setLockedItem] = useState<LockedItem | null>(null)
-  const notice = requestNotice ? REQUEST_NOTICES[requestNotice] : undefined
+  const notice = requestNotice ? (lang === 'es' ? REQUEST_NOTICES : REQUEST_NOTICES_EN)[requestNotice] : undefined
   const expiry = formatExpiry(access?.license_expires_at)
   const withdrawalCopy = lang === 'es'
     ? {
@@ -197,7 +218,7 @@ export function Dashboard({
     state.totalEvents > 0 ? Math.round((state.validEvents / state.totalEvents) * 100) : 0
 
   return (
-    <div className="dashboard-theme">
+    <div className={cn('dashboard-theme', !languageReady && 'invisible')}>
       <ToastNotification toast={state.toast} />
 
       <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
@@ -285,16 +306,16 @@ export function Dashboard({
         ) : null}
 
         <div className="flex flex-col border-b border-white/[0.07] sm:contents">
-          <h2 className="pb-2 text-[11px] uppercase tracking-[0.22em] text-dim sm:hidden">Detalles</h2>
+          <h2 className="pb-2 text-[11px] uppercase tracking-[0.22em] text-dim sm:hidden">{copy.details}</h2>
 
           <MobileDisclosure
-            title="Configurar redes y potencia"
-            summary={`${state.activeCategories.length} ${state.activeCategories.length === 1 ? 'red' : 'redes'} · ${state.speed === 1 ? '1x' : `x${state.speed}`}`}
+            title={copy.configure}
+            summary={state.activeCategories.length + ' ' + (state.activeCategories.length === 1 ? copy.network : copy.networks) + ' · ' + (state.speed === 1 ? '1x' : 'x' + state.speed)}
             mobileOnly
           >
             <div className="space-y-4">
               <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">Redes</p>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">{copy.networks}</p>
                 <CategorySelector
                   active={state.activeCategories}
                   allowed={permissions.categories}
@@ -303,7 +324,7 @@ export function Dashboard({
                 />
               </div>
               <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">Potencia</p>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">{copy.power}</p>
                 <SpeedSelector
                   speed={state.speed}
                   allowed={permissions.speeds}
@@ -314,20 +335,20 @@ export function Dashboard({
             </div>
           </MobileDisclosure>
 
-          <MobileDisclosure title="Métricas" summary={`${state.processRate.toFixed(2)} HITS/s`}>
-            <section aria-label="Métricas" className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+          <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>
+            <section aria-label={copy.metrics} className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
               <MetricCard
                 index={0}
-                label="Active time"
+                label={copy.activeTime}
                 value={formatClock(state.activeSeconds)}
-                hint={state.status === 'running' ? '● Operational' : state.status === 'paused' ? '● Paused' : '● Idle'}
+                hint={'● ' + (state.status === 'running' ? copy.operational : state.status === 'paused' ? copy.paused : copy.idle)}
                 icon={Clock}
                 accent="cyan"
                 led={led}
               />
               <MetricCard
                 index={1}
-                label="Total HITS"
+                label={copy.totalHits}
                 value={formatCount(state.totalEvents)}
                 hint="HIT stream"
                 icon={Activity}
@@ -335,15 +356,15 @@ export function Dashboard({
               />
               <MetricCard
                 index={2}
-                label="Valid HITS"
+                label={copy.validHits}
                 value={formatCount(state.validEvents)}
-                hint={`${validRatio}% validated`}
+                hint={validRatio + '% ' + copy.validated}
                 icon={CheckCircle2}
                 accent="green"
               />
               <MetricCard
                 index={3}
-                label="Process rate"
+                label={copy.processRate}
                 value={state.processRate.toFixed(2)}
                 hint="HITS / s"
                 icon={Gauge}
@@ -354,7 +375,7 @@ export function Dashboard({
           </MobileDisclosure>
 
           <div className="grid gap-0 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <MobileDisclosure title="Hit Monitor">
+            <MobileDisclosure title={copy.hitMonitor}>
               <ActivityMonitor
                 activeCategories={state.activeCategories}
                 monitorIds={state.monitorIds}
@@ -363,24 +384,24 @@ export function Dashboard({
                 onShowDetails={showLatestDetails}
               />
             </MobileDisclosure>
-            <MobileDisclosure title="Node Status">
+            <MobileDisclosure title={copy.nodeStatus}>
               <SimulationData status={state.status} speed={state.speed} hitCount={state.validEvents} />
             </MobileDisclosure>
           </div>
 
           {access ? (
-            <MobileDisclosure title="Licencia" summary={expiry ? `Vence ${expiry}` : undefined}>
+            <MobileDisclosure title={copy.license} summary={expiry ? copy.expires + ' ' + expiry : undefined}>
               <section
                 aria-label="Tu licencia"
                 className="dashboard-card glass-panel grid grid-cols-2 items-center gap-x-4 gap-y-1.5 px-3 py-2.5 text-[10px] uppercase tracking-widest text-dim sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:px-4 sm:py-3 sm:text-[11px]"
               >
-                <span className="col-span-2 sm:col-auto">Redes: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : 'Ninguna'}</span></span>
-                <span className="col-span-2 sm:col-auto">Potencias: <span className="text-ink">{permissions.speeds.map((p) => `x${p}`).join(' · ')}</span></span>
-                <span>Objetivo HIT: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
-                {expiry ? <span>Vence: <span className="text-ink">{expiry}</span></span> : null}
+                <span className="col-span-2 sm:col-auto">{copy.networks}: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : copy.none}</span></span>
+                <span className="col-span-2 sm:col-auto">{lang === 'es' ? 'Potencias' : 'Powers'}: <span className="text-ink">{permissions.speeds.map((power) => 'x' + power).join(' · ')}</span></span>
+                <span>{copy.target}: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
+                {expiry ? <span>{copy.expires}: <span className="text-ink">{expiry}</span></span> : null}
                 {!withdrawalsEnabled ? (
                   <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
-                    {access.withdrawals_note ?? 'Retiros no disponibles por ahora.'}
+                    {access.withdrawals_note ?? copy.withdrawalsUnavailable}
                   </span>
                 ) : null}
               </section>
@@ -388,7 +409,7 @@ export function Dashboard({
           ) : null}
 
           {showTerminal ? (
-            <MobileDisclosure title="Process Terminal" summary={`${state.terminal.length} líneas`}>
+            <MobileDisclosure title={copy.terminal} summary={state.terminal.length + ' ' + copy.lines}>
               <TerminalPanel lines={state.terminal} isRunning={sim.isRunning} />
             </MobileDisclosure>
           ) : null}
@@ -396,8 +417,8 @@ export function Dashboard({
           {showHistory ? (
             <div ref={historyRef} className="scroll-mt-4 sm:contents">
               <MobileDisclosure
-                title="Historial de HITS"
-                summary={`${state.events.length} eventos`}
+                title={copy.history}
+                summary={state.events.length + ' ' + copy.events}
                 open={historyOpen}
                 onOpenChange={setHistoryOpen}
               >
@@ -417,7 +438,7 @@ export function Dashboard({
         </div>
 
         <footer className="px-2 pb-2 text-center text-[10px] uppercase leading-relaxed tracking-widest text-dim">
-          Bullion Digital Activity Lab · HITS history {MAX_EVENTS_PERSISTED}
+          Bullion Digital Activity Lab · {copy.footer} {MAX_EVENTS_PERSISTED}
         </footer>
       </main>
 
@@ -500,6 +521,8 @@ export function Dashboard({
         recordingEnabled={recordingUserId !== null}
         recordingValue={state.recordingBaseValue}
         onRecordingValueChange={sim.setRecordingValue}
+        recordingSeconds={state.recordingBaseSeconds}
+        onRecordingTimeChange={sim.setRecordingTime}
         onClearData={() => {
           setSettingsOpen(false)
           onClearData()
@@ -509,13 +532,13 @@ export function Dashboard({
       <Modal
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
-        title="Reiniciar sesión"
-        description="Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene."
+        title={copy.resetTitle}
+        description={copy.resetDescription}
         accent="red"
         footer={
           <>
             <NeonButton tone="ghost" onClick={() => setConfirmReset(false)}>
-              Cancelar
+              {copy.cancel}
             </NeonButton>
             <NeonButton
               tone="red"
@@ -524,7 +547,7 @@ export function Dashboard({
                 setConfirmReset(false)
               }}
             >
-              Reiniciar
+              {copy.reset}
             </NeonButton>
           </>
         }

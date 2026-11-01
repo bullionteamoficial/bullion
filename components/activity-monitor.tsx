@@ -1,5 +1,8 @@
+'use client'
+
 import { Activity, Eye } from 'lucide-react'
 
+import { useLanguage } from '@/components/language-provider'
 import { NeonButton } from '@/components/neon-button'
 import { CATEGORIES } from '@/lib/simulation'
 import type { CategoryId, SimulationStatus } from '@/lib/types'
@@ -20,6 +23,7 @@ export function ActivityMonitor({
   status,
   onShowDetails,
 }: ActivityMonitorProps) {
+  const { lang } = useLanguage()
   const ledColor =
     status === 'running'
       ? 'var(--bullion-green)'
@@ -38,11 +42,11 @@ export function ActivityMonitor({
           className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-neon-cyan"
         >
           <Activity className="size-4" aria-hidden="true" />
-          HIT MONITOR
+          {lang === 'es' ? 'MONITOR DE HITS' : 'HIT MONITOR'}
         </h2>
         <NeonButton tone="cyan" size="sm" onClick={onShowDetails}>
           <Eye className="size-3.5" aria-hidden="true" />
-          Details
+          {lang === 'es' ? 'Detalles' : 'Details'}
         </NeonButton>
       </header>
 

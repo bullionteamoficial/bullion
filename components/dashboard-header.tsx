@@ -1,6 +1,9 @@
+'use client'
+
 import Link from 'next/link'
 import { Hexagon, LogOut, Settings, ShieldCheck, User, Volume2, VolumeX } from 'lucide-react'
 
+import { useLanguage } from '@/components/language-provider'
 import { CategorySelector } from '@/components/category-selector'
 import { NeonButton } from '@/components/neon-button'
 import { SpeedSelector } from '@/components/speed-selector'
@@ -43,6 +46,13 @@ export function DashboardHeader({
   onOpenSettings,
   onLogout,
 }: DashboardHeaderProps) {
+  const { lang } = useLanguage()
+  const copy = lang === 'es'
+    ? { disableSound: 'Desactivar sonido', enableSound: 'Activar sonido', sound: 'SONIDO', settings: 'Configuración', admin: 'Panel Administrador', logout: 'Salir', categories: 'Categorías', power: 'Potencia', online: 'SISTEMA ONLINE' }
+    : { disableSound: 'Disable sound', enableSound: 'Enable sound', sound: 'SOUND', settings: 'Settings', admin: 'Admin Panel', logout: 'Log out', categories: 'Categories', power: 'Power', online: 'SYSTEM ONLINE' }
+  const statusCopy = lang === 'es'
+    ? { running: 'EN LÍNEA', paused: 'PAUSADO', idle: 'EN ESPERA' }
+    : STATUS_COPY
   return (
     <>
     <header className="animate-enter relative z-30 flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#101014]/85 px-3 py-2.5 shadow-[0_10px_30px_-24px_rgba(214,175,98,0.35)] backdrop-blur-lg sm:hidden">
@@ -62,13 +72,13 @@ export function DashboardHeader({
             style={{ ['--led-color' as string]: STATUS_COLOR[status] }}
             aria-hidden="true"
           />
-          <span className="hidden min-[360px]:inline">{STATUS_COPY[status]}</span>
+          <span className="hidden min-[360px]:inline">{statusCopy[status]}</span>
         </p>
         <button
           type="button"
           onClick={onToggleSound}
           aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
+          aria-label={soundEnabled ? copy.disableSound : copy.enableSound}
           className={cn(
             'flex size-11 items-center justify-center rounded-md transition-colors',
             soundEnabled ? 'text-neon-cyan' : 'text-dim hover:text-ink',
@@ -105,7 +115,7 @@ export function DashboardHeader({
             type="button"
             onClick={onToggleSound}
             aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
+            aria-label={soundEnabled ? copy.disableSound : copy.enableSound}
             className={cn(
               'flex size-11 items-center justify-center gap-2 rounded-md border text-xs font-bold tracking-widest transition-all sm:size-auto sm:min-h-11 sm:px-3',
               soundEnabled
@@ -118,7 +128,7 @@ export function DashboardHeader({
             ) : (
               <VolumeX className="size-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">SONIDO {soundEnabled ? 'ON' : 'OFF'}</span>
+            <span className="hidden sm:inline">{copy.sound} {soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
 
           <div className="hidden min-h-11 min-w-0 items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs sm:flex">
@@ -130,16 +140,16 @@ export function DashboardHeader({
             tone="ghost"
             size="sm"
             onClick={onOpenSettings}
-            aria-label="Configuración"
+            aria-label={copy.settings}
             className="hidden px-3 sm:inline-flex"
           >
             <Settings className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Configuración</span>
+            <span className="hidden sm:inline">{copy.settings}</span>
           </NeonButton>
           {isAdmin ? (
             <Link
               href="/admin"
-              aria-label="Panel Administrador"
+              aria-label={copy.admin}
               className="hidden min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-dim transition-colors hover:border-gold/50 hover:text-gold sm:inline-flex sm:min-h-9"
             >
               <ShieldCheck className="size-4" aria-hidden="true" />
@@ -148,7 +158,7 @@ export function DashboardHeader({
           ) : null}
           <NeonButton tone="red" size="sm" onClick={onLogout} className="hidden sm:inline-flex">
             <LogOut className="size-4" aria-hidden="true" />
-            Salir
+            {copy.logout}
           </NeonButton>
         </div>
       </div>
@@ -165,7 +175,7 @@ export function DashboardHeader({
         </div>
 
         <div className="space-y-1.5 sm:space-y-2">
-          <p className="text-[10px] uppercase tracking-widest text-dim">Categorías</p>
+          <p className="text-[10px] uppercase tracking-widest text-dim">{copy.categories}</p>
           <CategorySelector
             active={activeCategories}
             allowed={permissions.categories}
@@ -176,10 +186,10 @@ export function DashboardHeader({
 
         <div className="space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] uppercase tracking-widest text-dim">Potencia</p>
+            <p className="text-[10px] uppercase tracking-widest text-dim">{copy.power}</p>
             <span className="flex items-center gap-1 rounded border border-neon-purple/40 bg-neon-purple/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-[#c27bff]">
               <ShieldCheck className="size-3" aria-hidden="true" />
-              SYSTEM ONLINE
+              {copy.online}
             </span>
           </div>
           <SpeedSelector
