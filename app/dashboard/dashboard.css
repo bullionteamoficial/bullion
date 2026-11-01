@@ -562,6 +562,183 @@
   isolation: isolate;
 }
 
+.dashboard-primary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dashboard-value {
+  order: 1;
+}
+
+.dashboard-core {
+  order: 2;
+}
+
+.dashboard-network-strip {
+  order: 3;
+}
+
+.dashboard-latest {
+  order: 4;
+}
+
+.dashboard-compact-stats {
+  order: 5;
+}
+
+@media (min-width: 640px) {
+  .dashboard-primary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .dashboard-core {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dashboard-latest {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .dashboard-network-strip,
+  .dashboard-compact-stats {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-primary-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(21rem, 0.65fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+  }
+
+  .dashboard-value {
+    display: none;
+  }
+
+  .dashboard-core {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-latest {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .dashboard-latest > .dashboard-hit-spotlight {
+    height: auto;
+  }
+
+  .dashboard-desktop-metrics {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .dashboard-desktop-metrics > section {
+    gap: 0.625rem;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card {
+    padding: 0.75rem;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card header {
+    min-width: 0;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card h3 {
+    min-width: 0;
+    font-size: 0.5625rem;
+    letter-spacing: 0.12em;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card h3 svg {
+    flex: none;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card > p:nth-of-type(1) {
+    margin-top: 0.625rem;
+    font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  }
+
+  .dashboard-desktop-metrics .dashboard-card > p:nth-of-type(2) {
+    font-size: 0.5625rem;
+  }
+
+  .mining-accumulated-summary {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .mining-core-ring {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .mining-core-total {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .mining-core-wave {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .mining-integrated-value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    min-height: 4.25rem;
+    column-gap: 1.5rem;
+  }
+
+  .mining-integrated-value .dashboard-value-heading {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .mining-integrated-value .dashboard-value-heading > div > p:last-child,
+  .mining-integrated-value .dashboard-value-heading > span {
+    display: none;
+  }
+
+  .mining-integrated-value .dashboard-value-amount {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.25rem;
+    font-size: clamp(1.55rem, 2.3vw, 2.35rem);
+  }
+
+  .mining-integrated-value .dashboard-value-confirmed {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-width: 10.5rem;
+    margin-top: 0;
+    border-top: 0;
+    border-left: 1px solid rgb(255 255 255 / 0.07);
+    padding-top: 0;
+    padding-left: 1.5rem;
+  }
+}
+
 .dashboard-card {
   --dashboard-border: color-mix(in oklab, var(--accent-glow, var(--bullion-cyan)) 16%, rgba(255, 255, 255, 0.05));
 }

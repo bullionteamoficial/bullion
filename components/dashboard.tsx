@@ -216,12 +216,50 @@ export function Dashboard({
     state.status === 'running' ? 'green' : state.status === 'paused' ? 'amber' : 'off'
   const validRatio =
     state.totalEvents > 0 ? Math.round((state.validEvents / state.totalEvents) * 100) : 0
+  const metricsGrid = (
+    <section aria-label={copy.metrics} className="grid grid-cols-2 gap-2 sm:gap-4">
+      <MetricCard
+        index={0}
+        label={copy.activeTime}
+        value={formatClock(state.activeSeconds)}
+        hint={'● ' + (state.status === 'running' ? copy.operational : state.status === 'paused' ? copy.paused : copy.idle)}
+        icon={Clock}
+        accent="cyan"
+        led={led}
+      />
+      <MetricCard
+        index={1}
+        label={copy.totalHits}
+        value={formatCount(state.totalEvents)}
+        hint="HIT stream"
+        icon={Activity}
+        accent="purple"
+      />
+      <MetricCard
+        index={2}
+        label={copy.validHits}
+        value={formatCount(state.validEvents)}
+        hint={validRatio + '% ' + copy.validated}
+        icon={CheckCircle2}
+        accent="green"
+      />
+      <MetricCard
+        index={3}
+        label={copy.processRate}
+        value={state.processRate.toFixed(2)}
+        hint="HITS / s"
+        icon={Gauge}
+        accent="amber"
+        led={led}
+      />
+    </section>
+  )
 
   return (
     <div className={cn('dashboard-theme', !languageReady && 'invisible')}>
       <ToastNotification toast={state.toast} />
 
-      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1500px] flex-col gap-3 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-4 sm:px-6 sm:pt-5 sm:pb-32">
         {notice ? (
           <p
             role="status"
@@ -253,23 +291,41 @@ export function Dashboard({
           onLogout={onLogout}
         />
 
-        <div className="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-stretch lg:gap-5">
-          <MiningCore
-            status={state.status}
-            speed={state.speed}
-            totalEvents={state.totalEvents}
-            validEvents={state.validEvents}
-            validRatio={validRatio}
-            activeCategories={state.activeCategories}
-            counts={state.categoryCounts}
-          />
+        <div className="dashboard-primary-grid min-w-0">
+          <div className="dashboard-core">
+            <MiningCore
+              status={state.status}
+              speed={state.speed}
+              totalEvents={state.totalEvents}
+              validEvents={state.validEvents}
+              validRatio={validRatio}
+              activeCategories={state.activeCategories}
+              counts={state.categoryCounts}
+              accumulatedValue={state.totalSimulatedValue}
+              latestEventId={latestHit?.id}
+            />
+          </div>
 
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="dashboard-value min-w-0">
             <AccumulatedHitValue
               value={state.totalSimulatedValue}
               validHits={state.validEvents}
               latestEventId={latestHit?.id}
             />
+          </div>
+
+          <div className="dashboard-network-strip min-w-0">
+            <NetworkPowerStrip
+              allowedCategories={permissions.categories}
+              activeCategories={state.activeCategories}
+              allowedSpeeds={permissions.speeds}
+              speed={state.speed}
+              onToggleCategory={sim.toggleCategory}
+              onSpeedChange={sim.setSpeed}
+            />
+          </div>
+
+          <div className="dashboard-latest min-w-0">
             <LatestHit
               event={latestHit}
               withdrawalsEnabled={withdrawalsEnabled}
@@ -279,18 +335,14 @@ export function Dashboard({
               onWithdraw={requestWithdrawal}
             />
           </div>
-        </div>
 
-        <div className="flex flex-col gap-3 sm:contents">
-          <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
-          <NetworkPowerStrip
-            allowedCategories={permissions.categories}
-            activeCategories={state.activeCategories}
-            allowedSpeeds={permissions.speeds}
-            speed={state.speed}
-            onToggleCategory={sim.toggleCategory}
-            onSpeedChange={sim.setSpeed}
-          />
+          <div className="dashboard-desktop-metrics hidden min-w-0 lg:block">
+            {metricsGrid}
+          </div>
+
+          <div className="dashboard-compact-stats min-w-0">
+            <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
+          </div>
         </div>
 
         {showHistory ? (
@@ -335,44 +387,11 @@ export function Dashboard({
             </div>
           </MobileDisclosure>
 
-          <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>
-            <section aria-label={copy.metrics} className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-              <MetricCard
-                index={0}
-                label={copy.activeTime}
-                value={formatClock(state.activeSeconds)}
-                hint={'● ' + (state.status === 'running' ? copy.operational : state.status === 'paused' ? copy.paused : copy.idle)}
-                icon={Clock}
-                accent="cyan"
-                led={led}
-              />
-              <MetricCard
-                index={1}
-                label={copy.totalHits}
-                value={formatCount(state.totalEvents)}
-                hint="HIT stream"
-                icon={Activity}
-                accent="purple"
-              />
-              <MetricCard
-                index={2}
-                label={copy.validHits}
-                value={formatCount(state.validEvents)}
-                hint={validRatio + '% ' + copy.validated}
-                icon={CheckCircle2}
-                accent="green"
-              />
-              <MetricCard
-                index={3}
-                label={copy.processRate}
-                value={state.processRate.toFixed(2)}
-                hint="HITS / s"
-                icon={Gauge}
-                accent="amber"
-                led={led}
-              />
-            </section>
-          </MobileDisclosure>
+          <div className="lg:hidden">
+            <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>
+              {metricsGrid}
+            </MobileDisclosure>
+          </div>
 
           <div className="grid gap-0 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
             <MobileDisclosure title={copy.hitMonitor}>

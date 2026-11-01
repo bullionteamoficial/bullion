@@ -4,18 +4,21 @@ import { TrendingUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useLanguage } from '@/components/language-provider'
-import { formatUsd } from '@/lib/utils'
+import { cn, formatUsd } from '@/lib/utils'
 
 interface AccumulatedHitValueProps {
   value: number
   validHits: number
   latestEventId?: string
+  variant?: 'standalone' | 'integrated'
 }
 
 const VALUE_ANIMATION_MS = 900
 
-export function AccumulatedHitValue({ value, validHits, latestEventId }: AccumulatedHitValueProps) {
+export function AccumulatedHitValue({ value, validHits, latestEventId, variant = 'standalone' }: AccumulatedHitValueProps) {
   const { lang } = useLanguage()
+  const integrated = variant === 'integrated'
+  const titleId = integrated ? 'integrated-accumulated-value-title' : 'accumulated-value-title'
   const previousValue = useRef(value)
   const animationFrame = useRef<number | null>(null)
   const [displayedValue, setDisplayedValue] = useState(value)
@@ -48,33 +51,38 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
 
   return (
     <section
-      aria-labelledby="accumulated-value-title"
-      className="dashboard-value-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 lg:flex lg:h-full lg:flex-col lg:justify-center [--panel-accent:var(--bullion-gold)]"
+      aria-labelledby={titleId}
+      className={cn(
+        'dashboard-value-spotlight relative isolate overflow-hidden [--panel-accent:var(--bullion-gold)]',
+        integrated
+          ? 'mining-integrated-value rounded-xl border border-gold/15 bg-black/25 px-3.5 py-2.5'
+          : 'dashboard-card glass-panel px-3.5 py-3 sm:h-full sm:px-4 sm:py-4',
+      )}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_20%,rgba(227,189,98,0.15),transparent_48%)]" aria-hidden="true" />
       <span key={latestEventId ?? 'initial'} className="animate-total-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div className="relative flex items-start justify-between gap-4">
-        <div>
-          <p id="accumulated-value-title" className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80 sm:text-[11px]">
+      <div className="dashboard-value-heading relative flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p id={titleId} className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold/80 sm:text-[10px]">
             {lang === 'es' ? 'Valor acumulado' : 'Accumulated value'}
           </p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-dim">{lang === 'es' ? 'HITS validados' : 'Validated HITS'}</p>
+          <p className="mt-0.5 hidden text-[9px] uppercase tracking-[0.14em] text-dim sm:block">{lang === 'es' ? 'HITS validados' : 'Validated HITS'}</p>
         </div>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.07] text-gold shadow-[0_0_24px_rgba(227,189,98,0.08)]">
-          <TrendingUp className="size-4" aria-hidden="true" />
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-gold/20 bg-gold/[0.05] text-gold sm:size-8">
+          <TrendingUp className="size-3.5" aria-hidden="true" />
         </span>
       </div>
 
       <p
         key={latestEventId ?? 'initial'}
-        className="animate-accumulated-value relative mt-4 truncate font-display text-[clamp(2.35rem,11vw,4.75rem)] font-black leading-[0.88] tracking-[-0.055em] tabular-nums text-ink lg:mt-6"
+        className="dashboard-value-amount animate-accumulated-value relative mt-2 truncate font-display text-[clamp(1.55rem,7vw,3rem)] font-black leading-none tracking-[-0.045em] tabular-nums text-ink sm:mt-3 lg:text-[2.15rem]"
       >
         <span className="gold-metal" aria-hidden="true">{formatUsd(displayedValue)}</span>
         <span className="sr-only" aria-live="polite">{lang === 'es' ? 'Valor acumulado' : 'Accumulated value'} {formatUsd(value)}</span>
       </p>
 
-      <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3 lg:mt-5">
+      <div className="dashboard-value-confirmed relative mt-2.5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-2 sm:mt-3 sm:pt-2.5">
         <span className="text-[10px] uppercase tracking-[0.16em] text-dim">{lang === 'es' ? 'Confirmados' : 'Confirmed'}</span>
         <span className="font-display text-sm font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
       </div>
