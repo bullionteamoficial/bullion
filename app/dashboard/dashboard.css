@@ -619,7 +619,53 @@
 
 @media (min-width: 1024px) {
   .dashboard-primary-grid {
-    grid-template-columns: minmax(0, 1.42fr) minmax(18rem, 0.58fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(20rem, 0.68fr);
+    grid-template-rows: auto auto;
+  }
+
+  .dashboard-value {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .dashboard-core {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dashboard-latest {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .dashboard-value-spotlight {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.55fr) minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 4.5rem;
+    max-height: 5.25rem;
+    column-gap: 1.5rem;
+  }
+
+  .dashboard-value-heading {
+    min-width: 0;
+  }
+
+  .dashboard-value-heading > span {
+    display: none;
+  }
+
+  .dashboard-value-amount {
+    margin-top: 0;
+  }
+
+  .dashboard-value-confirmed {
+    min-width: 10.5rem;
+    margin-top: 0;
+    border-top: 0;
+    border-left: 1px solid rgb(255 255 255 / 0.07);
+    padding-top: 0;
+    padding-left: 1.5rem;
   }
 }
 

@@ -54,7 +54,7 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_20%,rgba(227,189,98,0.15),transparent_48%)]" aria-hidden="true" />
       <span key={latestEventId ?? 'initial'} className="animate-total-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div className="relative flex items-center justify-between gap-3">
+      <div className="dashboard-value-heading relative flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p id="accumulated-value-title" className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold/80 sm:text-[10px]">
             {lang === 'es' ? 'Valor acumulado' : 'Accumulated value'}
@@ -68,13 +68,13 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
 
       <p
         key={latestEventId ?? 'initial'}
-        className="animate-accumulated-value relative mt-2 truncate font-display text-[clamp(1.55rem,7vw,3rem)] font-black leading-none tracking-[-0.045em] tabular-nums text-ink sm:mt-3 lg:text-[2.35rem]"
+        className="dashboard-value-amount animate-accumulated-value relative mt-2 truncate font-display text-[clamp(1.55rem,7vw,3rem)] font-black leading-none tracking-[-0.045em] tabular-nums text-ink sm:mt-3 lg:text-[2.15rem]"
       >
         <span className="gold-metal" aria-hidden="true">{formatUsd(displayedValue)}</span>
         <span className="sr-only" aria-live="polite">{lang === 'es' ? 'Valor acumulado' : 'Accumulated value'} {formatUsd(value)}</span>
       </p>
 
-      <div className="relative mt-2.5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-2 sm:mt-3 sm:pt-2.5">
+      <div className="dashboard-value-confirmed relative mt-2.5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-2 sm:mt-3 sm:pt-2.5">
         <span className="text-[10px] uppercase tracking-[0.16em] text-dim">{lang === 'es' ? 'Confirmados' : 'Confirmed'}</span>
         <span className="font-display text-sm font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
       </div>
