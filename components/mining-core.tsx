@@ -157,7 +157,7 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-5 sm:p-4 lg:h-full lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:grid-rows-[10.5rem_minmax(7.5rem,1fr)] lg:items-stretch lg:gap-x-5 lg:gap-y-4 lg:px-5 lg:py-4">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-5 sm:p-4 lg:h-full lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:grid-rows-[10.5rem_7.5rem] lg:items-stretch lg:gap-x-5 lg:gap-y-4 lg:px-5 lg:py-4">
           <div className="relative size-[7.25rem] shrink-0 sm:size-36 lg:size-[10.5rem]">
             {running ? (
               <span
