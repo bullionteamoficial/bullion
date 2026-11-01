@@ -57,7 +57,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
   return (
     <section
       aria-label={lang === 'es' ? 'Último HIT' : 'Latest HIT'}
-      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:px-5 sm:py-5 lg:flex lg:h-full lg:flex-col lg:justify-center [--panel-accent:var(--bullion-gold)]"
+      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:h-full sm:px-4 sm:py-4 [--panel-accent:var(--bullion-gold)]"
     >
       <div className="relative flex min-h-6 items-center justify-between gap-3 pb-2">
         <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80 sm:text-[11px]">{lang === 'es' ? 'Último HIT' : 'Latest HIT'}</h2>
@@ -79,7 +79,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
           <p className="text-xs text-dim">{lang === 'es' ? 'Pulsa Iniciar para comenzar el proceso.' : 'Press Start to begin the process.'}</p>
         </div>
       ) : (
-        <div key={event.id} className={cn('relative pt-2 lg:pt-4', notice && 'animate-hit-premium')}>
+        <div key={event.id} className={cn('relative pt-2', notice && 'animate-hit-premium')}>
           {notice ? (
             <span
               key={notice.key}
@@ -108,12 +108,12 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
             </span>
           </div>
 
-          <div className="relative mt-4 flex items-end justify-between gap-3 lg:mt-6">
+          <div className="relative mt-3 flex items-end justify-between gap-3 sm:mt-4">
             <div className="min-w-0">
               <p className="mb-1 text-[9px] uppercase tracking-[0.18em] text-dim">{lang === 'es' ? 'Valor verificado' : 'Verified value'}</p>
               <p
                 key={event.id}
-                className="animate-value-flash gold-metal min-w-0 truncate font-display text-[clamp(2.15rem,9vw,3.6rem)] font-black leading-none tracking-[-0.045em] tabular-nums"
+                className="animate-value-flash gold-metal min-w-0 truncate font-display text-[clamp(1.85rem,8vw,2.8rem)] font-black leading-none tracking-[-0.04em] tabular-nums"
               >
                 {formatUsd(event.value)}
               </p>
@@ -124,7 +124,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
             </div>
           </div>
 
-          <div className="relative mt-4 flex gap-2 lg:mt-5">
+          <div className="relative mt-3 flex gap-2 sm:mt-4">
             <button
               type="button"
               onClick={() => onView(event.id)}

@@ -562,6 +562,67 @@
   isolation: isolate;
 }
 
+.dashboard-primary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dashboard-value {
+  order: 1;
+}
+
+.dashboard-core {
+  order: 2;
+}
+
+.dashboard-network-strip {
+  order: 3;
+}
+
+.dashboard-latest {
+  order: 4;
+}
+
+.dashboard-compact-stats {
+  order: 5;
+}
+
+@media (min-width: 640px) {
+  .dashboard-primary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .dashboard-core {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dashboard-latest {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .dashboard-network-strip,
+  .dashboard-compact-stats {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-primary-grid {
+    grid-template-columns: minmax(0, 1.42fr) minmax(18rem, 0.58fr);
+  }
+}
+
 .dashboard-card {
   --dashboard-border: color-mix(in oklab, var(--accent-glow, var(--bullion-cyan)) 16%, rgba(255, 255, 255, 0.05));
 }

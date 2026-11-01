@@ -221,7 +221,7 @@ export function Dashboard({
     <div className={cn('dashboard-theme', !languageReady && 'invisible')}>
       <ToastNotification toast={state.toast} />
 
-      <main className="dashboard-shell mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-32">
+      <main className="dashboard-shell mx-auto flex w-full max-w-[1240px] flex-col gap-3 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[375px]:px-4 sm:gap-4 sm:px-6 sm:pt-5 sm:pb-32">
         {notice ? (
           <p
             role="status"
@@ -253,23 +253,39 @@ export function Dashboard({
           onLogout={onLogout}
         />
 
-        <div className="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-stretch lg:gap-5">
-          <MiningCore
-            status={state.status}
-            speed={state.speed}
-            totalEvents={state.totalEvents}
-            validEvents={state.validEvents}
-            validRatio={validRatio}
-            activeCategories={state.activeCategories}
-            counts={state.categoryCounts}
-          />
+        <div className="dashboard-primary-grid min-w-0">
+          <div className="dashboard-core">
+            <MiningCore
+              status={state.status}
+              speed={state.speed}
+              totalEvents={state.totalEvents}
+              validEvents={state.validEvents}
+              validRatio={validRatio}
+              activeCategories={state.activeCategories}
+              counts={state.categoryCounts}
+            />
+          </div>
 
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="dashboard-value min-w-0">
             <AccumulatedHitValue
               value={state.totalSimulatedValue}
               validHits={state.validEvents}
               latestEventId={latestHit?.id}
             />
+          </div>
+
+          <div className="dashboard-network-strip min-w-0">
+            <NetworkPowerStrip
+              allowedCategories={permissions.categories}
+              activeCategories={state.activeCategories}
+              allowedSpeeds={permissions.speeds}
+              speed={state.speed}
+              onToggleCategory={sim.toggleCategory}
+              onSpeedChange={sim.setSpeed}
+            />
+          </div>
+
+          <div className="dashboard-latest min-w-0">
             <LatestHit
               event={latestHit}
               withdrawalsEnabled={withdrawalsEnabled}
@@ -279,18 +295,10 @@ export function Dashboard({
               onWithdraw={requestWithdrawal}
             />
           </div>
-        </div>
 
-        <div className="flex flex-col gap-3 sm:contents">
-          <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
-          <NetworkPowerStrip
-            allowedCategories={permissions.categories}
-            activeCategories={state.activeCategories}
-            allowedSpeeds={permissions.speeds}
-            speed={state.speed}
-            onToggleCategory={sim.toggleCategory}
-            onSpeedChange={sim.setSpeed}
-          />
+          <div className="dashboard-compact-stats min-w-0">
+            <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
+          </div>
         </div>
 
         {showHistory ? (
