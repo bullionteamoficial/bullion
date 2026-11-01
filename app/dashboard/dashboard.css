@@ -620,7 +620,7 @@
 @media (min-width: 1024px) {
   .dashboard-primary-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(21rem, 0.65fr);
-    grid-template-rows: auto;
+    grid-template-rows: auto auto;
     align-items: start;
   }
 
@@ -630,7 +630,7 @@
 
   .dashboard-core {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 2;
   }
 
   .dashboard-latest {
@@ -641,6 +641,43 @@
 
   .dashboard-latest > .dashboard-hit-spotlight {
     height: auto;
+  }
+
+  .dashboard-desktop-metrics {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .dashboard-desktop-metrics > section {
+    gap: 0.625rem;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card {
+    padding: 0.75rem;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card header {
+    min-width: 0;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card h3 {
+    min-width: 0;
+    font-size: 0.5625rem;
+    letter-spacing: 0.12em;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card h3 svg {
+    flex: none;
+  }
+
+  .dashboard-desktop-metrics .dashboard-card > p:nth-of-type(1) {
+    margin-top: 0.625rem;
+    font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  }
+
+  .dashboard-desktop-metrics .dashboard-card > p:nth-of-type(2) {
+    font-size: 0.5625rem;
   }
 
   .mining-accumulated-summary {

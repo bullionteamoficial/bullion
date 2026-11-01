@@ -216,6 +216,44 @@ export function Dashboard({
     state.status === 'running' ? 'green' : state.status === 'paused' ? 'amber' : 'off'
   const validRatio =
     state.totalEvents > 0 ? Math.round((state.validEvents / state.totalEvents) * 100) : 0
+  const metricsGrid = (
+    <section aria-label={copy.metrics} className="grid grid-cols-2 gap-2 sm:gap-4">
+      <MetricCard
+        index={0}
+        label={copy.activeTime}
+        value={formatClock(state.activeSeconds)}
+        hint={'● ' + (state.status === 'running' ? copy.operational : state.status === 'paused' ? copy.paused : copy.idle)}
+        icon={Clock}
+        accent="cyan"
+        led={led}
+      />
+      <MetricCard
+        index={1}
+        label={copy.totalHits}
+        value={formatCount(state.totalEvents)}
+        hint="HIT stream"
+        icon={Activity}
+        accent="purple"
+      />
+      <MetricCard
+        index={2}
+        label={copy.validHits}
+        value={formatCount(state.validEvents)}
+        hint={validRatio + '% ' + copy.validated}
+        icon={CheckCircle2}
+        accent="green"
+      />
+      <MetricCard
+        index={3}
+        label={copy.processRate}
+        value={state.processRate.toFixed(2)}
+        hint="HITS / s"
+        icon={Gauge}
+        accent="amber"
+        led={led}
+      />
+    </section>
+  )
 
   return (
     <div className={cn('dashboard-theme', !languageReady && 'invisible')}>
@@ -298,6 +336,10 @@ export function Dashboard({
             />
           </div>
 
+          <div className="dashboard-desktop-metrics hidden min-w-0 lg:block">
+            {metricsGrid}
+          </div>
+
           <div className="dashboard-compact-stats min-w-0">
             <CompactStats validEvents={state.validEvents} activeSeconds={state.activeSeconds} />
           </div>
@@ -345,44 +387,11 @@ export function Dashboard({
             </div>
           </MobileDisclosure>
 
-          <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>
-            <section aria-label={copy.metrics} className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-              <MetricCard
-                index={0}
-                label={copy.activeTime}
-                value={formatClock(state.activeSeconds)}
-                hint={'● ' + (state.status === 'running' ? copy.operational : state.status === 'paused' ? copy.paused : copy.idle)}
-                icon={Clock}
-                accent="cyan"
-                led={led}
-              />
-              <MetricCard
-                index={1}
-                label={copy.totalHits}
-                value={formatCount(state.totalEvents)}
-                hint="HIT stream"
-                icon={Activity}
-                accent="purple"
-              />
-              <MetricCard
-                index={2}
-                label={copy.validHits}
-                value={formatCount(state.validEvents)}
-                hint={validRatio + '% ' + copy.validated}
-                icon={CheckCircle2}
-                accent="green"
-              />
-              <MetricCard
-                index={3}
-                label={copy.processRate}
-                value={state.processRate.toFixed(2)}
-                hint="HITS / s"
-                icon={Gauge}
-                accent="amber"
-                led={led}
-              />
-            </section>
-          </MobileDisclosure>
+          <div className="lg:hidden">
+            <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>
+              {metricsGrid}
+            </MobileDisclosure>
+          </div>
 
           <div className="grid gap-0 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
             <MobileDisclosure title={copy.hitMonitor}>
