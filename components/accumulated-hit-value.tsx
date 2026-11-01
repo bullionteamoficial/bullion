@@ -4,18 +4,21 @@ import { TrendingUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useLanguage } from '@/components/language-provider'
-import { formatUsd } from '@/lib/utils'
+import { cn, formatUsd } from '@/lib/utils'
 
 interface AccumulatedHitValueProps {
   value: number
   validHits: number
   latestEventId?: string
+  variant?: 'standalone' | 'integrated'
 }
 
 const VALUE_ANIMATION_MS = 900
 
-export function AccumulatedHitValue({ value, validHits, latestEventId }: AccumulatedHitValueProps) {
+export function AccumulatedHitValue({ value, validHits, latestEventId, variant = 'standalone' }: AccumulatedHitValueProps) {
   const { lang } = useLanguage()
+  const integrated = variant === 'integrated'
+  const titleId = integrated ? 'integrated-accumulated-value-title' : 'accumulated-value-title'
   const previousValue = useRef(value)
   const animationFrame = useRef<number | null>(null)
   const [displayedValue, setDisplayedValue] = useState(value)
@@ -48,15 +51,20 @@ export function AccumulatedHitValue({ value, validHits, latestEventId }: Accumul
 
   return (
     <section
-      aria-labelledby="accumulated-value-title"
-      className="dashboard-value-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-3.5 py-3 sm:h-full sm:px-4 sm:py-4 [--panel-accent:var(--bullion-gold)]"
+      aria-labelledby={titleId}
+      className={cn(
+        'dashboard-value-spotlight relative isolate overflow-hidden [--panel-accent:var(--bullion-gold)]',
+        integrated
+          ? 'mining-integrated-value rounded-xl border border-gold/15 bg-black/25 px-3.5 py-2.5'
+          : 'dashboard-card glass-panel px-3.5 py-3 sm:h-full sm:px-4 sm:py-4',
+      )}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_20%,rgba(227,189,98,0.15),transparent_48%)]" aria-hidden="true" />
       <span key={latestEventId ?? 'initial'} className="animate-total-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
 
       <div className="dashboard-value-heading relative flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p id="accumulated-value-title" className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold/80 sm:text-[10px]">
+          <p id={titleId} className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold/80 sm:text-[10px]">
             {lang === 'es' ? 'Valor acumulado' : 'Accumulated value'}
           </p>
           <p className="mt-0.5 hidden text-[9px] uppercase tracking-[0.14em] text-dim sm:block">{lang === 'es' ? 'HITS validados' : 'Validated HITS'}</p>

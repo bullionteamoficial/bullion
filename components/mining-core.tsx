@@ -1,5 +1,6 @@
 'use client'
 
+import { AccumulatedHitValue } from '@/components/accumulated-hit-value'
 import { useLanguage } from '@/components/language-provider'
 import { Waveform } from '@/components/waveform'
 import { CATEGORIES } from '@/lib/simulation'
@@ -14,6 +15,8 @@ interface MiningCoreProps {
   validRatio: number
   activeCategories: CategoryId[]
   counts: Record<CategoryId, number>
+  accumulatedValue: number
+  latestEventId?: string
 }
 
 export const STATUS_COPY: Record<SimulationStatus, string> = {
@@ -38,6 +41,8 @@ export function MiningCore({
   validRatio,
   activeCategories,
   counts,
+  accumulatedValue,
+  latestEventId,
 }: MiningCoreProps) {
   const { lang } = useLanguage()
   const running = status === 'running'
@@ -157,8 +162,17 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-5 sm:p-4 lg:h-full lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:grid-rows-[10.5rem_7.5rem] lg:items-stretch lg:gap-x-5 lg:gap-y-4 lg:px-5 lg:py-4">
-          <div className="relative size-[7.25rem] shrink-0 sm:size-36 lg:size-[10.5rem]">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-5 sm:p-4 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:grid-rows-[auto_10.5rem_7.5rem] lg:items-stretch lg:gap-x-5 lg:gap-y-4 lg:px-5 lg:py-4">
+          <div className="mining-accumulated-summary hidden lg:col-span-2 lg:block">
+            <AccumulatedHitValue
+              value={accumulatedValue}
+              validHits={validEvents}
+              latestEventId={latestEventId}
+              variant="integrated"
+            />
+          </div>
+
+          <div className="mining-core-ring relative size-[7.25rem] shrink-0 sm:size-36 lg:size-[10.5rem]">
             {running ? (
               <span
                 className="core-aura absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.28),transparent_68%)]"
@@ -219,7 +233,7 @@ export function MiningCore({
             </div>
           </div>
 
-          <div className="min-w-0 lg:flex lg:h-full lg:flex-col lg:justify-center lg:border-l lg:border-white/[0.07] lg:pl-5">
+          <div className="mining-core-total min-w-0 lg:flex lg:h-full lg:flex-col lg:justify-center lg:border-l lg:border-white/[0.07] lg:pl-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-neon-cyan sm:text-xs">
                 BULLION MINING
@@ -284,7 +298,7 @@ export function MiningCore({
             ) : null}
           </div>
 
-          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:m-0 lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
+          <div className="mining-core-wave col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:m-0 lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
             <Waveform status={status} speed={speed} className="h-14 w-full lg:h-full lg:min-h-28" />
           </div>
         </div>

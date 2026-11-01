@@ -263,6 +263,8 @@ export function Dashboard({
               validRatio={validRatio}
               activeCategories={state.activeCategories}
               counts={state.categoryCounts}
+              accumulatedValue={state.totalSimulatedValue}
+              latestEventId={latestHit?.id}
             />
           </div>
 
