@@ -8,14 +8,12 @@ import { useLanguage } from '@/components/language-provider'
 
 import { ActivityMonitor } from '@/components/activity-monitor'
 import { AccumulatedHitValue } from '@/components/accumulated-hit-value'
-import { CategorySelector } from '@/components/category-selector'
 import { CompactStats } from '@/components/compact-stats'
 import { DashboardHeader } from '@/components/dashboard-header'
 import { LatestHit } from '@/components/latest-hit'
 import { MobileDisclosure } from '@/components/mobile-disclosure'
 import { NetworkPowerStrip } from '@/components/network-power-strip'
 import { RecentHits } from '@/components/recent-hits'
-import { SpeedSelector } from '@/components/speed-selector'
 import { EventDetailModal } from '@/components/event-detail-modal'
 import { EventHistory } from '@/components/event-history'
 import { MetricCard, type LedState } from '@/components/metric-card'
@@ -322,6 +320,7 @@ export function Dashboard({
               speed={state.speed}
               onToggleCategory={sim.toggleCategory}
               onSpeedChange={sim.setSpeed}
+              onRequestLocked={setLockedItem}
             />
           </div>
 
@@ -359,33 +358,6 @@ export function Dashboard({
 
         <div className="flex flex-col border-b border-white/[0.07] sm:contents">
           <h2 className="pb-2 text-[11px] uppercase tracking-[0.22em] text-dim sm:hidden">{copy.details}</h2>
-
-          <MobileDisclosure
-            title={copy.configure}
-            summary={state.activeCategories.length + ' ' + (state.activeCategories.length === 1 ? copy.network : copy.networks) + ' · ' + (state.speed === 1 ? '1x' : 'x' + state.speed)}
-            mobileOnly
-          >
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">{copy.networks}</p>
-                <CategorySelector
-                  active={state.activeCategories}
-                  allowed={permissions.categories}
-                  onToggle={sim.toggleCategory}
-                  onRequestLocked={setLockedItem}
-                />
-              </div>
-              <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-dim">{copy.power}</p>
-                <SpeedSelector
-                  speed={state.speed}
-                  allowed={permissions.speeds}
-                  onChange={sim.setSpeed}
-                  onRequestLocked={setLockedItem}
-                />
-              </div>
-            </div>
-          </MobileDisclosure>
 
           <div className="lg:hidden">
             <MobileDisclosure title={copy.metrics} summary={state.processRate.toFixed(2) + ' HITS/s'}>

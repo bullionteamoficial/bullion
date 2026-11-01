@@ -70,15 +70,24 @@ export function MiningCore({
       <section aria-label="BULLION MINING" className="animate-enter sm:hidden">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xs font-bold tracking-[0.26em] text-neon-cyan">BULLION MINING</h2>
-          <p className="flex items-center gap-2 rounded-full border border-neon-cyan/30 px-3 py-1.5">
-            <span className="text-[11px] tracking-[0.16em] text-dim">{lang === 'es' ? 'POTENCIA' : 'POWER'}</span>
-            <span className="font-display text-base font-black leading-none tabular-nums text-neon-cyan">
+          <p className="flex items-center gap-2 rounded-full border border-neon-cyan/30 px-2.5 py-1">
+            <span className="text-[10px] tracking-[0.16em] text-dim">{lang === 'es' ? 'POTENCIA' : 'POWER'}</span>
+            <span className="font-display text-sm font-black leading-none tabular-nums text-neon-cyan">
               {powerLabel}
             </span>
           </p>
         </div>
 
-        <div className="relative mx-auto mt-3 aspect-square w-[min(48vw,10.5rem)]">
+        <div className="mt-2">
+          <AccumulatedHitValue
+            value={accumulatedValue}
+            validHits={validEvents}
+            latestEventId={latestEventId}
+            variant="compact"
+          />
+        </div>
+
+        <div className="relative mx-auto mt-3 aspect-square w-[min(46vw,9.75rem)]">
           {running ? (
             <span
               className="core-aura absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.14),transparent_68%)]"
@@ -153,8 +162,8 @@ export function MiningCore({
           </div>
         </div>
 
-        <div className="mt-2 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
-          <Waveform status={status} speed={speed} quiet className="h-6 w-full" />
+        <div className="mt-1.5 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
+          <Waveform status={status} speed={speed} quiet className="h-5 w-full" />
         </div>
       </section>
 

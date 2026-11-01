@@ -570,6 +570,7 @@
 
 .dashboard-value {
   order: 1;
+  display: none;
 }
 
 .dashboard-core {
@@ -602,6 +603,7 @@
   }
 
   .dashboard-value {
+    display: block;
     grid-column: 2;
     grid-row: 1;
   }
