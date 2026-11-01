@@ -1,5 +1,8 @@
+'use client'
+
 import { Download, ListChecks } from 'lucide-react'
 
+import { useLanguage } from '@/components/language-provider'
 import { EventCard } from '@/components/event-card'
 import { NeonButton } from '@/components/neon-button'
 import type { SimEvent } from '@/lib/types'
@@ -26,6 +29,7 @@ export function EventHistory({
   onExportJson,
   onExportCsv,
 }: EventHistoryProps) {
+  const { lang } = useLanguage()
   return (
     <section
       aria-labelledby="hits-title"
@@ -41,14 +45,14 @@ export function EventHistory({
             {'$ ./HITS.LOG'}
           </h2>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-dim">
-            HIT LOG · {totalEvents} TOTAL · {events.length} HISTORY
+            {lang === 'es' ? `REGISTRO HIT · ${totalEvents} TOTAL · ${events.length} HISTORIAL` : `HIT LOG · ${totalEvents} TOTAL · ${events.length} HISTORY`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 lg:justify-start">
           <div>
             <p className="text-[10px] uppercase tracking-widest text-dim">
-              Total value
+              {lang === 'es' ? 'Valor total' : 'Total value'}
             </p>
             <p className="font-display text-xl font-bold tabular-nums text-neon-green text-glow">
               {formatUsd(totalSimulatedValue)}
@@ -69,9 +73,9 @@ export function EventHistory({
 
       {events.length === 0 ? (
         <div className="px-4 py-8 text-center sm:py-14">
-          <p className="text-sm text-dim">Sin HITS todavía</p>
+          <p className="text-sm text-dim">{lang === 'es' ? 'Sin HITS todavía' : 'No HITS yet'}</p>
           <p className="mt-1 text-[10px] uppercase tracking-widest text-dim/70">
-            Pulsa INICIAR para comenzar
+            {lang === 'es' ? 'Pulsa INICIAR para comenzar' : 'Press START to begin'}
           </p>
         </div>
       ) : (

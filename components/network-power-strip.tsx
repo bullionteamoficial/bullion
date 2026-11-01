@@ -1,3 +1,6 @@
+'use client'
+
+import { useLanguage } from '@/components/language-provider'
 import { CATEGORIES } from '@/lib/simulation'
 import type { CategoryId, SpeedMultiplier } from '@/lib/types'
 import { SPEEDS } from '@/lib/simulation'
@@ -37,13 +40,14 @@ export function NetworkPowerStrip({
   onToggleCategory,
   onSpeedChange,
 }: NetworkPowerStripProps) {
+  const { lang } = useLanguage()
   if (allowedCategories.length === 0 && allowedSpeeds.length === 0) return null
 
   return (
-    <section aria-label="Redes y potencias" className="flex flex-col gap-2 border-b border-white/[0.07] pb-3 sm:hidden">
+    <section aria-label={lang === 'es' ? 'Redes y potencias' : 'Networks and powers'} className="flex flex-col gap-2 border-b border-white/[0.07] pb-3 sm:hidden">
       {allowedCategories.length > 0 ? (
-        <div role="group" aria-label="Redes habilitadas">
-          <Row label="Redes" count={allowedCategories.length}>
+        <div role="group" aria-label={lang === 'es' ? 'Redes habilitadas' : 'Enabled networks'}>
+          <Row label={lang === 'es' ? 'Redes' : 'Networks'} count={allowedCategories.length}>
             {allowedCategories.map((id) => {
               const active = activeCategories.includes(id)
               return (
@@ -64,8 +68,8 @@ export function NetworkPowerStrip({
       ) : null}
 
       {allowedSpeeds.length > 0 ? (
-        <div role="radiogroup" aria-label="Potencia del proceso">
-          <Row label="Potencia" count={allowedSpeeds.length}>
+        <div role="radiogroup" aria-label={lang === 'es' ? 'Potencia del proceso' : 'Process power'}>
+          <Row label={lang === 'es' ? 'Potencia' : 'Power'} count={allowedSpeeds.length}>
             {allowedSpeeds.map((option) => {
               const selected = option === speed
               return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
 import { useSound } from '@/hooks/use-sound'
 import {
@@ -43,6 +43,8 @@ export interface SimState {
   totalEvents: number
   validEvents: number
   totalSimulatedValue: number
+  recordingBaseValue: number
+  recordingBaseSeconds: number
   events: SimEvent[]
   categoryCounts: Record<CategoryId, number>
   monitorIds: Record<CategoryId, string>
@@ -56,6 +58,7 @@ export interface SimState {
 }
 
 type Action =
+  | { type: 'hydrate'; persisted: DemoState }
   | { type: 'applyPermissions'; permissions: Permissions }
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
@@ -66,6 +69,8 @@ type Action =
   | { type: 'setSpeed'; speed: SpeedMultiplier; now: number }
   | { type: 'toggleReviewed'; id: string }
   | { type: 'setSound'; enabled: boolean }
+  | { type: 'setRecordingValue'; value: number }
+  | { type: 'setRecordingTime'; seconds: number }
 
 const INITIAL_MONITOR_IDS: Record<CategoryId, string> = {
   BTC: 'EVT-7F29A391C2',
@@ -134,6 +139,8 @@ function buildInitialState(persisted: DemoState, permissions: Permissions): SimS
     totalEvents: persisted.totalEvents,
     validEvents: persisted.validEvents,
     totalSimulatedValue: persisted.totalSimulatedValue,
+    recordingBaseValue: persisted.recordingBaseValue,
+    recordingBaseSeconds: persisted.recordingBaseSeconds,
     events: persisted.eventHistory,
     categoryCounts: persisted.categoryCounts,
     monitorIds: INITIAL_MONITOR_IDS,
@@ -152,14 +159,14 @@ function buildInitialState(persisted: DemoState, permissions: Permissions): SimS
 }
 
 function lazyInit(init: { permissions: Permissions; recordingUserId: string | null }): SimState {
-  return createInitialState(
-    loadDemoState(init.recordingUserId) ?? createDefaultDemoState(),
-    init.permissions,
-  )
+  return createInitialState(createDefaultDemoState(), init.permissions)
 }
 
 function reducer(state: SimState, action: Action): SimState {
   switch (action.type) {
+    case 'hydrate':
+      return createInitialState(action.persisted, state.permissions)
+
     case 'applyPermissions':
       return clampToPermissions(state, action.permissions)
 
@@ -203,6 +210,10 @@ function reducer(state: SimState, action: Action): SimState {
           activeCategories: state.activeCategories,
           speed: state.speed,
           soundEnabled: state.soundEnabled,
+          totalSimulatedValue: state.recordingBaseValue,
+          recordingBaseValue: state.recordingBaseValue,
+          activeSeconds: state.recordingBaseSeconds,
+          recordingBaseSeconds: state.recordingBaseSeconds,
         },
         state.permissions,
       )
@@ -350,6 +361,12 @@ function reducer(state: SimState, action: Action): SimState {
     case 'setSound':
       return { ...state, soundEnabled: action.enabled }
 
+    case 'setRecordingValue':
+      return { ...state, totalSimulatedValue: action.value, recordingBaseValue: action.value }
+
+    case 'setRecordingTime':
+      return { ...state, activeSeconds: action.seconds, recordingBaseSeconds: action.seconds }
+
     default:
       return state
   }
@@ -361,6 +378,8 @@ function toPersisted(state: SimState): DemoState {
     totalEvents: state.totalEvents,
     validEvents: state.validEvents,
     totalSimulatedValue: state.totalSimulatedValue,
+    recordingBaseValue: state.recordingBaseValue,
+    recordingBaseSeconds: state.recordingBaseSeconds,
     activeSeconds: state.activeSeconds,
     eventHistory: state.events,
     categoryCounts: state.categoryCounts,
@@ -380,6 +399,7 @@ export function useSimulation(
   recordingUserId: string | null = null,
 ) {
   const [state, dispatch] = useReducer(reducer, { permissions, recordingUserId }, lazyInit)
+  const [storageReady, setStorageReady] = useState(false)
   const recording = recordingUserId !== null
   const { play } = useSound(state.soundEnabled)
 
@@ -387,6 +407,12 @@ export function useSimulation(
   useEffect(() => {
     stateRef.current = state
   }, [state])
+
+  useEffect(() => {
+    const persisted = loadDemoState(recordingUserId)
+    if (persisted) dispatch({ type: 'hydrate', persisted })
+    setStorageReady(true)
+  }, [recordingUserId])
 
   useEffect(() => {
     dispatch({ type: 'applyPermissions', permissions })
@@ -429,6 +455,7 @@ export function useSimulation(
   }, [isRunning])
 
   useEffect(() => {
+    if (!storageReady) return
     const save = () => saveDemoState(toPersisted(stateRef.current), recordingUserId)
     const id = window.setInterval(save, PERSIST_INTERVAL_MS)
     window.addEventListener('pagehide', save)
@@ -437,11 +464,12 @@ export function useSimulation(
       window.removeEventListener('pagehide', save)
       save()
     }
-  }, [recordingUserId])
+  }, [recordingUserId, storageReady])
 
   useEffect(() => {
+    if (!storageReady) return
     saveDemoState(toPersisted(stateRef.current), recordingUserId)
-  }, [recordingUserId, state.status, state.speed, state.activeCategories, state.soundEnabled])
+  }, [recordingUserId, state.status, state.speed, state.activeCategories, state.soundEnabled, storageReady])
 
   const cueId = state.cue?.id
   const cueKind = state.cue?.kind
@@ -492,6 +520,35 @@ export function useSimulation(
     [play],
   )
 
+  const setRecordingValue = useCallback(
+    (value: number) => {
+      if (!recording || !Number.isFinite(value) || value < 0) return
+      const nextValue = Math.round(value * 100) / 100
+      stateRef.current = {
+        ...stateRef.current,
+        totalSimulatedValue: nextValue,
+        recordingBaseValue: nextValue,
+      }
+      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      dispatch({ type: 'setRecordingValue', value: nextValue })
+    },
+    [recording, recordingUserId],
+  )
+
+  const setRecordingTime = useCallback(
+    (seconds: number) => {
+      if (!recording || !Number.isSafeInteger(seconds) || seconds < 0) return
+      stateRef.current = {
+        ...stateRef.current,
+        activeSeconds: seconds,
+        recordingBaseSeconds: seconds,
+      }
+      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      dispatch({ type: 'setRecordingTime', seconds })
+    },
+    [recording, recordingUserId],
+  )
+
   const totalProcessed = useMemo(
     () => state.events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
     [state.events],
@@ -510,6 +567,8 @@ export function useSimulation(
     setSpeed,
     toggleReviewed,
     setSoundEnabled,
+    setRecordingValue,
+    setRecordingTime,
     generateEvent,
   }
 }

@@ -1,3 +1,6 @@
+'use client'
+
+import { useLanguage } from '@/components/language-provider'
 import { Waveform } from '@/components/waveform'
 import { CATEGORIES } from '@/lib/simulation'
 import type { CategoryId, SimulationStatus, SpeedMultiplier } from '@/lib/types'
@@ -36,7 +39,11 @@ export function MiningCore({
   activeCategories,
   counts,
 }: MiningCoreProps) {
+  const { lang } = useLanguage()
   const running = status === 'running'
+  const statusCopy = lang === 'es'
+    ? { running: 'EN LÍNEA', paused: 'PAUSADO', idle: 'EN ESPERA' }
+    : STATUS_COPY
   const total = activeCategories.reduce((sum, id) => sum + (counts[id] ?? 0), 0)
 
   let cursor = 0
@@ -59,14 +66,14 @@ export function MiningCore({
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xs font-bold tracking-[0.26em] text-neon-cyan">BULLION MINING</h2>
           <p className="flex items-center gap-2 rounded-full border border-neon-cyan/30 px-3 py-1.5">
-            <span className="text-[11px] tracking-[0.16em] text-dim">POTENCIA</span>
+            <span className="text-[11px] tracking-[0.16em] text-dim">{lang === 'es' ? 'POTENCIA' : 'POWER'}</span>
             <span className="font-display text-base font-black leading-none tabular-nums text-neon-cyan">
               {powerLabel}
             </span>
           </p>
         </div>
 
-        <div className="relative mx-auto mt-3 aspect-square w-[min(52vw,11.5rem)]">
+        <div className="relative mx-auto mt-3 aspect-square w-[min(48vw,10.5rem)]">
           {running ? (
             <span
               className="core-aura absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.14),transparent_68%)]"
@@ -136,13 +143,13 @@ export function MiningCore({
                 style={{ ['--led-color' as string]: STATUS_COLOR[status] }}
                 aria-hidden="true"
               />
-              {STATUS_COPY[status]}
+              {statusCopy[status]}
             </span>
           </div>
         </div>
 
         <div className="mt-2 [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]">
-          <Waveform status={status} speed={speed} quiet className="h-8 w-full" />
+          <Waveform status={status} speed={speed} quiet className="h-6 w-full" />
         </div>
       </section>
 
@@ -150,8 +157,8 @@ export function MiningCore({
         aria-label="BULLION MINING"
         className="dashboard-card glass-panel animate-enter hidden overflow-hidden sm:block [--panel-accent:var(--bullion-cyan)]"
       >
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-8 lg:p-6">
-          <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-44">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 p-3 sm:gap-6 sm:p-5 lg:h-full lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:grid-rows-[12.5rem_minmax(10rem,1fr)] lg:items-stretch lg:gap-x-7 lg:gap-y-5 lg:px-7 lg:py-5">
+          <div className="relative size-[7.25rem] shrink-0 sm:size-40 lg:size-[12.5rem]">
             {running ? (
               <span
                 className="core-aura absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,0.28),transparent_68%)]"
@@ -204,15 +211,15 @@ export function MiningCore({
               </svg>
             ) : null}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[8px] uppercase tracking-[0.22em] text-dim sm:text-[9px]">Potencia</span>
+              <span className="text-[8px] uppercase tracking-[0.22em] text-dim sm:text-[9px]">{lang === 'es' ? 'Potencia' : 'Power'}</span>
               <span className="gold-metal font-display text-xl font-black leading-tight sm:text-3xl">{powerLabel}</span>
               <span className="text-[8px] font-bold tracking-[0.18em] sm:text-[10px]" style={{ color: STATUS_COLOR[status] }}>
-                {STATUS_COPY[status]}
+                {statusCopy[status]}
               </span>
             </div>
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 lg:flex lg:h-full lg:flex-col lg:justify-center lg:border-l lg:border-white/[0.07] lg:pl-7">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-neon-cyan sm:text-xs">
                 BULLION MINING
@@ -227,7 +234,7 @@ export function MiningCore({
             <p className="mt-1.5 text-[9px] uppercase tracking-[0.2em] text-dim sm:mt-3 sm:text-[10px]">Total HITS</p>
             <p
               key={totalEvents}
-              className="animate-value-flash gold-metal truncate font-display text-3xl font-black leading-none tabular-nums sm:mt-1 sm:text-5xl"
+              className="animate-value-flash gold-metal truncate font-display text-3xl font-black leading-none tabular-nums sm:mt-1 sm:text-5xl lg:text-4xl"
             >
               {totalLabel}
             </p>
@@ -235,7 +242,7 @@ export function MiningCore({
             <div className="mt-2.5 sm:mt-4">
               <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-dim sm:text-[10px]">
                 <span>
-                  Válidos <span className="font-semibold tabular-nums text-ink">{formatCount(validEvents)}</span>
+                  {lang === 'es' ? 'Válidos' : 'Valid'} <span className="font-semibold tabular-nums text-ink">{formatCount(validEvents)}</span>
                 </span>
                 <span className="font-semibold tabular-nums text-neon-green">{validRatio}%</span>
               </div>
@@ -277,8 +284,8 @@ export function MiningCore({
             ) : null}
           </div>
 
-          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:col-span-1 lg:m-0 lg:rounded-lg lg:border lg:border-white/[0.07]">
-            <Waveform status={status} speed={speed} />
+          <div className="col-span-2 -mx-3 -mb-3 border-t border-white/[0.07] bg-black/25 sm:-mx-5 sm:-mb-5 lg:m-0 lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-white/[0.07] lg:bg-black/30">
+            <Waveform status={status} speed={speed} className="h-16 w-full lg:h-full lg:min-h-40" />
           </div>
         </div>
       </section>

@@ -3,13 +3,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { dictionaries, type Dict, type Lang } from '@/lib/content'
 
+export type LanguagePreference = 'auto' | Lang
+
 type LanguageContextValue = {
   lang: Lang
+  preference: LanguagePreference
+  ready: boolean
   setLang: (lang: Lang) => void
+  setPreference: (preference: LanguagePreference) => void
   t: Dict
 }
 
-const LANGUAGE_STORAGE_KEY = 'bullion-language'
+const DEFAULT_LANGUAGE_STORAGE_KEY = 'bullion-language'
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 function preferredBrowserLanguage(): Lang {
@@ -18,34 +23,59 @@ function preferredBrowserLanguage(): Lang {
   return preferred?.toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({
+  children,
+  storageKey = DEFAULT_LANGUAGE_STORAGE_KEY,
+}: {
+  children: React.ReactNode
+  storageKey?: string
+}) {
   // Keep SSR and first hydration consistent; resolve the visitor's preference in the browser.
   const [lang, setLanguage] = useState<Lang>('en')
+  const [preference, setStoredPreference] = useState<LanguagePreference>('auto')
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     let saved: string | null = null
     try {
-      saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
+      saved = window.localStorage.getItem(storageKey)
     } catch {
       // Browsers with restricted storage can still use language detection.
     }
-    setLanguage(saved === 'es' || saved === 'en' ? saved : preferredBrowserLanguage())
-  }, [])
+    const nextPreference: LanguagePreference = saved === 'es' || saved === 'en' ? saved : 'auto'
+    setStoredPreference(nextPreference)
+    setLanguage(nextPreference === 'auto' ? preferredBrowserLanguage() : nextPreference)
+    setReady(true)
+  }, [storageKey])
+
+  useEffect(() => {
+    if (preference !== 'auto') return
+    const syncBrowserLanguage = () => setLanguage(preferredBrowserLanguage())
+    window.addEventListener('languagechange', syncBrowserLanguage)
+    return () => window.removeEventListener('languagechange', syncBrowserLanguage)
+  }, [preference])
 
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
 
-  const setLang = useCallback((next: Lang) => {
-    setLanguage(next)
+  const setPreference = useCallback((next: LanguagePreference) => {
+    setStoredPreference(next)
+    setLanguage(next === 'auto' ? preferredBrowserLanguage() : next)
     try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next)
+      if (next === 'auto') window.localStorage.removeItem(storageKey)
+      else window.localStorage.setItem(storageKey, next)
     } catch {
-      // Manual selection still works when storage is unavailable.
+      // Selection still works when storage is unavailable.
     }
-  }, [])
+  }, [storageKey])
 
-  const value = useMemo(() => ({ lang, setLang, t: dictionaries[lang] }), [lang, setLang])
+  const setLang = useCallback((next: Lang) => setPreference(next), [setPreference])
+
+  const value = useMemo(
+    () => ({ lang, preference, ready, setLang, setPreference, t: dictionaries[lang] }),
+    [lang, preference, ready, setLang, setPreference],
+  )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

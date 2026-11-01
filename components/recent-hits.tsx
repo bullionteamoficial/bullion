@@ -3,6 +3,7 @@
 import { Eye } from 'lucide-react'
 import { useRef } from 'react'
 
+import { useLanguage } from '@/components/language-provider'
 import { WithdrawButton } from '@/components/withdraw-button'
 import type { SimEvent } from '@/lib/types'
 import { STATUS_BADGE, STATUS_LABEL, cn, formatTime, formatUsd, shortId } from '@/lib/utils'
@@ -28,20 +29,24 @@ export function RecentHits({
   onOpenFull,
 }: RecentHitsProps) {
   // Rows present on first render are not "new", so a reload never re-highlights them.
+  const { lang } = useLanguage()
+  const statusLabels = lang === 'es'
+    ? { QUEUED: 'EN COLA', PROCESSING: 'PROCESANDO', VERIFIED: 'VERIFICADO', REJECTED: 'RECHAZADO' }
+    : STATUS_LABEL
   const initialIds = useRef<Set<string>>(new Set(events.map((event) => event.id)))
 
   if (events.length === 0) return null
 
   return (
-    <section aria-label="HITS recientes" className="sm:hidden">
+    <section aria-label={lang === 'es' ? 'HITS recientes' : 'Recent HITS'} className="sm:hidden">
       <div className="flex items-center justify-between gap-3 pb-1">
-        <h2 className="text-[11px] uppercase tracking-[0.22em] text-dim">HITS recientes</h2>
+        <h2 className="text-[11px] uppercase tracking-[0.22em] text-dim">{lang === 'es' ? 'HITS recientes' : 'Recent HITS'}</h2>
         <button
           type="button"
           onClick={onOpenFull}
           className="-my-2 inline-flex min-h-11 items-center text-xs font-medium text-gold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
-          Ver historial completo
+          {lang === 'es' ? 'Ver historial completo' : 'View full history'}
         </button>
       </div>
 
@@ -67,7 +72,7 @@ export function RecentHits({
                       STATUS_BADGE[event.status],
                     )}
                   >
-                    {STATUS_LABEL[event.status]}
+                    {statusLabels[event.status]}
                   </span>
                 </div>
                 <span className="shrink-0 font-mono text-[15px] font-semibold tabular-nums text-ink">
@@ -84,7 +89,7 @@ export function RecentHits({
                     className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:border-white/30 hover:bg-white/[0.04] active:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                   >
                     <Eye className="size-3.5" aria-hidden="true" />
-                    Detalles
+                    {lang === 'es' ? 'Detalles' : 'Details'}
                   </button>
                   {event.status === 'VERIFIED' ? (
                     <WithdrawButton
@@ -92,7 +97,7 @@ export function RecentHits({
                       onClick={() => onWithdraw(event.id)}
                       disabled={!withdrawalsEnabled}
                       loading={withdrawBusyId === event.id}
-                      disabledReason={withdrawalsNote ?? 'Retiros no disponibles por ahora.'}
+                      disabledReason={withdrawalsNote ?? (lang === 'es' ? 'Retiros no disponibles por ahora.' : 'Withdrawals are currently unavailable.')}
                     />
                   ) : null}
                 </div>

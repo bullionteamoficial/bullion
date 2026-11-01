@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useLanguage } from '@/components/language-provider'
 import { cn, ACCENT_PANEL, ACCENT_TEXT } from '@/lib/utils'
 import type { Accent } from '@/lib/types'
 
@@ -29,6 +30,7 @@ export function Modal({
   children,
   footer,
 }: ModalProps) {
+  const { lang } = useLanguage()
   const titleId = useId()
   const descId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -86,7 +88,7 @@ export function Modal({
     <div className="animate-fade fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/70 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center sm:p-6">
       <button
         type="button"
-        aria-label="Cerrar diálogo"
+        aria-label={lang === 'es' ? 'Cerrar diálogo' : 'Close dialog'}
         tabIndex={-1}
         className="absolute inset-0 cursor-default"
         onClick={onClose}
@@ -123,7 +125,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={lang === 'es' ? 'Cerrar' : 'Close'}
             className="-m-1 flex size-11 shrink-0 items-center justify-center rounded-md text-dim transition-colors hover:bg-white/10 hover:text-ink"
           >
             <X className="size-4" aria-hidden="true" />
