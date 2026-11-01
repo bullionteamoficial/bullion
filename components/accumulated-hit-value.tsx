@@ -10,7 +10,7 @@ interface AccumulatedHitValueProps {
   value: number
   validHits: number
   latestEventId?: string
-  variant?: 'standalone' | 'integrated'
+  variant?: 'standalone' | 'integrated' | 'compact'
 }
 
 const VALUE_ANIMATION_MS = 900
@@ -18,7 +18,12 @@ const VALUE_ANIMATION_MS = 900
 export function AccumulatedHitValue({ value, validHits, latestEventId, variant = 'standalone' }: AccumulatedHitValueProps) {
   const { lang } = useLanguage()
   const integrated = variant === 'integrated'
-  const titleId = integrated ? 'integrated-accumulated-value-title' : 'accumulated-value-title'
+  const compact = variant === 'compact'
+  const titleId = compact
+    ? 'compact-accumulated-value-title'
+    : integrated
+      ? 'integrated-accumulated-value-title'
+      : 'accumulated-value-title'
   const previousValue = useRef(value)
   const animationFrame = useRef<number | null>(null)
   const [displayedValue, setDisplayedValue] = useState(value)
@@ -48,6 +53,36 @@ export function AccumulatedHitValue({ value, validHits, latestEventId, variant =
       if (animationFrame.current !== null) window.cancelAnimationFrame(animationFrame.current)
     }
   }, [value])
+
+  if (compact) {
+    return (
+      <section
+        aria-labelledby={titleId}
+        className="mining-compact-value relative isolate overflow-hidden rounded-xl border border-gold/15 bg-black/25 px-3 py-2"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_20%,rgba(227,189,98,0.12),transparent_55%)]" aria-hidden="true" />
+        <span key={latestEventId ?? 'initial'} className="animate-total-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p id={titleId} className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gold/80">
+              {lang === 'es' ? 'Valor acumulado' : 'Accumulated value'}
+            </p>
+            <p
+              key={latestEventId ?? 'initial'}
+              className="animate-accumulated-value mt-0.5 truncate font-display text-[clamp(1.3rem,6vw,1.6rem)] font-black leading-none tracking-[-0.04em] tabular-nums text-ink"
+            >
+              <span className="gold-metal" aria-hidden="true">{formatUsd(displayedValue)}</span>
+              <span className="sr-only" aria-live="polite">{lang === 'es' ? 'Valor acumulado' : 'Accumulated value'} {formatUsd(value)}</span>
+            </p>
+          </div>
+          <p className="shrink-0 border-l border-white/[0.07] pl-3 text-right">
+            <span className="block text-[9px] uppercase tracking-[0.14em] text-dim">{lang === 'es' ? 'Confirmados' : 'Confirmed'}</span>
+            <span className="font-display text-xs font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section

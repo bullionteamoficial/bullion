@@ -57,9 +57,9 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
   return (
     <section
       aria-label={lang === 'es' ? 'Último HIT' : 'Latest HIT'}
-      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-4 py-4 sm:h-full sm:px-4 sm:py-4 [--panel-accent:var(--bullion-gold)]"
+      className="dashboard-hit-spotlight dashboard-card glass-panel relative isolate overflow-hidden px-3.5 py-3 sm:h-full sm:px-4 sm:py-4 [--panel-accent:var(--bullion-gold)]"
     >
-      <div className="relative flex min-h-6 items-center justify-between gap-3 pb-2">
+      <div className="relative flex min-h-5 items-center justify-between gap-3 pb-1 sm:min-h-6 sm:pb-2">
         <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80 sm:text-[11px]">{lang === 'es' ? 'Último HIT' : 'Latest HIT'}</h2>
         <p role="status" aria-live="polite" className="min-w-0 truncate text-[10px] font-semibold tabular-nums text-gold sm:text-[11px]">
           {notice ? (
