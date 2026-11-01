@@ -14,7 +14,7 @@ type LanguageContextValue = {
   t: Dict
 }
 
-const LANGUAGE_STORAGE_KEY = 'bullion-language'
+const DEFAULT_LANGUAGE_STORAGE_KEY = 'bullion-language'
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 function preferredBrowserLanguage(): Lang {
@@ -23,7 +23,13 @@ function preferredBrowserLanguage(): Lang {
   return preferred?.toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({
+  children,
+  storageKey = DEFAULT_LANGUAGE_STORAGE_KEY,
+}: {
+  children: React.ReactNode
+  storageKey?: string
+}) {
   // Keep SSR and first hydration consistent; resolve the visitor's preference in the browser.
   const [lang, setLanguage] = useState<Lang>('en')
   const [preference, setStoredPreference] = useState<LanguagePreference>('auto')
@@ -32,7 +38,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let saved: string | null = null
     try {
-      saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
+      saved = window.localStorage.getItem(storageKey)
     } catch {
       // Browsers with restricted storage can still use language detection.
     }
@@ -40,7 +46,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setStoredPreference(nextPreference)
     setLanguage(nextPreference === 'auto' ? preferredBrowserLanguage() : nextPreference)
     setReady(true)
-  }, [])
+  }, [storageKey])
 
   useEffect(() => {
     if (preference !== 'auto') return
@@ -57,12 +63,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setStoredPreference(next)
     setLanguage(next === 'auto' ? preferredBrowserLanguage() : next)
     try {
-      if (next === 'auto') window.localStorage.removeItem(LANGUAGE_STORAGE_KEY)
-      else window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next)
+      if (next === 'auto') window.localStorage.removeItem(storageKey)
+      else window.localStorage.setItem(storageKey, next)
     } catch {
       // Selection still works when storage is unavailable.
     }
-  }, [])
+  }, [storageKey])
 
   const setLang = useCallback((next: Lang) => setPreference(next), [setPreference])
 
