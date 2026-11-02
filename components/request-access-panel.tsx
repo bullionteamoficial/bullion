@@ -28,7 +28,7 @@ const COPY = {
     submit: 'Send request',
     pending: 'Sending…',
     sentTitle: 'Request received',
-    sentText: 'BullionTeam is reviewing it. You will see the update here as soon as it is processed.',
+    sentText: 'BullionTeam will reply through the contact you provided. You can also write to us below. Follow the status here; access activates once your purchase is confirmed.',
     rejectedTitle: 'Your last request was not approved',
     rejectedHint: 'You can adjust your selection and send a new request.',
     note: 'Note from BullionTeam',
@@ -66,7 +66,7 @@ const COPY = {
     submit: 'Enviar solicitud',
     pending: 'Enviando…',
     sentTitle: 'Solicitud recibida',
-    sentText: 'BullionTeam la está revisando. Verás la actualización aquí en cuanto se procese.',
+    sentText: 'BullionTeam responderá por el contacto que indicaste. También puedes escribirnos abajo. Consulta el estado aquí; el acceso se activa cuando se confirme tu compra.',
     rejectedTitle: 'Tu última solicitud no fue aprobada',
     rejectedHint: 'Puedes ajustar tu selección y enviar una nueva solicitud.',
     note: 'Nota de BullionTeam',
@@ -123,6 +123,7 @@ export function RequestAccessPanel({
   const { lang } = useLanguage()
   const { selection } = useSelection()
   const [copied, setCopied] = useState(false)
+  const [contactChannel, setContactChannel] = useState<'email' | 'whatsapp' | 'telegram'>('email')
   const c = COPY[lang]
 
   const isMulti = selection.networks.includes('MULTI')
@@ -136,6 +137,7 @@ export function RequestAccessPanel({
     limit: c.limit,
     invalid: c.invalid,
     phone: c.phone,
+    contact: lang === 'es' ? 'Revisa tu contacto. Para Telegram, ingresa tu usuario de 5 a 32 caracteres.' : 'Check your contact. For Telegram, enter your 5 to 32 character username.',
     whatsapp_saved: c.whatsapp_saved,
     whatsapp_removed: c.whatsapp_removed,
     unknown: c.unknown,
@@ -269,15 +271,28 @@ export function RequestAccessPanel({
         <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" defaultChecked />{c.whatsapp}</label>
-            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]" />{c.telegram}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="email" className="accent-[#d6af62]" checked={contactChannel === 'email'} onChange={() => setContactChannel('email')} />Email</label>
+            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" checked={contactChannel === 'whatsapp'} onChange={() => setContactChannel('whatsapp')} />{c.whatsapp}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]" checked={contactChannel === 'telegram'} onChange={() => setContactChannel('telegram')} />{c.telegram}</label>
           </div>
         </fieldset>
-        <WhatsAppPrefsFields
-          defaultCountry={stored?.country ?? 'AR'}
-          defaultNumber={stored?.national ?? ''}
-          defaultConsent={contactPrefs?.whatsapp_consent ?? false}
-        />
+        {contactChannel === 'email' ? (
+          <p className="break-all text-sm text-muted-foreground">{lang === 'es' ? 'Te responderemos sobre esta solicitud al correo de tu cuenta: ' : 'We will reply about this request to your account email: '}{email}</p>
+        ) : contactChannel === 'telegram' ? (
+          <label className="block text-sm text-foreground">
+            {lang === 'es' ? 'Tu usuario de Telegram' : 'Your Telegram username'}
+            <input name="telegram_username" required minLength={5} maxLength={33} placeholder="@usuario" autoCapitalize="none" autoCorrect="off" className="auth-input mt-2" />
+          </label>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground">{lang === 'es' ? 'Ingresa tu número y autoriza el contacto para que podamos responderte por WhatsApp.' : 'Enter your number and authorize contact so we can reply on WhatsApp.'}</p>
+            <WhatsAppPrefsFields
+              defaultCountry={stored?.country ?? 'AR'}
+              defaultNumber={stored?.national ?? ''}
+              defaultConsent={contactPrefs?.whatsapp_consent ?? false}
+            />
+          </>
+        )}
         <div>
           <label htmlFor="request-message" className="text-xs uppercase tracking-wider text-muted-foreground">
             {c.message}
