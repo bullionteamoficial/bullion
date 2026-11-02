@@ -44,18 +44,24 @@ export async function requestAccessAction(formData: FormData) {
   if (rawMessage !== null && typeof rawMessage !== 'string') redirect('/dashboard?request=invalid')
   // Normalize control characters, not HTML: React escapes text on rendering.
   const cleanedMessage = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
-  const channel = formData.get('contact_channel') === 'telegram' ? 'Telegram' : 'WhatsApp'
-  const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\n' + cleanedMessage : '')).slice(0, 500)
+  const rawChannel = formData.get('contact_channel')
+  if (rawChannel !== null && !['email', 'whatsapp', 'telegram'].includes(String(rawChannel))) redirect('/dashboard?request=invalid')
+  const channel = rawChannel === 'telegram' ? 'Telegram' : rawChannel === 'whatsapp' ? 'WhatsApp' : 'Email'
+  const telegram = String(formData.get('telegram_username') ?? '').trim().replace(/^@/, '')
+  if (channel === 'Telegram' && !/^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegram)) redirect('/dashboard?request=contact')
 
   if (networks.length === 0) redirect('/dashboard?request=invalid')
   const whatsapp = readWhatsApp(formData)
-  if (whatsapp.invalid) redirect('/dashboard?request=phone')
+  if (whatsapp.invalid || (channel === 'WhatsApp' && !whatsapp.e164)) redirect('/dashboard?request=phone')
 
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/dashboard')
+  if (channel === 'Email' && !user.email) redirect('/dashboard?request=contact')
+  const contact = channel === 'Telegram' ? '@' + telegram : channel === 'WhatsApp' ? whatsapp.e164! : user.email!
+  const message = ('Canal de contacto preferido: ' + channel + '\nContacto: ' + contact + (cleanedMessage ? '\n' + cleanedMessage : '')).slice(0, 500)
 
   const { error } = await supabase.rpc('request_plan_access', {
     p_networks: networks,

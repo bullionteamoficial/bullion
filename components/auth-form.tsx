@@ -1,5 +1,6 @@
 'use client'
 
+import { EmailConfirmationHelp } from '@/components/email-confirmation-help'
 import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
   const [marketingOptIn, setMarketingOptIn] = useState(false)
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
@@ -34,6 +36,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     event.preventDefault()
     setError('')
     setNotice('')
+    setNeedsConfirmation(false)
     if (!isValidEmail(email)) return setError(a.errors.email)
     if (!isValidPassword(password)) return setError(a.errors.weak)
     if (mode === 'register' && password !== confirm) return setError(a.errors.mismatch)
@@ -45,7 +48,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { marketing_opt_in: marketingOptIn, marketing_opt_in_at: marketingOptIn ? new Date().toISOString() : null } } })
     }
     setLoading(false)
-    if (result.error) return setError(getAuthError(result.error, a.errors.generic))
+    if (result.error) {
+      if (result.error.code === 'email_not_confirmed') setNeedsConfirmation(true)
+      return setError(getAuthError(result.error, a.errors.generic))
+    }
     if (mode === 'register' && !result.data.session) {
       setSentTo(email)
       return
@@ -86,6 +92,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               ))}
             </ol>
             <p className="mt-5 text-xs text-muted-foreground">{a.success.spam}</p>
+            <EmailConfirmationHelp email={sentTo} lang={lang} />
+            <button type="button" onClick={() => setSentTo('')} className="mt-3 text-sm text-gold hover:underline">
+              {lang === 'es' ? 'Corregir correo' : 'Correct email'}
+            </button>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/login" className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
                 {a.success.login}
@@ -163,6 +173,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 {error}
               </p>
             )}
+            {isLogin && needsConfirmation ? <EmailConfirmationHelp email={email} lang={lang} /> : null}
             {notice && (
               <p role="status" className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
                 {notice}
