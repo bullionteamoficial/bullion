@@ -25,6 +25,7 @@ export function createDefaultDemoState(): DemoState {
     totalSimulatedValue: 0,
     recordingBaseValue: 0,
     recordingBaseSeconds: 0,
+    recordingBaseHits: 0,
     activeSeconds: 0,
     eventHistory: [],
     categoryCounts: emptyCategoryCounts(),
@@ -114,6 +115,7 @@ export function loadDemoState(scopeUserId?: string | null): DemoState | null {
           ? d.recordingBaseValue
           : 0,
       recordingBaseSeconds: safeCount(d.recordingBaseSeconds),
+      recordingBaseHits: safeCount(d.recordingBaseHits),
       activeSeconds: safeCount(d.activeSeconds),
       eventHistory: history,
       categoryCounts: counts,
