@@ -19,6 +19,7 @@ import {
 import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
 import {
   createDefaultDemoState,
+  emptyCategoryCounts,
   loadDemoState,
   saveDemoState,
 } from '@/lib/storage'
