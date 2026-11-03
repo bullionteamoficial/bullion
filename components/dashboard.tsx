@@ -514,6 +514,8 @@ export function Dashboard({
         onRecordingValueChange={sim.setRecordingValue}
         recordingSeconds={state.recordingBaseSeconds}
         onRecordingTimeChange={sim.setRecordingTime}
+        recordingHits={state.recordingBaseHits}
+        onRecordingHitsChange={sim.setRecordingHits}
         onClearData={() => {
           setSettingsOpen(false)
           onClearData()
