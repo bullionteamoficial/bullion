@@ -45,6 +45,7 @@ export interface SimState {
   totalSimulatedValue: number
   recordingBaseValue: number
   recordingBaseSeconds: number
+  recordingBaseHits: number
   events: SimEvent[]
   categoryCounts: Record<CategoryId, number>
   monitorIds: Record<CategoryId, string>
@@ -71,6 +72,7 @@ type Action =
   | { type: 'setSound'; enabled: boolean }
   | { type: 'setRecordingValue'; value: number }
   | { type: 'setRecordingTime'; seconds: number }
+  | { type: 'setRecordingHits'; hits: number }
 
 const INITIAL_MONITOR_IDS: Record<CategoryId, string> = {
   BTC: 'EVT-7F29A391C2',
@@ -125,6 +127,38 @@ function clampToPermissions(state: SimState, permissions: Permissions): SimState
   }
 }
 
+/**
+ * Reparte el recuento inicial entre las redes manteniendo la proporción actual.
+ * En una cuenta sin historial se asigna a la primera red activa.
+ */
+function rebaseCategoryCounts(
+  counts: Record<CategoryId, number>,
+  target: number,
+  activeCategories: CategoryId[],
+): Record<CategoryId, number> {
+  const next = { ...emptyCategoryCounts() }
+  if (target === 0) return next
+  const total = CATEGORY_IDS.reduce((sum, id) => sum + counts[id], 0)
+  if (total === 0) {
+    next[activeCategories[0] ?? CATEGORY_IDS[0]] = target
+    return next
+  }
+  let remaining = target
+  for (const id of CATEGORY_IDS) {
+    const share = Math.floor((counts[id] / total) * target)
+    next[id] = share
+    remaining -= share
+  }
+  if (remaining > 0) {
+    const primary = CATEGORY_IDS.reduce(
+      (best, id) => counts[id] > counts[best] ? id : best,
+      CATEGORY_IDS[0],
+    )
+    next[primary] += remaining
+  }
+  return next
+}
+
 function createInitialState(persisted: DemoState, permissions: Permissions): SimState {
   return clampToPermissions(buildInitialState(persisted, permissions), permissions)
 }
@@ -141,6 +175,7 @@ function buildInitialState(persisted: DemoState, permissions: Permissions): SimS
     totalSimulatedValue: persisted.totalSimulatedValue,
     recordingBaseValue: persisted.recordingBaseValue,
     recordingBaseSeconds: persisted.recordingBaseSeconds,
+    recordingBaseHits: persisted.recordingBaseHits,
     events: persisted.eventHistory,
     categoryCounts: persisted.categoryCounts,
     monitorIds: INITIAL_MONITOR_IDS,
@@ -214,6 +249,10 @@ function reducer(state: SimState, action: Action): SimState {
           recordingBaseValue: state.recordingBaseValue,
           activeSeconds: state.recordingBaseSeconds,
           recordingBaseSeconds: state.recordingBaseSeconds,
+          totalEvents: state.recordingBaseHits,
+          validEvents: state.recordingBaseHits,
+          recordingBaseHits: state.recordingBaseHits,
+          categoryCounts: rebaseCategoryCounts(emptyCategoryCounts(), state.recordingBaseHits, state.activeCategories),
         },
         state.permissions,
       )
@@ -367,6 +406,15 @@ function reducer(state: SimState, action: Action): SimState {
     case 'setRecordingTime':
       return { ...state, activeSeconds: action.seconds, recordingBaseSeconds: action.seconds }
 
+    case 'setRecordingHits':
+      return {
+        ...state,
+        totalEvents: action.hits,
+        validEvents: action.hits,
+        recordingBaseHits: action.hits,
+        categoryCounts: rebaseCategoryCounts(state.categoryCounts, action.hits, state.activeCategories),
+      }
+
     default:
       return state
   }
@@ -380,6 +428,7 @@ function toPersisted(state: SimState): DemoState {
     totalSimulatedValue: state.totalSimulatedValue,
     recordingBaseValue: state.recordingBaseValue,
     recordingBaseSeconds: state.recordingBaseSeconds,
+    recordingBaseHits: state.recordingBaseHits,
     activeSeconds: state.activeSeconds,
     eventHistory: state.events,
     categoryCounts: state.categoryCounts,
@@ -549,6 +598,22 @@ export function useSimulation(
     [recording, recordingUserId],
   )
 
+  const setRecordingHits = useCallback(
+    (hits: number) => {
+      if (!recording || !Number.isSafeInteger(hits) || hits < 0 || hits > 9999999) return
+      stateRef.current = {
+        ...stateRef.current,
+        totalEvents: hits,
+        validEvents: hits,
+        recordingBaseHits: hits,
+        categoryCounts: rebaseCategoryCounts(stateRef.current.categoryCounts, hits, stateRef.current.activeCategories),
+      }
+      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      dispatch({ type: 'setRecordingHits', hits })
+    },
+    [recording, recordingUserId],
+  )
+
   const totalProcessed = useMemo(
     () => state.events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
     [state.events],
@@ -569,6 +634,7 @@ export function useSimulation(
     setSoundEnabled,
     setRecordingValue,
     setRecordingTime,
+    setRecordingHits,
     generateEvent,
   }
 }
