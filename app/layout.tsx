@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -10,6 +11,7 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'BULLION — Professional mining software, licensed by Network',
     template: '%s | BULLION',
