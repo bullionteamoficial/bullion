@@ -13,6 +13,7 @@ import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-mes
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { hasSelection, selectionFromPersistedRequest, useSelection } from '@/lib/selection'
 import { SelectionSummary } from '@/components/selection-summary'
+import { UtmFields } from '@/components/utm-capture'
 import type { MyAccess } from '@/lib/supabase/my-access'
 import type { ContactPrefs } from '@/lib/supabase/contact-prefs'
 
@@ -47,6 +48,11 @@ const COPY = {
     preferredContact: 'Preferred contact channel',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
+    email: 'Email',
+    telegramHandle: 'Telegram username',
+    telegramHint: 'E.g. @yourname',
+    telegramErr: 'Enter a valid Telegram username (5 to 32 letters, numbers or underscores).',
+    contactErr: 'Add the contact detail for your preferred channel.',
     whatsappAction: 'Continue on WhatsApp',
     telegramAction: 'Continue on Telegram',
     prefsTitle: 'Your WhatsApp contact',
@@ -85,6 +91,11 @@ const COPY = {
     preferredContact: 'Canal de contacto preferido',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
+    email: 'Email',
+    telegramHandle: 'Usuario de Telegram',
+    telegramHint: 'Ej.: @tunombre',
+    telegramErr: 'Ingresa un usuario de Telegram válido (5 a 32 letras, números o guion bajo).',
+    contactErr: 'Agrega el dato de contacto del canal elegido.',
     whatsappAction: 'Continuar por WhatsApp',
     telegramAction: 'Continuar por Telegram',
     prefsTitle: 'Tu contacto por WhatsApp',
@@ -123,7 +134,7 @@ export function RequestAccessPanel({
   const { lang } = useLanguage()
   const { selection } = useSelection()
   const [copied, setCopied] = useState(false)
-  const [contactChannel, setContactChannel] = useState<'email' | 'whatsapp' | 'telegram'>('email')
+  const [channel, setChannel] = useState<'whatsapp' | 'telegram' | 'email'>('email')
   const c = COPY[lang]
 
   const isMulti = selection.networks.includes('MULTI')
@@ -137,7 +148,8 @@ export function RequestAccessPanel({
     limit: c.limit,
     invalid: c.invalid,
     phone: c.phone,
-    contact: lang === 'es' ? 'Revisa tu contacto. Para Telegram, ingresa tu usuario de 5 a 32 caracteres.' : 'Check your contact. For Telegram, enter your 5 to 32 character username.',
+    telegram: c.telegramErr,
+    contact: c.contactErr,
     whatsapp_saved: c.whatsapp_saved,
     whatsapp_removed: c.whatsapp_removed,
     unknown: c.unknown,
@@ -146,7 +158,7 @@ export function RequestAccessPanel({
   const isError = notice !== undefined && !['sent', 'whatsapp_saved', 'whatsapp_removed'].includes(notice)
 
   const confirmedSelection = access?.request_networks?.length
-    ? selectionFromPersistedRequest(access.request_networks, access.request_powers)
+    ? selectionFromPersistedRequest(access.request_networks, access.request_powers, selection.welcome && access.request_networks.length === 1)
     : null
   const messageInput = { lang, selection: confirmedSelection, email, requestId: contactPrefs?.latest_request_id, intent: 'activate' as const }
   const message = confirmedSelection ? buildContactMessage(messageInput) : ''
@@ -268,31 +280,44 @@ export function RequestAccessPanel({
         {powers.map((p) => (
           <input key={p} type="hidden" name="powers" value={p} />
         ))}
+        {selection.welcome && !isMulti && networks.length === 1 ? <input type="hidden" name="welcome" value="on" /> : null}
+        <UtmFields />
         <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="email" className="accent-[#d6af62]" checked={contactChannel === 'email'} onChange={() => setContactChannel('email')} />Email</label>
-            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="whatsapp" className="accent-[#d6af62]" checked={contactChannel === 'whatsapp'} onChange={() => setContactChannel('whatsapp')} />{c.whatsapp}</label>
-            <label className="flex items-center gap-2"><input type="radio" name="contact_channel" value="telegram" className="accent-[#d6af62]" checked={contactChannel === 'telegram'} onChange={() => setContactChannel('telegram')} />{c.telegram}</label>
+            {(['whatsapp', 'telegram', 'email'] as const).map(value => (
+              <label key={value} className="flex items-center gap-2">
+                <input type="radio" name="contact_channel" value={value} className="accent-[#d6af62]" checked={channel === value} onChange={() => setChannel(value)} />
+                {c[value]}
+              </label>
+            ))}
           </div>
         </fieldset>
-        {contactChannel === 'email' ? (
-          <p className="break-all text-sm text-muted-foreground">{lang === 'es' ? 'Te responderemos sobre esta solicitud al correo de tu cuenta: ' : 'We will reply about this request to your account email: '}{email}</p>
-        ) : contactChannel === 'telegram' ? (
-          <label className="block text-sm text-foreground">
-            {lang === 'es' ? 'Tu usuario de Telegram' : 'Your Telegram username'}
-            <input name="telegram_username" required minLength={5} maxLength={33} placeholder="@usuario" autoCapitalize="none" autoCorrect="off" className="auth-input mt-2" />
-          </label>
-        ) : (
-          <>
-            <p className="text-xs text-muted-foreground">{lang === 'es' ? 'Ingresa tu número y autoriza el contacto para que podamos responderte por WhatsApp.' : 'Enter your number and authorize contact so we can reply on WhatsApp.'}</p>
-            <WhatsAppPrefsFields
-              defaultCountry={stored?.country ?? 'AR'}
-              defaultNumber={stored?.national ?? ''}
-              defaultConsent={contactPrefs?.whatsapp_consent ?? false}
+        {channel === 'email' ? (
+          <p className="break-all text-sm text-muted-foreground">{lang === 'es' ? 'Te responderemos al correo de tu cuenta: ' : 'We will reply to your account email: '}{email}</p>
+        ) : null}
+        {channel === 'telegram' ? (
+          <div>
+            <label htmlFor="telegram-handle" className="text-xs uppercase tracking-wider text-muted-foreground">{c.telegramHandle}</label>
+            <input
+              id="telegram-handle"
+              name="telegram_handle"
+              type="text"
+              required
+              maxLength={40}
+              autoComplete="off"
+              placeholder={c.telegramHint}
+              className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-gold/60 focus:ring-1 focus:ring-gold/30"
             />
-          </>
-        )}
+          </div>
+        ) : null}
+        {channel === 'whatsapp' ? (
+          <WhatsAppPrefsFields
+            defaultCountry={stored?.country ?? 'AR'}
+            defaultNumber={stored?.national ?? ''}
+            defaultConsent={contactPrefs?.whatsapp_consent ?? false}
+          />
+        ) : null}
         <div>
           <label htmlFor="request-message" className="text-xs uppercase tracking-wider text-muted-foreground">
             {c.message}

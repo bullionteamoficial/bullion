@@ -8,8 +8,12 @@ const FILTERS = [
   { value: 'pending', label: 'Pendientes' },
   { value: 'approved', label: 'Aprobadas' },
   { value: 'rejected', label: 'Rechazadas' },
+  { value: 'welcome', label: 'Welcome por validar' },
+  { value: 'quoted', label: 'Precio a consultar' },
   { value: 'all', label: 'Todas' },
 ]
+
+const WELCOME_LABEL: Record<string, string> = { pending: 'por validar', approved: 'aprobado', denied: 'denegado', none: 'no solicitado' }
 
 export const metadata = { title: 'BULLION · Solicitudes' }
 
@@ -61,6 +65,16 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 <p className="mt-1 text-xs text-muted-foreground">Enviada el {formatDateTime(request.created_at)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {request.welcome_requested ? (
+                  <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-gold">
+                    Welcome · {WELCOME_LABEL[request.welcome_status] ?? request.welcome_status}
+                  </span>
+                ) : null}
+                {request.price_pending ? (
+                  <span className="rounded-full border border-white/20 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                    Precio a consultar
+                  </span>
+                ) : null}
                 <AccessBadge state={request.access_state} />
                 <RequestBadge status={request.status} />
               </div>
@@ -75,6 +89,47 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 <dt className="eyebrow">Poder solicitado</dt>
                 <dd className="mt-1 font-mono text-foreground">{formatPowers(request.requested_powers)}</dd>
               </div>
+              <div>
+                <dt className="eyebrow">Precio al solicitar</dt>
+                <dd className="mt-1 text-foreground">
+                  {request.initial_price_usd !== null && !request.price_pending
+                    ? `USD ${request.initial_price_usd} el primer mes · USD ${request.renewal_price_usd ?? '—'} renovación`
+                    : 'A consultar'}
+                  <span className="ml-2 text-xs text-muted-foreground">{request.license_type === 'multi_chain' ? 'Multi-Chain' : 'Network'}</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="eyebrow">Contacto preferido</dt>
+                <dd className="mt-1 break-all text-foreground">
+                  {request.contact_channel ?? '—'}
+                  {request.telegram_handle ? ` · ${request.telegram_handle}` : ''}
+                  {request.whatsapp_e164 ? ` · ${request.whatsapp_e164}` : ''}
+                  {request.contact_valid ? '' : ' · sin dato válido'}
+                </dd>
+              </div>
+              {request.utm_source || request.utm_campaign ? (
+                <div>
+                  <dt className="eyebrow">Origen</dt>
+                  <dd className="mt-1 text-muted-foreground">
+                    {[request.utm_source, request.utm_medium, request.utm_campaign, request.utm_content].filter(Boolean).join(' / ')}
+                  </dd>
+                </div>
+              ) : null}
+              {request.payment_status ? (
+                <div>
+                  <dt className="eyebrow">Pago</dt>
+                  <dd className="mt-1 text-foreground">
+                    {request.payment_status}
+                    {request.authorized_initial_usd !== null ? ` · USD ${request.authorized_initial_usd}` : ''}
+                    {request.payment_confirmed_at ? ` · ${formatDateTime(request.payment_confirmed_at)}` : ''}
+                  </dd>
+                </div>
+              ) : null}
+              {request.notification_status === 'failed' || request.notification_status === 'skipped' ? (
+                <div className="sm:col-span-2 text-xs text-amber-300">
+                  La alerta al equipo no se envió ({request.notification_status}). Revisa esta solicitud manualmente.
+                </div>
+              ) : null}
               {request.message ? (
                 <div className="sm:col-span-2">
                   <dt className="eyebrow">Mensaje del cliente</dt>

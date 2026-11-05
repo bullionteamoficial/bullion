@@ -1,3 +1,5 @@
+import { PRICING } from '@/lib/pricing'
+
 export const TELEGRAM_URL = 'https://t.me/bullionteam'
 
 export type Lang = 'en' | 'es'
@@ -13,9 +15,10 @@ export const NETWORKS = [
 
 export const POWER_MULTIPLIERS = ['x2', 'x4', 'x8', 'x12'] as const
 
-export const PLAN_PRICE = 99
-export const MULTI_CHAIN_PRICE = 495
-export const POWER_X2_PRICE = 500
+export const PLAN_PRICE: number = PRICING.network
+export const MULTI_CHAIN_PRICE: number = PRICING.multiChain
+export const POWER_X2_PRICE: number = PRICING.powerX2
+export const WELCOME_PRICE: number = PRICING.welcomeFirstMonth
 
 const en = {
   nav: {
@@ -46,7 +49,7 @@ const en = {
     title1: 'Professional mining software,',
     title2: 'licensed by Network.',
     text: 'Choose a Network, activate your license, and access the digital mining software from one Dashboard.',
-    chips: ['6 Networks', 'From $99/month', 'Power x1 included', 'Direct support'],
+    chips: ['6 Networks', 'First month $49, then $99/month', 'Power x1 included', 'Direct support'],
     micro: ['Free account', 'No payment to register', 'Access after purchase confirmation'],
     maskAlt: 'The BULLION mask: a matte black mask with fine gold inlay lines and an ingot emblem',
   },
@@ -88,7 +91,7 @@ const en = {
     },
     powersLabel: 'Powers',
     powersTitle: 'Powers',
-    powersText: 'Power x1 comes with every license. Power x2 costs an additional $500/month. Other x2 adds $500/month and other Powers are quoted by BullionTeam.',
+    powersText: 'Power x1 comes with every license. Power x2 adds $99/month on a single Network. Powers x4, x8 and x12, and x2 on several Networks, are priced on request by BullionTeam.',
     included: 'Included',
     additional: 'Additional',
     powerMore: 'What does a Power mean?',
@@ -132,7 +135,7 @@ const en = {
     more: 'See all questions',
     items: [
       { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
-      { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $500/month; other Powers are priced through BullionTeam.' },
+      { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. New customers can start their first Network for $49 the first month (Welcome offer), then $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $99/month on a single Network; other Powers are priced through BullionTeam.' },
       { q: 'Do I get access when I register?', a: 'No. Registering is free, but your license is activated only after your purchase is confirmed by BullionTeam.' },
       { q: 'How do I buy?', a: 'Create your account, choose your Network and contact BullionTeam on WhatsApp or Telegram to coordinate the purchase.' },
       { q: 'Can I cancel my license?', a: 'Yes. Licenses last one month and you can cancel whenever you want.' },
@@ -160,7 +163,7 @@ const en = {
     title: 'Configure your BULLION.',
     subtitle: 'Choose your Networks and Powers and get a clear summary. Then register, or consult the setup with BullionTeam.',
     networksTitle: 'Networks',
-    networksHint: '$99/month each, Power x1 included. Choose one or several.',
+    networksHint: '$99/month each (first month $49 with the Welcome offer), Power x1 included. Choose one or several.',
     powersTitle: 'Powers',
     powersHint: 'x1 is included with every license. Additional Powers are optional.',
     multiTitle: 'Multi-Chain',
@@ -263,7 +266,7 @@ const en = {
       subtitle: 'Every step of the journey, and what to expect at each one.',
       details: [
         'Sign up with your email and password and confirm your email. No purchase is needed to register, and registering never grants paid access.',
-        'Review the six Networks and the Powers. Each Network costs $99/month, Multi-Chain covers all six for $495/month, and x2 adds $500/month and other Powers are quoted by BullionTeam.',
+        'Review the six Networks and the Powers. Each Network costs $99/month (first month $49 for new customers), Multi-Chain covers all six for $495/month, x2 adds $99/month on a single Network and other Powers are quoted by BullionTeam.',
         'Message BullionTeam on WhatsApp or Telegram with your account email, the Network you want and any Powers. They will guide you through the purchase.',
         'After BullionTeam confirms your purchase, your license is activated on your account. Until then, your account stays without an active license.',
         'Sign in and open your Dashboard. You will only see the functions that correspond to your active license.',
@@ -360,7 +363,9 @@ const en = {
         {
           title: 'Licenses and plans',
           items: [
-            { q: 'How much does a Network cost?', a: 'Each individual Network currently costs $99/month.' },
+            { q: 'How much does a Network cost?', a: 'Each individual Network costs $99/month, with Power x1 included.' },
+      { q: 'What is the Welcome offer?', a: 'New customers can pay $49 for the first month of one Network instead of $99. It applies to a single Network per customer, once only, and cannot be combined with Multi-Chain. BullionTeam validates the conditions before activating it.' },
+      { q: 'What do I pay after the first month?', a: 'The license is monthly and renews at the current price: $99/month per Network (or $495/month for Multi-Chain). $49 is only the first month of the Welcome offer. Power x2 adds $99/month on a single Network; Powers x4, x8 and x12 are priced on request.' },
             { q: 'What does a license include?', a: 'A Network license gives you access to the Bullion software for the Network you chose, with the default x1 Power included. It lasts 1 month and renews monthly.' },
             { q: 'Can I cancel my license?', a: 'Yes. You can cancel your license whenever you want.' },
             { q: 'Can I have more than one Network?', a: 'Yes. You can buy more than one Network license and keep several Networks active at the same time.' },
@@ -530,7 +535,7 @@ const es: Dict = {
     title1: 'Software de minería profesional,',
     title2: 'con licencia por Red.',
     text: 'Elige entre seis redes, suma Powers cuando necesites más capacidad y gestiona todo desde un único Dashboard.',
-    chips: ['6 Redes', 'Desde USD 99/mes', 'Power x1 incluido', 'Soporte directo'],
+    chips: ['6 Redes', 'Primer mes USD 49, luego USD 99/mes', 'Power x1 incluido', 'Soporte directo'],
     micro: ['Cuenta gratis', 'Sin pago para registrarte', 'Acceso tras confirmar la compra'],
     maskAlt: 'La máscara de BULLION: una máscara negra mate con finas líneas doradas y un emblema de lingote',
   },
@@ -572,7 +577,7 @@ const es: Dict = {
     },
     powersLabel: 'Powers',
     powersTitle: 'Powers',
-    powersText: 'El Power x1 viene con cada licencia. Los Powers adicionales se contratan por separado; x2 cuesta USD 500/mes adicionales; los demás Powers se consultan con BullionTeam.',
+    powersText: 'El Power x1 viene con cada licencia. Power x2 suma USD 99/mes en una sola Red. Los Powers x4, x8 y x12, y x2 en varias Redes, se consultan con BullionTeam.',
     included: 'Incluido',
     additional: 'Adicional',
     powerMore: '¿Qué significa un Power?',
@@ -616,7 +621,7 @@ const es: Dict = {
     more: 'Ver todas las preguntas',
     items: [
       { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
-      { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 500/mes; los demás Powers se consultan con BullionTeam.' },
+      { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Los clientes nuevos pueden empezar su primera Red por USD 49 el primer mes (oferta Welcome) y luego USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 99/mes en una sola Red; los demás Powers se consultan con BullionTeam.' },
       { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis, pero tu licencia se activa solo después de que BullionTeam confirme tu compra.' },
       { q: '¿Cómo compro?', a: 'Crea tu cuenta, elige tu Red y contacta a BullionTeam por WhatsApp o Telegram para coordinar la compra.' },
       { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Las licencias duran un mes y puedes cancelar cuando quieras.' },
@@ -644,7 +649,7 @@ const es: Dict = {
     title: 'Configura tu BULLION.',
     subtitle: 'Elige tus Redes y Powers y obtén un resumen claro. Luego regístrate o consulta la configuración con BullionTeam.',
     networksTitle: 'Redes',
-    networksHint: 'USD 99/mes cada una, Power x1 incluido. Elige una o varias.',
+    networksHint: 'USD 99/mes cada una (primer mes USD 49 con la oferta Welcome), Power x1 incluido. Elige una o varias.',
     powersTitle: 'Powers',
     powersHint: 'El x1 está incluido en cada licencia. Los Powers adicionales son opcionales.',
     multiTitle: 'Multi-Chain',
@@ -747,7 +752,7 @@ const es: Dict = {
       subtitle: 'Cada paso del recorrido y qué esperar en cada uno.',
       details: [
         'Regístrate con tu correo y contraseña y confirma tu correo. No necesitas comprar para registrarte, y registrarte nunca otorga acceso pago.',
-        'Revisa las seis Redes y los Powers. Cada Red cuesta USD 99/mes, Multi-Chain cubre las seis por USD 495/mes y x2 suma USD 500/mes y los demás Powers los cotiza BullionTeam.',
+        'Revisa las seis Redes y los Powers. Cada Red cuesta USD 99/mes (primer mes USD 49 para clientes nuevos), Multi-Chain cubre las seis por USD 495/mes, x2 suma USD 99/mes en una sola Red y los demás Powers los cotiza BullionTeam.',
         'Escribe a BullionTeam por WhatsApp o Telegram con el correo de tu cuenta, la Red que quieres y los Powers. Te guiarán en la compra.',
         'Cuando BullionTeam confirma tu compra, tu licencia se activa en tu cuenta. Hasta entonces, tu cuenta permanece sin licencia activa.',
         'Ingresa y abre tu Dashboard. Solo verás las funciones que corresponden a tu licencia activa.',
@@ -844,7 +849,9 @@ const es: Dict = {
         {
           title: 'Licencias y planes',
           items: [
-            { q: '¿Cuánto cuesta una Red?', a: 'Cada Red individual cuesta actualmente USD 99/mes.' },
+            { q: '¿Cuánto cuesta una Red?', a: 'Cada Red individual cuesta USD 99/mes, con Power x1 incluido.' },
+      { q: '¿Qué es la oferta Welcome?', a: 'Los clientes nuevos pueden pagar USD 49 el primer mes de una Red en lugar de USD 99. Aplica a una sola Red por cliente, una única vez, y no se combina con Multi-Chain. BullionTeam valida las condiciones antes de activarla.' },
+      { q: '¿Cuánto pago después del primer mes?', a: 'La licencia es mensual y se renueva al precio vigente: USD 99/mes por Red (o USD 495/mes por Multi-Chain). USD 49 es solo el primer mes de la oferta Welcome. Power x2 suma USD 99/mes en una sola Red; los Powers x4, x8 y x12 se consultan.' },
             { q: '¿Qué incluye una licencia?', a: 'Una licencia de Red te da acceso al software de Bullion para la Red elegida, con el Power x1 por defecto incluido. Dura 1 mes y se renueva mensualmente.' },
             { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Puedes cancelar tu licencia cuando quieras.' },
             { q: '¿Puedo tener más de una Red?', a: 'Sí. Puedes comprar más de una licencia de Red y mantener varias Redes activas al mismo tiempo.' },

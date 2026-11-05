@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
+import { UtmCapture } from '@/components/utm-capture'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -17,11 +18,11 @@ export const metadata: Metadata = {
     template: '%s | BULLION',
   },
   description:
-    'Professional digital mining software on six Networks, from $99/month with Power x1 included. Add Powers x2, x4, x8 or x12 and manage everything from one Dashboard.',
+    'Professional digital mining software on six Networks. Start your first Network for $49 the first month, then $99/month with Power x1 included. Power x2 adds $99/month; x4, x8 and x12 on request.',
   openGraph: {
     title: 'BULLION — Professional mining software, licensed by Network',
     description:
-      'Six Networks from $99/month, Power x1 included, optional Powers and a single Dashboard.',
+      'Start from $49 the first month, then $99/month per Network, Power x1 included, optional Powers and a single Dashboard.',
     images: ['/images/bullion-mask.png'],
   },
   applicationName: 'BULLION',
@@ -51,6 +52,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <LanguageProvider>{children}</LanguageProvider>
         <PwaProvider />
+        <UtmCapture />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

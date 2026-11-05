@@ -11,6 +11,9 @@ import { Container, PageHeader, SectionHeading } from '@/components/section-head
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
 import { buildContactMessage, whatsAppFor, telegramFor } from '@/lib/contact-message'
+import { pricingCopy } from '@/lib/pricing-copy'
+import { PRICING } from '@/lib/pricing'
+import { Sparkles } from 'lucide-react'
 
 function CheckList({ items }: { items: readonly string[] }) {
   return (
@@ -29,6 +32,7 @@ export function PlansPage() {
   const { t, lang } = useLanguage()
   const p = t.pages.plans
   const n = t.networks
+  const o = pricingCopy(lang)
 
   return (
     <>
@@ -42,6 +46,34 @@ export function PlansPage() {
             {p.networksTitle}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground"><OfficialText>{p.networksText}</OfficialText></p>
+
+          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <article className="flex flex-col rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/[0.14] via-gold/[0.05] to-transparent p-6">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-widest text-gold">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                {o.welcomeBadge}
+              </span>
+              <h3 className="font-display mt-4 text-xl font-bold text-foreground">{o.welcomeCardTitle}</h3>
+              <p className="font-display mt-2 text-3xl font-extrabold text-foreground">{o.welcomeCardPrice}</p>
+              <p className="mt-1 text-sm font-medium text-gold">{o.welcomeCardThen}</p>
+              <div className="mt-5 flex-1"><CheckList items={o.welcomeCardFeatures} /></div>
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{o.welcomeTerms}</p>
+              <CtaLink href="#configurator" event="cta_welcome_offer" location="plans-welcome-card" className="mt-5 w-full sm:w-fit">
+                {o.chooseFirst}
+              </CtaLink>
+            </article>
+            <article className="flex flex-col rounded-2xl border border-white/[0.1] bg-surface/60 p-6">
+              <h3 className="font-display text-xl font-bold text-foreground">{o.standardTitle}</h3>
+              <p className="font-display mt-2 text-3xl font-extrabold text-foreground">
+                {lang === 'es' ? `USD ${PRICING.network}` : `$${PRICING.network}`}
+                <span className="text-sm font-medium text-muted-foreground">{n.perMonth}</span>
+              </p>
+              <div className="mt-5 flex-1"><CheckList items={o.standardFeatures} /></div>
+              <CtaLink href="#configurator" event="cta_configurator_register" location="plans-standard-card" variant="ghost" className="mt-5 w-full sm:w-fit">
+                {o.consultNetwork}
+              </CtaLink>
+            </article>
+          </div>
 
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {NETWORKS.map((net, i) => (
@@ -96,8 +128,8 @@ export function PlansPage() {
                 <CheckList items={p.multiFeatures} />
               </div>
               <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <WhatsAppButton href={whatsAppFor({ lang, selection: { networks: ['MULTI'], powers: [] } })} location="plans-multichain" />
-                <TelegramButton href={telegramFor({ lang, selection: { networks: ['MULTI'], powers: [] } })} message={buildContactMessage({ lang, selection: { networks: ['MULTI'], powers: [] } })} location="plans-multichain" />
+                <WhatsAppButton href={whatsAppFor({ lang, selection: { networks: ['MULTI'], powers: [], welcome: false } })} location="plans-multichain" />
+                <TelegramButton href={telegramFor({ lang, selection: { networks: ['MULTI'], powers: [], welcome: false } })} message={buildContactMessage({ lang, selection: { networks: ['MULTI'], powers: [], welcome: false } })} location="plans-multichain" />
               </div>
             </div>
           </div>
@@ -122,6 +154,7 @@ export function PlansPage() {
                     </p>
                     <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{p.powerCards[power]}</p>
                     {power === 'x2' && <p className="mt-3 text-sm font-bold text-gold">+${POWER_X2_PRICE}{n.perMonth}</p>}
+                    {power !== 'x1' && power !== 'x2' && <p className="mt-3 text-sm font-bold text-gold">{lang === 'es' ? 'Consultar precio' : 'Price on request'}</p>}
                   </article>
                 </Reveal>
               </li>

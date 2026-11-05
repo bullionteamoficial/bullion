@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useSyncExternalStore } from 'react'
-import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS } from '@/lib/content'
+import { NETWORKS, POWER_MULTIPLIERS } from '@/lib/content'
+import { quote, type Quote } from '@/lib/pricing'
 
 export type NetworkChoice = (typeof NETWORKS)[number]['symbol'] | 'MULTI'
 export type PowerChoice = (typeof POWER_MULTIPLIERS)[number]
@@ -9,10 +10,11 @@ export type PowerChoice = (typeof POWER_MULTIPLIERS)[number]
 export type Selection = {
   networks: NetworkChoice[]
   powers: PowerChoice[]
+  welcome: boolean
 }
 
 const STORAGE_KEY = 'bullion:selection:v1'
-const EMPTY: Selection = { networks: [], powers: [] }
+const EMPTY: Selection = { networks: [], powers: [], welcome: false }
 const NETWORK_SYMBOLS: readonly string[] = [...NETWORKS.map((n) => n.symbol), 'MULTI']
 
 let current: Selection = EMPTY
@@ -29,8 +31,9 @@ function parse(raw: string | null): Selection {
     const powers = (Array.isArray(data.powers) ? data.powers : []).filter((p): p is PowerChoice =>
       (POWER_MULTIPLIERS as readonly string[]).includes(p),
     )
-    if (networks.includes('MULTI')) return { networks: ['MULTI'], powers }
-    return { networks, powers }
+    const welcome = data.welcome === true
+    if (networks.includes('MULTI')) return { networks: ['MULTI'], powers, welcome }
+    return { networks, powers, welcome }
   } catch {
     return EMPTY
   }
@@ -76,7 +79,7 @@ function getServerSnapshot() {
 function write(next: Selection) {
   current = next
   try {
-    if (next.networks.length === 0 && next.powers.length === 0) window.localStorage.removeItem(STORAGE_KEY)
+    if (next.networks.length === 0 && next.powers.length === 0 && !next.welcome) window.localStorage.removeItem(STORAGE_KEY)
     else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch {
     // Storage can be unavailable (private mode); the selection still works for this session.
@@ -102,18 +105,27 @@ export function useSelection() {
     write({ ...s, powers: s.powers.includes(power) ? s.powers.filter((p) => p !== power) : [...s.powers, power] })
   }, [])
 
+  const setWelcome = useCallback((welcome: boolean) => {
+    write({ ...getSnapshot(), welcome })
+  }, [])
+
   const clear = useCallback(() => write(EMPTY), [])
 
-  return { selection, toggleNetwork, togglePower, clear }
+  return { selection, toggleNetwork, togglePower, setWelcome, clear }
 }
 
 export function hasSelection(selection: Selection) {
   return selection.networks.length > 0 || selection.powers.length > 0
 }
 
-export function networkTotal(selection: Selection) {
-  if (selection.networks.includes('MULTI')) return MULTI_CHAIN_PRICE
-  return selection.networks.length * PLAN_PRICE
+export function quoteSelection(selection: Selection): Quote {
+  const multi = selection.networks.includes('MULTI')
+  return quote({
+    networkCount: multi ? 0 : selection.networks.length,
+    multi,
+    powers: selection.powers,
+    welcome: selection.welcome,
+  })
 }
 
 export function sortPowers(powers: readonly PowerChoice[]) {
@@ -125,12 +137,13 @@ export function sortNetworks(networks: readonly NetworkChoice[]) {
   return order.filter((n) => networks.includes(n))
 }
 
-export function selectionFromPersistedRequest(networks: readonly string[], powers: readonly number[]): Selection {
+export function selectionFromPersistedRequest(networks: readonly string[], powers: readonly number[], welcome = false): Selection {
   const normalizedNetworks = NETWORKS.map((network) => network.symbol).filter((network) => networks.includes(network)) as NetworkChoice[]
   const isMultiChain = normalizedNetworks.length === NETWORKS.length
   const normalizedPowers = POWER_MULTIPLIERS.filter((power) => powers.includes(Number(power.slice(1))))
   return {
     networks: isMultiChain ? ['MULTI'] : normalizedNetworks,
     powers: normalizedPowers,
+    welcome,
   }
 }

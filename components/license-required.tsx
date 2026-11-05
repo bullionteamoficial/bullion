@@ -7,7 +7,10 @@ import { AccountStatusBanner, type BannerState } from '@/components/license-welc
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { RequestAccessPanel } from '@/components/request-access-panel'
 import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
-import { networkTotal, useSelection } from '@/lib/selection'
+import { quoteSelection, useSelection } from '@/lib/selection'
+import { money } from '@/lib/pricing'
+import { pricingCopy } from '@/lib/pricing-copy'
+import { WelcomeOffer } from '@/components/welcome-offer'
 import { ContactButtons } from '@/components/contact-buttons'
 import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import type { MyAccess } from '@/lib/supabase/my-access'
@@ -26,12 +29,12 @@ export function LicenseRequired({
 }) {
   const { lang } = useLanguage()
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
+  const pc = pricingCopy(lang)
   const state: BannerState = access && access.access_state !== 'active' ? access.access_state : 'none'
   const pending = state === 'pending' || state === 'approved'
   const multi = selection.networks.includes('MULTI')
   const chosen = selection.networks.length > 0
-  const quoted = selection.powers.some(power => power !== 'x2')
-  const estimate = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
+  const q = quoteSelection(selection)
   const messageInput = { lang, selection, email, requestId: contactPrefs?.latest_request_id }
   const whatsapp = whatsAppFor(messageInput)
   const telegram = telegramFor(messageInput)
@@ -135,6 +138,8 @@ export function LicenseRequired({
                   </button>
                 </fieldset>
 
+                <WelcomeOffer location="license-required" />
+
                 <fieldset className="card-premium card-static rounded-2xl p-5 sm:p-7">
                   <legend className="sr-only">{c.powers}</legend>
                   <h2 className="font-display text-xl font-bold text-foreground">{c.powers}</h2>
@@ -147,7 +152,7 @@ export function LicenseRequired({
                           className={['rounded-xl border px-3 py-4 text-left transition',
                             active ? 'border-gold/70 bg-gold/[0.09]' : 'border-white/10 bg-white/[0.02] hover:border-gold/40'].join(' ')}>
                           <span className="flex items-center justify-between font-display text-xl font-bold">{p}{active ? <Check className="size-4 text-gold" /> : null}</span>
-                          <span className="mt-2 block text-xs text-muted-foreground">{p === 'x2' ? 'USD ' + POWER_X2_PRICE + c.month : c.quote}</span>
+                          <span className="mt-2 block text-xs text-muted-foreground">{p === 'x2' ? '+USD ' + POWER_X2_PRICE + c.month : c.quote}</span>
                         </button>
                       )
                     })}
@@ -160,9 +165,11 @@ export function LicenseRequired({
                   <>
                     <p className="mt-5 text-sm text-muted-foreground">{multi ? 'Multi-Chain' : selection.networks.join(' · ')}</p>
                     <p className="mt-1 text-sm text-muted-foreground">Power x1{selection.powers.length ? ' + ' + selection.powers.join(' + ') : ''}</p>
-                    <p className="mt-5 text-xs text-muted-foreground">{c.estimate}</p>
-                    <p className="mt-1 font-display text-3xl font-extrabold">USD {estimate}<span className="ml-2 text-sm font-normal text-muted-foreground">{c.month}</span></p>
-                    {quoted ? <p className="mt-2 text-xs text-gold">+ {c.quote} (x4 / x8 / x12)</p> : null}
+                    <p className="mt-5 text-xs text-muted-foreground">{q.pending ? pc.knownFirstMonth : pc.firstMonth}</p>
+                    <p className="mt-1 font-display text-3xl font-extrabold">{money(q.firstMonth, lang)}</p>
+                    {q.firstMonth !== q.renewal ? <p className="mt-2 text-sm text-muted-foreground">{pc.renewal}: <span className="font-semibold text-foreground">{money(q.renewal, lang)}{pc.perMonth}</span></p> : null}
+                    {q.welcomeApplied ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{pc.renewalNote}</p> : null}
+                    {q.pending ? <p className="mt-2 text-xs text-gold">+ {c.quote} ({[...(q.x2Pending ? ['x2'] : []), ...q.quotedPowers].join(' / ')})</p> : null}
                     <a href="#solicitud" className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
                       {c.request}<ArrowRight className="size-4" />
                     </a>

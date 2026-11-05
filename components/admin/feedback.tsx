@@ -11,6 +11,8 @@ const OK_MESSAGES: Record<string, string> = {
   demo_recording_disabled: 'Modo Grabación DEMO desactivado para este cliente.',
   request_approved: 'Solicitud aprobada.',
   request_rejected: 'Solicitud rechazada.',
+  welcome_approved: 'Welcome aprobado: el primer mes se podrá confirmar en USD 49.',
+  welcome_denied: 'Welcome denegado: se cobrará la tarifa estándar.',
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -20,6 +22,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   reviewed: 'Esta solicitud ya fue revisada por otro administrador.',
   past_date: 'La fecha de vigencia debe estar en el futuro.',
   payment_unconfirmed: 'Confirma manualmente que el pago fue recibido antes de asignar redes y poderes o activar la licencia.',
+  price_mismatch: 'El importe no coincide con el precio autorizado para esta solicitud. Déjalo vacío para usar el precio calculado.',
+  amount_required: 'Esta solicitud incluye un precio a consultar: ingresa el importe acordado y confirmado.',
   invalid: 'Los datos enviados no son válidos. Revisa los campos e inténtalo de nuevo.',
   unknown: 'No se pudo completar la acción. No se guardó ningún cambio; inténtalo de nuevo.',
 }

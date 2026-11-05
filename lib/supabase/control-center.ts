@@ -68,12 +68,38 @@ export type AccessRequest = {
   created_at: string
 }
 
-export type RequestListItem = Omit<AccessRequest, 'user_id'> & {
-  user_id: string
-  email: string | null
-  access_state: AccessState
-  total_filtered: number
+export type CommercialFields = {
+  license_type: 'network' | 'multi_chain'
+  welcome_requested: boolean
+  welcome_status: 'none' | 'pending' | 'approved' | 'denied'
+  previous_welcome: boolean
+  initial_price_usd: number | null
+  renewal_price_usd: number | null
+  price_pending: boolean
+  pricing_version: string | null
+  contact_channel: 'whatsapp' | 'telegram' | 'email' | null
+  contact_valid: boolean
+  telegram_handle: string | null
+  whatsapp_e164: string | null
+  utm_source: string | null
+  utm_medium: string | null
+  utm_campaign: string | null
+  utm_content: string | null
+  payment_status: string | null
+  payment_confirmed_at: string | null
+  authorized_initial_usd: number | null
+  license_starts_at: string | null
+  license_expires_at: string | null
+  notification_status: 'pending' | 'sent' | 'skipped' | 'failed' | null
 }
+
+export type RequestListItem = Omit<AccessRequest, 'user_id'> &
+  CommercialFields & {
+    user_id: string
+    email: string | null
+    access_state: AccessState
+    total_filtered: number
+  }
 
 export type HistoryItem = {
   occurred_at: string
@@ -142,8 +168,8 @@ export function getExpirations(scope: 'upcoming' | 'lapsed', days = 30) {
 }
 
 export async function getRequests(status: string, page: number) {
-  const rows = await call<RequestListItem>('admin_list_requests', {
-    p_status: status,
+  const rows = await call<RequestListItem>('admin_list_commercial_requests', {
+    p_filter: status,
     p_page: page,
     p_page_size: REQUESTS_PAGE_SIZE,
   })

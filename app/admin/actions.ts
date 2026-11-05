@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { NETWORK_OPTIONS, POWER_OPTIONS, UUID_PATTERN } from '@/lib/control-center-shared'
 import { requireAdmin } from '@/lib/supabase/admin'
+import { authorizedFirstMonth, checkAmount, parseAmount } from '@/lib/commercial'
 import { createClient } from '@/lib/supabase/server'
 
 type RpcError = { code?: string; message?: string }
@@ -175,17 +176,53 @@ export async function reviewRequestAction(formData: FormData) {
   const days = integer(formData, 'days', 1, 3650) ?? 30
   const applyRequested = approve && formData.get('applyRequested') === 'on'
   const activate = approve && formData.get('activate') === 'on'
-  if ((applyRequested || activate) && formData.get('paymentConfirmed') !== 'on') {
-    finish(back, { error: 'payment_unconfirmed' })
-  }
+  const needsPayment = applyRequested || activate
+  if (needsPayment && formData.get('paymentConfirmed') !== 'on') finish(back, { error: 'payment_unconfirmed' })
+
   const supabase = await createClient()
-  const { error } = await supabase.rpc('admin_review_request', {
+  let paymentAmount: number | null = null
+  let welcomeApplied = false
+  if (needsPayment) {
+    // The stored request, not the browser, decides what may be charged.
+    const { data: stored, error: loadError } = await supabase.rpc('admin_get_request', { p_request_id: requestId })
+    const request = Array.isArray(stored) ? stored[0] : stored
+    if (loadError || !request) finish(back, { error: loadError ? errorKey(loadError) : 'missing' })
+    const authorized = authorizedFirstMonth(
+      request.requested_networks as string[],
+      request.requested_powers as number[],
+      request.welcome_status === 'approved',
+    )
+    const checked = checkAmount(authorized, parseAmount(formData.get('paymentAmount')))
+    if (!checked.ok) finish(back, { error: checked.reason })
+    paymentAmount = checked.amount
+    welcomeApplied = authorized.welcomeApplied
+  }
+
+  const { error } = await supabase.rpc('admin_review_request_commercial', {
     p_request_id: requestId,
     p_decision: decision,
     p_note: text(formData, 'note', 500),
     p_apply_requested: applyRequested,
     p_activate: activate,
     p_duration_days: days,
+    p_payment_amount: paymentAmount,
+    p_welcome_applied: welcomeApplied,
   })
   finish(back, error ? { error: errorKey(error) } : { ok: approve ? 'request_approved' : 'request_rejected' })
+}
+
+export async function setWelcomeEligibilityAction(formData: FormData) {
+  await requireAdmin()
+  const requestId = uuid(formData, 'requestId')
+  const decision = formData.get('welcomeDecision')
+  const userId = uuid(formData, 'userId')
+  const back = formData.get('returnTo') === 'client' && userId ? clientPath(userId) : '/admin/requests'
+  if (!requestId || (decision !== 'approve' && decision !== 'deny')) finish(back, { error: 'invalid' })
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('admin_set_welcome_eligibility', {
+    p_request_id: requestId,
+    p_decision: decision,
+    p_note: text(formData, 'note', 300),
+  })
+  finish(back, error ? { error: errorKey(error) } : { ok: decision === 'approve' ? 'welcome_approved' : 'welcome_denied' })
 }
