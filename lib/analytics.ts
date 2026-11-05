@@ -13,11 +13,20 @@ export type CtaEvent =
   | 'cta_configurator_register'
   | 'cta_configurator_telegram'
   | 'cta_license_telegram'
+  | 'cta_welcome_offer'
 
 export function trackCta(event: CtaEvent, location: string) {
   try {
     track(event, { location })
   } catch {
     // Analytics must never block navigation.
+  }
+}
+
+export function trackEvent(name: string, properties: Record<string, string | number | boolean>) {
+  try {
+    track(name, properties)
+  } catch {
+    // Analytics must never block the flow.
   }
 }

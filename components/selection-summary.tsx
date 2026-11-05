@@ -1,52 +1,78 @@
 'use client'
 
 import { useLanguage } from '@/components/language-provider'
-import { MULTI_CHAIN_PRICE, PLAN_PRICE, POWER_X2_PRICE } from '@/lib/content'
-import { networkTotal, sortNetworks, sortPowers, type Selection } from '@/lib/selection'
+import { PLAN_PRICE } from '@/lib/content'
+import { money, WELCOME_SAVING } from '@/lib/pricing'
+import { pricingCopy } from '@/lib/pricing-copy'
+import { quoteSelection, sortNetworks, sortPowers, type Selection } from '@/lib/selection'
 
 export function SelectionSummary({ selection, showNote = true }: { selection: Selection; showNote?: boolean }) {
   const { t, lang } = useLanguage()
   const c = t.config
-  const isMulti = selection.networks.includes('MULTI')
+  const p = pricingCopy(lang)
+  const q = quoteSelection(selection)
   const networks = sortNetworks(selection.networks)
   const powers = sortPowers(selection.powers)
-  const baseTotal = networkTotal(selection)
-  const hasX2 = powers.includes('x2')
-  const total = baseTotal + (hasX2 ? POWER_X2_PRICE : 0)
-  const hasUnpricedPowers = powers.some((power) => power !== 'x2')
 
   return (
     <dl className="space-y-4 text-sm">
       <div className="flex items-start justify-between gap-4">
         <dt className="text-muted-foreground">{c.networksRow}</dt>
-        <dd className="text-right font-medium text-foreground">{isMulti ? c.multiTitle : networks.join(' · ')}</dd>
+        <dd className="text-right font-medium text-foreground">{q.multi ? c.multiTitle : networks.join(' · ')}</dd>
       </div>
       <div className="flex items-start justify-between gap-4">
         <dt className="text-muted-foreground">{c.licensesRow}</dt>
         <dd className="text-right font-mono text-foreground">
-          {isMulti ? `$${MULTI_CHAIN_PRICE}` : `${networks.length} × $${PLAN_PRICE}`}
+          {q.multi ? money(q.networkRenewal, lang) : `${q.networkCount} × ${money(PLAN_PRICE, lang)}`}
         </dd>
       </div>
+      {q.welcomeApplied && (
+        <div className="flex items-start justify-between gap-4">
+          <dt className="text-gold">{p.welcomeAppliedRow}</dt>
+          <dd className="text-right font-mono text-gold">−{money(WELCOME_SAVING, lang)}</dd>
+        </div>
+      )}
+      {q.welcomeBlockedBy === 'multi' && <p className="text-xs leading-relaxed text-muted-foreground">{p.welcomeMulti}</p>}
       <div className="flex items-start justify-between gap-4">
         <dt className="text-muted-foreground">{c.powersRow}</dt>
-        <dd className="text-right font-medium text-foreground">
-          {powers.length > 0 ? `x1 + ${powers.join(', ')}` : c.powersOnly}
-        </dd>
+        <dd className="text-right font-medium text-foreground">{powers.length > 0 ? `x1 + ${powers.join(', ')}` : c.powersOnly}</dd>
       </div>
       {powers.length > 0 && (
         <div className="flex items-start justify-between gap-4">
           <dt className="text-muted-foreground">{c.extraPowersRow}</dt>
-          <dd className="text-right text-gold">{[hasX2 ? `+${POWER_X2_PRICE}${c.perMonth}` : null, hasUnpricedPowers ? c.onRequest : null].filter(Boolean).join(' · ')}</dd>
+          <dd className="text-right text-gold">
+            {[
+              q.x2Amount !== null ? `x2 +${money(q.x2Amount, lang)}${p.perMonth}` : null,
+              q.x2Pending ? `x2 · ${p.x2Pending}` : null,
+              q.quotedPowers.length > 0 ? `${q.quotedPowers.join(', ')} · ${p.quote}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </dd>
         </div>
       )}
-      <div className="flex items-end justify-between gap-4 border-t border-white/[0.08] pt-4">
-        <dt className="text-foreground">{hasX2 ? (lang === 'es' ? 'Total mensual conocido' : 'Known monthly total') : c.total}</dt>
-        <dd className="font-display text-2xl font-extrabold text-foreground">
-          ${total}
-          <span className="text-sm font-medium text-muted-foreground">{c.perMonth}</span>
-        </dd>
+      <div className="space-y-2 border-t border-white/[0.08] pt-4">
+        <div className="flex items-end justify-between gap-4">
+          <dt className="text-foreground">{q.pending ? p.knownFirstMonth : p.firstMonth}</dt>
+          <dd className="font-display text-2xl font-extrabold text-foreground">{money(q.firstMonth, lang)}</dd>
+        </div>
+        {(q.welcomeApplied || q.firstMonth !== q.renewal) && (
+          <div className="flex items-end justify-between gap-4 text-muted-foreground">
+            <dt>{q.pending ? p.knownRenewal : p.renewal}</dt>
+            <dd className="font-display text-base font-bold text-foreground/90">
+              {money(q.renewal, lang)}
+              <span className="text-xs font-medium text-muted-foreground">{p.perMonth}</span>
+            </dd>
+          </div>
+        )}
       </div>
-      {showNote && <p className="text-xs leading-relaxed text-muted-foreground">{hasUnpricedPowers ? (lang === 'es' ? 'Los demás Powers se cotizan aparte; el total mostrado no es el precio final.' : 'Other Powers are quoted separately; the displayed total is not the final price.') : (hasX2 ? (t.nav.language === 'Idioma' ? 'Incluye Power x2; el precio final se confirma antes del pago.' : 'Includes Power x2; final price is confirmed before payment.') : c.totalNote)}</p>}
+      {showNote && (
+        <div className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
+          {q.welcomeApplied && <p>{p.renewalNote}</p>}
+          {q.pending && <p>{p.pendingNote}</p>}
+          <p>{p.finalNote}</p>
+        </div>
+      )}
     </dl>
   )
 }

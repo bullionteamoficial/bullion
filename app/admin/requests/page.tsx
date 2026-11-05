@@ -61,6 +61,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 <p className="mt-1 text-xs text-muted-foreground">Enviada el {formatDateTime(request.created_at)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {request.message?.includes('Oferta Welcome solicitada') ? (
+                  <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-gold">
+                    Welcome · validar elegibilidad
+                  </span>
+                ) : null}
                 <AccessBadge state={request.access_state} />
                 <RequestBadge status={request.status} />
               </div>

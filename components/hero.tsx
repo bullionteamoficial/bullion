@@ -4,10 +4,12 @@ import Image from 'next/image'
 import { ArrowRight, Check } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
+import { pricingCopy } from '@/lib/pricing-copy'
 
 export function Hero() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const h = t.hero
+  const offer = pricingCopy(lang)
 
   return (
     <section className="hero-glow relative overflow-hidden px-5 pb-8 pt-24 sm:px-8 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-36">
@@ -29,14 +31,18 @@ export function Hero() {
             {h.title1} <span className="text-gold-gradient">{h.title2}</span>
           </h1>
           <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted-foreground text-pretty sm:text-[1.0625rem]">{h.text}</p>
+          <div className="mt-4 max-w-xl rounded-xl border border-gold/30 bg-gold/[0.06] px-4 py-3">
+            <p className="font-display text-base font-bold text-gold sm:text-lg">{offer.heroOffer}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{offer.heroOfferSub}</p>
+          </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <CtaLink href="/register" event="cta_create_account" location="hero" className="sm:px-8">
-              {t.cta.start}
+            <CtaLink href="/plans#configurator" event="cta_welcome_offer" location="hero" className="sm:px-8">
+              {offer.startFrom}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
             <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
-              {t.cta.how}
+              {offer.learnMore}
             </CtaLink>
           </div>
 

@@ -62,7 +62,7 @@ export function getOutreachStatus() {
   }
 }
 
-export async function notifyTeamOfRequest(email: string, networks: string[], powers: number[], channel: string, whatsappNote?: string | null) {
+export async function notifyTeamOfRequest(email: string, networks: string[], powers: number[], channel: string, whatsappNote?: string | null, welcome = false) {
   const inbox = process.env.BULLION_SALES_ALERT_EMAIL
   if (!inbox || !process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) return
   try {
@@ -70,7 +70,8 @@ export async function notifyTeamOfRequest(email: string, networks: string[], pow
       'Nueva solicitud de licencia.\n\nCuenta: ' + email +
       '\nNetworks: ' + networks.join(', ') +
       '\nPowers: ' + (powers.length ? powers.map(p => 'x' + p).join(', ') : 'x1') +
-      '\nCanal preferido: ' + channel +
+      (welcome ? '\nOferta Welcome solicitada: primer mes USD 49, luego USD 99/mes (validar elegibilidad)' : '') +
+  '\nCanal preferido: ' + channel +
       (whatsappNote ? '\nWhatsApp: ' + whatsappNote : '') +
       '\n\nRevisar: ' + SITE_URL + '/admin/requests')
   } catch {

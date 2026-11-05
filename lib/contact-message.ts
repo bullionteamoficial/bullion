@@ -1,7 +1,7 @@
 import { buildWhatsAppLink } from '@/lib/contact'
 import { TELEGRAM_URL } from '@/lib/content'
-import { networkTotal, sortNetworks, sortPowers, type Selection } from '@/lib/selection'
-import { POWER_X2_PRICE } from '@/lib/content'
+import { quoteSelection, sortNetworks, sortPowers, type Selection } from '@/lib/selection'
+import { money } from '@/lib/pricing'
 
 export type ContactIntent = 'consult' | 'activate'
 
@@ -30,14 +30,20 @@ export function buildContactMessage({ lang, selection, email, requestId, intent 
       ? `Multi-Chain (${es ? 'BTC, ETH, SOL, LTC, DOGE y XMR' : 'BTC, ETH, SOL, LTC, DOGE and XMR'})`
       : sortNetworks(selection.networks).join(', ')
     const powers = sortPowers(selection.powers)
-    const quotedPowers = powers.filter((power) => power !== 'x2')
-    const monthly = networkTotal(selection) + (selection.powers.includes('x2') ? POWER_X2_PRICE : 0)
+    const q = quoteSelection(selection)
     lines.push('')
     lines.push('Networks: ' + names)
     lines.push('Powers: ' + (powers.length ? 'x1 + ' + powers.join(', ') : es ? 'x1 incluido' : 'x1 included'))
-    lines.push((es ? 'Importe conocido: ' : 'Known amount: ') + `USD ${monthly}/${es ? 'mes' : 'month'}`)
-    if (quotedPowers.length > 0) {
-      lines.push((es ? 'Cotización pendiente: ' : 'Pending quote: ') + quotedPowers.join(', '))
+    if (q.welcomeApplied) {
+      lines.push(es ? 'Oferta Welcome solicitada (sujeta a validación)' : 'Welcome offer requested (subject to validation)')
+      lines.push((es ? 'Primer mes: ' : 'First month: ') + money(q.firstMonth, lang))
+      lines.push((es ? 'Desde el 2.º mes: ' : 'From month 2: ') + money(q.renewal, lang) + (es ? '/mes' : '/month'))
+    } else {
+      lines.push((es ? 'Importe conocido: ' : 'Known amount: ') + money(q.firstMonth, lang) + (es ? '/mes' : '/month'))
+    }
+    const pending = [...(q.x2Pending ? ['x2'] : []), ...q.quotedPowers]
+    if (pending.length > 0) {
+      lines.push((es ? 'Cotización pendiente: ' : 'Pending quote: ') + pending.join(', '))
     }
   }
   if (email) lines.push('', (es ? 'Mi cuenta BULLION: ' : 'My BULLION account: ') + email)

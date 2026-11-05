@@ -144,7 +144,7 @@ export function RequestAccessPanel({
   const isError = notice !== undefined && !['sent', 'whatsapp_saved', 'whatsapp_removed'].includes(notice)
 
   const confirmedSelection = access?.request_networks?.length
-    ? selectionFromPersistedRequest(access.request_networks, access.request_powers)
+    ? selectionFromPersistedRequest(access.request_networks, access.request_powers, selection.welcome && access.request_networks.length === 1)
     : null
   const messageInput = { lang, selection: confirmedSelection, email, requestId: contactPrefs?.latest_request_id, intent: 'activate' as const }
   const message = confirmedSelection ? buildContactMessage(messageInput) : ''
@@ -266,6 +266,7 @@ export function RequestAccessPanel({
         {powers.map((p) => (
           <input key={p} type="hidden" name="powers" value={p} />
         ))}
+        {selection.welcome && !isMulti && networks.length === 1 ? <input type="hidden" name="welcome" value="on" /> : null}
         <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">

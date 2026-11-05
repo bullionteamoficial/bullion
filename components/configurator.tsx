@@ -10,6 +10,7 @@ import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
 import { SelectionSummary } from '@/components/selection-summary'
+import { WelcomeOffer } from '@/components/welcome-offer'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { hasSelection, useSelection } from '@/lib/selection'
 
@@ -130,6 +131,8 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
               )}
             </fieldset>
 
+            <WelcomeOffer location={location} />
+
             <fieldset>
               <legend className="font-display text-lg font-semibold text-foreground">2. {c.powersTitle}</legend>
               <p className="mt-1 text-sm text-muted-foreground">{c.powersHint}</p>
@@ -157,7 +160,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                           <span className="font-display text-xl font-extrabold text-foreground">{power}</span>
                           <Checkmark active={active} />
                         </span>
-                        <span className="mt-0.5 text-xs text-muted-foreground">{power === 'x2' ? `${POWER_X2_PRICE}${c.perMonth}` : c.onRequest}</span>
+                        <span className="mt-0.5 text-xs text-muted-foreground">{power === 'x2' ? `+$${POWER_X2_PRICE}${c.perMonth}` : c.onRequest}</span>
                       </button>
                     </li>
                   )

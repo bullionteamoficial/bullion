@@ -45,9 +45,14 @@ export async function requestAccessAction(formData: FormData) {
   // Normalize control characters, not HTML: React escapes text on rendering.
   const cleanedMessage = (rawMessage ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
   const channel = formData.get('contact_channel') === 'telegram' ? 'Telegram' : 'WhatsApp'
-  const message = ('Canal de contacto preferido: ' + channel + (cleanedMessage ? '\n' + cleanedMessage : '')).slice(0, 500)
-
   if (networks.length === 0) redirect('/dashboard?request=invalid')
+  // Welcome (first month USD 49) applies to exactly one Network, never to Multi-Chain.
+  const welcome = formData.get('welcome') === 'on' && networks.length === 1
+  const message = (
+    (welcome ? 'Oferta Welcome solicitada: primer mes USD 49, luego USD 99/mes (sujeta a validación)\n' : '') +
+    'Canal de contacto preferido: ' + channel + (cleanedMessage ? '\n' + cleanedMessage : '')
+  ).slice(0, 500)
+
   const whatsapp = readWhatsApp(formData)
   if (whatsapp.invalid) redirect('/dashboard?request=phone')
 
@@ -68,7 +73,7 @@ export async function requestAccessAction(formData: FormData) {
       // Best effort: the request itself is already saved and must not fail because of the phone.
       await supabase.rpc('set_my_contact_prefs', { p_whatsapp: whatsapp.e164, p_consent: true })
     }
-    await notifyTeamOfRequest(user.email ?? 'Sin correo', networks, powers, channel, whatsapp.e164 ? 'WhatsApp autorizado' : null)
+    await notifyTeamOfRequest(user.email ?? 'Sin correo', networks, powers, channel, whatsapp.e164 ? 'WhatsApp autorizado' : null, welcome)
   }
   redirect(`/dashboard?request=${error ? failureCode(error.code) : 'sent'}`)
 }
