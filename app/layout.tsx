@@ -9,8 +9,10 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' })
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bullion.software'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'BULLION — Professional mining software, licensed by Network',
     template: '%s | BULLION',
