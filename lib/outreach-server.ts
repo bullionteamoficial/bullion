@@ -62,19 +62,45 @@ export function getOutreachStatus() {
   }
 }
 
-export async function notifyTeamOfRequest(email: string, networks: string[], powers: number[], channel: string, whatsappNote?: string | null, welcome = false) {
+export type TeamNotification = {
+  requestId: string
+  email: string
+  networks: string[]
+  powers: number[]
+  licenseType: 'network' | 'multi_chain'
+  welcome: boolean
+  initialPrice: number | null
+  renewalPrice: number | null
+  pricePending: boolean
+  channel: 'whatsapp' | 'telegram' | 'email'
+  contact: string | null
+  campaign: string | null
+}
+
+export type NotificationStatus = 'sent' | 'skipped' | 'failed'
+
+/** Returns what actually happened so it can be stored with the request; it never throws. */
+export async function notifyTeamOfRequest(n: TeamNotification): Promise<NotificationStatus> {
   const inbox = process.env.BULLION_SALES_ALERT_EMAIL
-  if (!inbox || !process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) return
+  if (!inbox || !process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) return 'skipped'
+  const price = n.initialPrice === null ? 'a consultar' : 'USD ' + n.initialPrice + (n.pricePending ? ' + a consultar' : '')
+  const renewal = n.renewalPrice === null ? 'a consultar' : 'USD ' + n.renewalPrice + (n.pricePending ? ' + a consultar' : '') + '/mes'
   try {
-    await sendBullionEmail(inbox, 'BULLION — Nueva solicitud de activación',
-      'Nueva solicitud de licencia.\n\nCuenta: ' + email +
-      '\nNetworks: ' + networks.join(', ') +
-      '\nPowers: ' + (powers.length ? powers.map(p => 'x' + p).join(', ') : 'x1') +
-      (welcome ? '\nOferta Welcome solicitada: primer mes USD 49, luego USD 99/mes (validar elegibilidad)' : '') +
-  '\nCanal preferido: ' + channel +
-      (whatsappNote ? '\nWhatsApp: ' + whatsappNote : '') +
-      '\n\nRevisar: ' + SITE_URL + '/admin/requests')
+    const sent = await sendBullionEmail(inbox, 'BULLION - Nueva solicitud de activación',
+      'Nueva solicitud de licencia.\n\nSolicitud: ' + n.requestId +
+      '\nCuenta: ' + n.email +
+      '\nTipo: ' + (n.licenseType === 'multi_chain' ? 'Multi-Chain' : 'Network') +
+      '\nNetworks: ' + n.networks.join(', ') +
+      '\nPowers: x1' + (n.powers.length ? ', ' + n.powers.map(p => 'x' + p).join(', ') : '') +
+      '\nPrimer mes cotizado: ' + price +
+      '\nRenovación cotizada: ' + renewal +
+      (n.welcome ? '\nWelcome: solicitado (validar elegibilidad en el panel)' : '') +
+      '\nCanal preferido: ' + n.channel + (n.contact ? ' (' + n.contact + ')' : '') +
+      (n.campaign ? '\nCampaña: ' + n.campaign : '') +
+      '\n\nRevisar: ' + SITE_URL + '/admin/requests',
+      'request-' + n.requestId)
+    return sent ? 'sent' : 'failed'
   } catch {
-    // Notification failures must not block a real customer request.
+    return 'failed'
   }
 }

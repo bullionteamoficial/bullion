@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
+import { UtmCapture } from '@/components/utm-capture'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <LanguageProvider>{children}</LanguageProvider>
         <PwaProvider />
+        <UtmCapture />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
