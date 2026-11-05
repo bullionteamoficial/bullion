@@ -1,4 +1,6 @@
 import 'server-only'
+import { SITE_URL } from '@/lib/site'
+export { SITE_URL } from '@/lib/site'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 
@@ -43,7 +45,6 @@ export async function sendBullionEmail(recipient: string, subject: string, body:
   return response.ok
 }
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bullion-mu.vercel.app').replace(/\/$/, '')
 
 /** Commercial and welcome email stay off until the sender domain is verified and this flag is set. */
 export function emailSendingEnabled() {

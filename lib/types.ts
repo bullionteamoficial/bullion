@@ -67,6 +67,7 @@ export interface DemoState {
   totalSimulatedValue: number
   recordingBaseValue: number
   recordingBaseSeconds: number
+  recordingBaseHits: number
   activeSeconds: number
   eventHistory: SimEvent[]
   categoryCounts: Record<CategoryId, number>

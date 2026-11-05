@@ -64,6 +64,8 @@ export function UpgradeRequestModal({ item, owned, onClose }: UpgradeRequestModa
       }
     >
       <form id="upgrade-request-form" action={requestAccessAction} className="space-y-2">
+        <input type="hidden" name="contact_channel" value="email" />
+        <p className="text-xs leading-relaxed text-dim">{lang === 'es' ? 'Responderemos a esta solicitud por el correo de tu cuenta.' : 'We will reply to this request at your account email.'}</p>
         {networks.map((id) => (
           <input key={`n-${id}`} type="hidden" name="networks" value={id} />
         ))}

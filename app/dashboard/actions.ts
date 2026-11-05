@@ -31,7 +31,7 @@ function readWhatsApp(formData: FormData): PhoneInput {
 
 function readChannel(formData: FormData): ContactChannel {
   const value = formData.get('contact_channel')
-  return value === 'telegram' || value === 'email' ? value : 'whatsapp'
+  return value === 'telegram' || value === 'whatsapp' ? value : 'email'
 }
 
 export async function requestAccessAction(formData: FormData) {
@@ -57,7 +57,7 @@ export async function requestAccessAction(formData: FormData) {
 
   const channel = readChannel(formData)
   const whatsapp = readWhatsApp(formData)
-  if (whatsapp.invalid) redirect('/dashboard?request=phone')
+  if (whatsapp.invalid || (channel === 'whatsapp' && !whatsapp.e164)) redirect('/dashboard?request=phone')
   const telegram = channel === 'telegram' ? normalizeTelegramHandle(String(formData.get('telegram_handle') ?? '')) : null
   if (channel === 'telegram' && !telegram) redirect('/dashboard?request=telegram')
 
@@ -75,6 +75,7 @@ export async function requestAccessAction(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/dashboard')
+  if (channel === 'email' && !user.email) redirect('/dashboard?request=contact')
 
   const { data, error } = await supabase.rpc('request_plan_access_commercial', {
     p_networks: networks,
@@ -87,7 +88,7 @@ export async function requestAccessAction(formData: FormData) {
     p_price_pending: snapshot.pricePending,
     p_pricing_version: snapshot.pricingVersion,
     p_contact_channel: channel,
-    p_whatsapp: whatsapp.e164,
+    p_whatsapp_e164: whatsapp.e164,
     p_telegram: telegram,
     p_utm_source: utm.utm_source ?? null,
     p_utm_medium: utm.utm_medium ?? null,

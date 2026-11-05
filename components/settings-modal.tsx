@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, CircleDollarSign, Clock3, Languages, Trash2 } from 'lucide-react'
+import { ChevronDown, CircleDollarSign, Clock3, Hash, Languages, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useLanguage } from '@/components/language-provider'
@@ -18,6 +18,8 @@ interface SettingsModalProps {
   onRecordingValueChange?: (value: number) => void
   recordingSeconds?: number
   onRecordingTimeChange?: (seconds: number) => void
+  recordingHits?: number
+  onRecordingHitsChange?: (hits: number) => void
   onClearData: () => void
 }
 
@@ -31,6 +33,8 @@ export function SettingsModal({
   onRecordingValueChange,
   recordingSeconds = 0,
   onRecordingTimeChange,
+  recordingHits = 0,
+  onRecordingHitsChange,
   onClearData,
 }: SettingsModalProps) {
   const { lang, preference, setPreference } = useLanguage()
@@ -40,6 +44,8 @@ export function SettingsModal({
   const [minutes, setMinutes] = useState(String(Math.floor((recordingSeconds % 3600) / 60)))
   const [seconds, setSeconds] = useState(String(recordingSeconds % 60))
   const [timeApplied, setTimeApplied] = useState(false)
+  const [hitsInput, setHitsInput] = useState(String(recordingHits))
+  const [hitsApplied, setHitsApplied] = useState(false)
   const wasOpen = useRef(false)
 
   useEffect(() => {
@@ -50,9 +56,11 @@ export function SettingsModal({
       setMinutes(String(Math.floor((recordingSeconds % 3600) / 60)))
       setSeconds(String(recordingSeconds % 60))
       setTimeApplied(false)
+      setHitsInput(String(recordingHits))
+      setHitsApplied(false)
     }
     wasOpen.current = open
-  }, [open, recordingEnabled, recordingSeconds, recordingValue])
+  }, [open, recordingEnabled, recordingSeconds, recordingValue, recordingHits])
 
   const parsedRecordingValue = Number(recordingInput)
   const recordingInputValid =
@@ -92,6 +100,17 @@ export function SettingsModal({
     ? `${String(parsedHours).padStart(2, '0')}:${String(parsedMinutes).padStart(2, '0')}:${String(parsedSeconds).padStart(2, '0')}`
     : '--:--:--'
 
+  const parsedHits = Number(hitsInput)
+  const hitsInputValid = /^(?:0|[1-9]\d*)$/.test(hitsInput) &&
+    Number.isSafeInteger(parsedHits) && parsedHits >= 0 && parsedHits <= 9999999
+  const hitsPreview = hitsInputValid ? String(parsedHits).padStart(7, '0') : '--'
+
+  function applyRecordingHits() {
+    if (!hitsInputValid || !onRecordingHitsChange) return
+    onRecordingHitsChange(parsedHits)
+    setHitsApplied(true)
+  }
+
   function applyRecordingValue() {
     if (!recordingInputValid || !onRecordingValueChange) return
     onRecordingValueChange(parsedRecordingValue)
@@ -113,6 +132,7 @@ export function SettingsModal({
         valueApplied: 'Valor aplicado en este dispositivo.', applyValue: 'Aplicar valor de grabación',
         initialTime: 'Tiempo transcurrido inicial', hours: 'Horas', minutes: 'Minutos', seconds: 'Segundos',
         invalidTime: 'Tiempo no válido', timeApplied: 'Tiempo aplicado en este dispositivo.', applyTime: 'Aplicar tiempo de grabación',
+        initialHits: 'HITS iniciales', invalidHits: 'Recuento no válido (0–9.999.999)', hitsApplied: 'Recuento aplicado en este dispositivo.', applyHits: 'Aplicar HITS de grabación',
         language: 'Idioma', languageHint: 'Elegí cómo se muestra el dashboard.', auto: 'Automático', spanish: 'Español', english: 'English',
         localData: 'Datos locales', localDataHint: 'Borra el historial, los contadores y la sesión guardados en este navegador.', clear: 'Borrar datos',
       }
@@ -124,6 +144,7 @@ export function SettingsModal({
         valueApplied: 'Value applied on this device.', applyValue: 'Apply recording value',
         initialTime: 'Initial elapsed time', hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
         invalidTime: 'Invalid time', timeApplied: 'Time applied on this device.', applyTime: 'Apply recording time',
+        initialHits: 'Initial HITS', invalidHits: 'Invalid count (0–9,999,999)', hitsApplied: 'Count applied on this device.', applyHits: 'Apply recording HITS',
         language: 'Language', languageHint: 'Choose how the dashboard is displayed.', auto: 'Automatic', spanish: 'Español', english: 'English',
         localData: 'Local data', localDataHint: 'Clear the history, counters, and session stored in this browser.', clear: 'Clear data',
       }
@@ -274,7 +295,43 @@ export function SettingsModal({
               >
                 {copy.applyTime}
               </NeonButton>
-            </div>
+
+              <div className="border-t border-gold/15 pt-4">
+                <div className="flex items-center gap-2 text-gold">
+                  <Hash className="size-4" aria-hidden="true" />
+                  <label htmlFor="recording-initial-hits" className="text-[10px] font-semibold uppercase tracking-widest text-dim">
+                    {copy.initialHits}
+                  </label>
+                </div>
+                <input
+                  id="recording-initial-hits"
+                  type="number"
+                  min="0"
+                  max="9999999"
+                  step="1"
+                  inputMode="numeric"
+                  value={hitsInput}
+                  onChange={(event) => {
+                    setHitsInput(event.target.value)
+                    setHitsApplied(false)
+                  }}
+                  aria-invalid={!hitsInputValid}
+                  className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/35 px-3 font-mono text-sm tabular-nums text-ink outline-none transition-colors focus:border-gold/55 focus:ring-2 focus:ring-gold/15"
+                />
+              </div>
+              <div className="rounded-lg border border-gold/15 bg-gold/[0.05] px-3 py-2.5">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-dim">{copy.preview}</p>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums text-gold">{hitsInputValid ? hitsPreview : copy.invalidHits}</p>
+              </div>
+              {hitsApplied ? <p role="status" className="text-[11px] text-neon-green">{copy.hitsApplied}</p> : null}
+              <NeonButton
+                tone="amber"
+                size="sm"
+                onClick={applyRecordingHits}
+                disabled={!hitsInputValid || !onRecordingHitsChange}
+              >
+                {copy.applyHits}
+              </NeonButton>            </div>
           </details>
         ) : null}
 

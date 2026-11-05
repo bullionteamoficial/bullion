@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, sendBullionEmail } from '@/lib/outreach-server'
+import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -59,7 +59,7 @@ export async function GET(request: Request) {
       // Unique insert reserves the email stage, avoiding duplicates on concurrent cron runs.
       const { error: reserveError } = await supabase.from('lead_outreach_delivery').insert({ user_id: user.id, stage })
       if (reserveError) continue
-      const unsubscribe = 'https://bullion-mu.vercel.app/api/outreach/unsubscribe?u=' + encodeURIComponent(user.id) + '&s=' + sig
+      const unsubscribe = SITE_URL + '/api/outreach/unsubscribe?u=' + encodeURIComponent(user.id) + '&s=' + sig
       const subject = stage === '24h' ? 'BULLION | Tu cuenta está lista' : 'BULLION | ¿Necesitás ayuda con tu licencia?'
       const body = stage === '24h'
         ? 'Tu cuenta BULLION está lista. Podés elegir tus Networks y Powers, consultar los importes y solicitar una activación desde el dashboard.\n\n'
@@ -67,7 +67,7 @@ export async function GET(request: Request) {
       let ok = false
       try {
         ok = await sendBullionEmail(user.email!, subject,
-          body + 'Ver mis opciones: https://bullion-mu.vercel.app/dashboard\n\n' +
+          body + 'Ver mis opciones: ' + SITE_URL + '/dashboard\n\n' +
           'Tu licencia se activa únicamente cuando se confirma la compra. No garantizamos ganancias ni resultados de minería.\n\n' +
           'Para dejar de recibir recordatorios comerciales: ' + unsubscribe,
           'bullion-onboarding-' + user.id + '-' + stage)

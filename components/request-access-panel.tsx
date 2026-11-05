@@ -29,7 +29,7 @@ const COPY = {
     submit: 'Send request',
     pending: 'Sending…',
     sentTitle: 'Request received',
-    sentText: 'BullionTeam is reviewing it. You will see the update here as soon as it is processed.',
+    sentText: 'BullionTeam will reply through the contact you provided. You can also write to us below. Follow the status here; access activates once your purchase is confirmed.',
     rejectedTitle: 'Your last request was not approved',
     rejectedHint: 'You can adjust your selection and send a new request.',
     note: 'Note from BullionTeam',
@@ -72,7 +72,7 @@ const COPY = {
     submit: 'Enviar solicitud',
     pending: 'Enviando…',
     sentTitle: 'Solicitud recibida',
-    sentText: 'BullionTeam la está revisando. Verás la actualización aquí en cuanto se procese.',
+    sentText: 'BullionTeam responderá por el contacto que indicaste. También puedes escribirnos abajo. Consulta el estado aquí; el acceso se activa cuando se confirme tu compra.',
     rejectedTitle: 'Tu última solicitud no fue aprobada',
     rejectedHint: 'Puedes ajustar tu selección y enviar una nueva solicitud.',
     note: 'Nota de BullionTeam',
@@ -134,7 +134,7 @@ export function RequestAccessPanel({
   const { lang } = useLanguage()
   const { selection } = useSelection()
   const [copied, setCopied] = useState(false)
-  const [channel, setChannel] = useState<'whatsapp' | 'telegram' | 'email'>('whatsapp')
+  const [channel, setChannel] = useState<'whatsapp' | 'telegram' | 'email'>('email')
   const c = COPY[lang]
 
   const isMulti = selection.networks.includes('MULTI')
@@ -293,6 +293,9 @@ export function RequestAccessPanel({
             ))}
           </div>
         </fieldset>
+        {channel === 'email' ? (
+          <p className="break-all text-sm text-muted-foreground">{lang === 'es' ? 'Te responderemos al correo de tu cuenta: ' : 'We will reply to your account email: '}{email}</p>
+        ) : null}
         {channel === 'telegram' ? (
           <div>
             <label htmlFor="telegram-handle" className="text-xs uppercase tracking-wider text-muted-foreground">{c.telegramHandle}</label>
