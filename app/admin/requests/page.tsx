@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { emailPendingRequestAction } from './email-actions'
 import { Notice, RequestBadge, AccessBadge } from '@/components/admin/feedback'
 import { ReviewForm } from '@/components/admin/review-form'
 import { formatDateTime, formatPowers } from '@/lib/control-center-shared'
@@ -33,6 +34,14 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         Aprobar una solicitud no activa la licencia por sí solo: puedes aprobarla, asignar lo solicitado y activar la licencia en un único paso, o hacerlo después desde la ficha del cliente.
       </p>
 
+      {typeof params.email === 'string' ? (
+        <p role="status" className={`mb-4 rounded-xl border p-4 text-sm ${params.email === 'sent' ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>
+          {params.email === 'sent' ? 'Correo comercial aceptado por Resend. Verificá la respuesta del cliente en Gmail.' :
+            params.email === 'duplicate' ? 'Ya se envió un correo manual para esta solicitud. No se duplicó.' :
+            params.email === 'skipped' ? 'No se envió: la solicitud ya no está pendiente, está pagada o el correo no está verificado.' :
+            'No se pudo enviar el correo. Revisá la configuración y los registros.'}
+        </p>
+      ) : null}
       <div className="mt-8">
         <Notice ok={typeof params.ok === 'string' ? params.ok : undefined} error={typeof params.error === 'string' ? params.error : undefined} />
       </div>
@@ -101,10 +110,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               <div>
                 <dt className="eyebrow">Contacto preferido</dt>
                 <dd className="mt-1 break-all text-foreground">
-                  {request.contact_channel ?? '—'}
+                  {request.contact_channel === 'email' ? 'Email' : request.contact_channel ?? '—'}
                   {request.telegram_handle ? ` · ${request.telegram_handle}` : ''}
                   {request.whatsapp_e164 ? ` · ${request.whatsapp_e164}` : ''}
-                  {request.contact_valid ? '' : ' · sin dato válido'}
+                  {request.contact_channel === 'email' && request.email ? ` · ${request.email}` : request.contact_valid ? '' : ' · sin dato válido'}
                 </dd>
               </div>
               {request.utm_source || request.utm_campaign ? (
@@ -144,6 +153,20 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               ) : null}
             </dl>
 
+            {request.status === 'pending' ? (
+              <div className="mb-4 rounded-xl border border-gold/20 bg-gold/[0.04] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">¿Querés ayudarlo a completar la compra?</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Enviaremos instrucciones al email registrado. Puede responder para pedir el importe final y los pasos de pago.</p>
+                  </div>
+                  <form action={emailPendingRequestAction}>
+                    <input type="hidden" name="request_id" value={request.id} />
+                    <button type="submit" className="btn-gold rounded-lg px-4 py-2.5 text-xs font-semibold">Enviar instrucciones por email</button>
+                  </form>
+                </div>
+              </div>
+            ) : null}
             {request.status === 'pending' ? <ReviewForm request={request} returnTo="list" /> : null}
           </li>
         ))}

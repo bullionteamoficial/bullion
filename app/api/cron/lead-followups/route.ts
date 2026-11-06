@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { runPendingRequestFollowups } from '@/lib/request-followups'
 import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
 export const runtime = 'nodejs'
@@ -86,5 +87,6 @@ export async function GET(request: Request) {
     }
     if (users.length < 200) break
   }
-  return NextResponse.json({ checked, sent })
+  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent))
+  return NextResponse.json({ registrationFollowups: { checked, sent }, requestFollowups })
 }
