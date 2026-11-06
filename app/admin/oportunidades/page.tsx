@@ -94,7 +94,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         <div>
           <p className="eyebrow">Seguimiento comercial</p>
           <h1 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">Oportunidades</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Gestión de usuarios registrados sin licencia y solicitudes de activación.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Registros, solicitudes y la próxima acción de cada interesado. Horarios de Argentina.</p>
         </div>
         <Link href="/admin/requests" className="btn-ghost inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">
           Ver solicitudes <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -230,7 +230,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
             <div className="space-y-6 p-5 sm:p-7">
               <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08]">
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Registro</p><p className="mt-1 text-sm text-foreground">{formatDateTime(selectedRow.registered_at)}</p></div>
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedRow.request_status ? REQUEST_LABEL[selectedRow.request_status] : 'Sin solicitud'}{activity.nextByUser[selectedRow.user_id]?.requestAt ? <p className="mt-1 text-[11px] text-muted-foreground">{formatDateTime(activity.nextByUser[selectedRow.user_id].requestAt)}</p> : null}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedRow.request_status ? REQUEST_LABEL[selectedRow.request_status] : 'Sin solicitud'}{activity.nextByUser[selectedRow.user_id]?.requestAt ? <span className="mt-1 block text-[11px] text-muted-foreground">{formatDateTime(activity.nextByUser[selectedRow.user_id].requestAt)}</span> : null}</p></div>
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Networks</p><p className="mt-1 text-sm text-foreground">{selectedRow.networks.join(', ') || '—'}</p></div>
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Powers</p><p className="mt-1 text-sm text-foreground">{selectedRow.powers.map(power => `x${power}`).join(', ') || '—'}</p></div>
               </div>
