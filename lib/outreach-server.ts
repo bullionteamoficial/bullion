@@ -78,11 +78,11 @@ export async function acknowledgeAccessRequest(input: { requestId: string; email
     return await sendBullionEmail(
       input.email,
       'BULLION | Recibimos tu solicitud',
-      'Recibimos correctamente tu solicitud de licencia BULLION.\\n\\n' +
-        'Redes solicitadas: ' + input.networks.join(', ') + '\\n' +
-        'Nuestro equipo revisará la solicitud y te contactará para continuar.\\n\\n' +
-        'Podés consultar tu cuenta en: ' + SITE_URL + '/dashboard\\n\\n' +
-        'Si necesitás ayuda, respondé a este correo.\\n\\n' +
+      'Recibimos correctamente tu solicitud de licencia BULLION.\n\n' +
+        'Redes solicitadas: ' + input.networks.join(', ') + '\n' +
+        'Nuestro equipo revisará la solicitud y te contactará para continuar.\n\n' +
+        'Podés consultar tu cuenta en: ' + SITE_URL + '/dashboard\n\n' +
+        'Si necesitás ayuda, respondé a este correo.\n\n' +
         'BULLION | Soporte comercial',
       'bullion-request-ack-' + input.requestId,
     )
