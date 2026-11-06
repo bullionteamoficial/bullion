@@ -57,3 +57,19 @@ test('request validation happens on server before RPC', () => {
   assert.ok(actions.includes("formData.getAll('powers').length > POWER_OPTIONS.length"))
   assert.ok(actions.includes("typeof rawMessage !== 'string'"))
 })
+
+
+test('admin MFA requires verified AAL2 for enrolled accounts, with a guarded setup route', () => {
+  const guard = read('lib/supabase/admin.ts')
+  const setup = read('app/security/admin-mfa/page.tsx')
+  const client = read('components/admin/admin-mfa-settings.tsx')
+  assert.ok(guard.includes('getAuthenticatorAssuranceLevel()'))
+  assert.ok(guard.includes("assurance.nextLevel === 'aal2'"))
+  assert.ok(guard.includes("assurance.currentLevel !== 'aal2'"))
+  assert.ok(guard.includes("redirect('/security/admin-mfa')"))
+  assert.ok(setup.includes("supabase.rpc('is_admin')"))
+  assert.ok(setup.includes('notFound()'))
+  for (const operation of ['mfa.listFactors()', 'mfa.enroll(', 'mfa.challenge(', 'mfa.verify(']) {
+    assert.ok(client.includes(operation), `Missing MFA operation: ${operation}`)
+  }
+})
