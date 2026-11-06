@@ -61,20 +61,36 @@ export function formatPowers(powers: readonly number[]) {
   return powers.length > 0 ? `x1 + ${powers.map((p) => `x${p}`).join(', ')}` : 'x1'
 }
 
+/** All admin timestamps use Argentina civil time, independent of the server/browser timezone. */
+export const ARGENTINA_TIME_ZONE = 'America/Argentina/Buenos_Aires'
+
+export function argentinaCalendarDate(value: Date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ARGENTINA_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(value)
+}
+
 export function formatDate(value: string | null | undefined) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
+  // A date-only value is a calendar date, not a UTC instant.
+  const instant = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
+  const date = new Date(instant)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ARGENTINA_TIME_ZONE, day: '2-digit', month: 'short', year: 'numeric',
+  }).format(date)
 }
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
+  const instant = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
+  const date = new Date(instant)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ARGENTINA_TIME_ZONE,
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(date) + ' (ARG)'
 }
 
 export function formatUsd(value: number) {
