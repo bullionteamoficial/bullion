@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { sendBullionEmail } from '@/lib/outreach-server'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
 
 function resultUrl(form: FormData, key: 'ok' | 'error', value: string) {
   const returnTo = String(form.get('return_to') ?? '')
@@ -80,7 +81,19 @@ export async function sendOutreachTestAction() {
       'El mensaje fue enviado desde el dominio oficial. Si lo recibiste, la conexión con Resend está funcionando.\n\n' +
       'Podés responder a este correo para comprobar la recepción en el Gmail del equipo.\n\n' +
       'No se enviaron correos a clientes mediante esta prueba.',
-      'bullion-provider-test-' + new Date().toISOString().slice(0, 10),
+      'bullion-premium-preview-' + new Date().toISOString().slice(0, 10),
+      renderBullionEmail({
+        eyebrow: 'Prueba de plantilla',
+        title: 'Tu experiencia BULLION',
+        intro: 'Esta es una vista de prueba del nuevo formato profesional. No es una solicitud de cliente.',
+        details: [
+          { label: 'Redes', value: 'BTC' },
+          { label: 'Potencias', value: 'x1, x12' },
+          { label: 'Precio', value: 'A confirmar con el equipo' },
+        ],
+        note: 'Podés responder a este mensaje y verificar que el equipo reciba las consultas comerciales.',
+        actionLabel: 'Explorar BULLION',
+      }),
     )
   } catch {
     accepted = false

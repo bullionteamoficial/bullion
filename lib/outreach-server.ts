@@ -2,6 +2,7 @@ import 'server-only'
 import { SITE_URL } from '@/lib/site'
 export { SITE_URL } from '@/lib/site'
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 
 export function getOutreachAdminClient() {
@@ -28,7 +29,7 @@ export function verifyUnsubscribeSignature(userId: string, signature: string) {
   return timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'))
 }
 
-export async function sendBullionEmail(recipient: string, subject: string, body: string, idempotencyKey?: string) {
+export async function sendBullionEmail(recipient: string, subject: string, body: string, idempotencyKey?: string, html?: string) {
   const key = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM_EMAIL
   if (!key || !from) return false
@@ -40,6 +41,7 @@ export async function sendBullionEmail(recipient: string, subject: string, body:
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
     body: JSON.stringify({ from, to: [recipient], subject, text: body,
+      ...(html ? { html } : {}),
       ...(process.env.BULLION_SALES_ALERT_EMAIL?.includes('@') ? { reply_to: process.env.BULLION_SALES_ALERT_EMAIL } : {}),
     }),
     cache: 'no-store',
@@ -85,6 +87,13 @@ export async function acknowledgeAccessRequest(input: { requestId: string; email
         'Si necesitás ayuda, respondé a este correo.\n\n' +
         'BULLION | Soporte comercial',
       'bullion-request-ack-' + input.requestId,
+      renderBullionEmail({
+        eyebrow: 'Solicitud recibida',
+        title: 'Ya recibimos tu solicitud',
+        intro: 'Registramos tu interés en BULLION. Podés consultar la solicitud en tu panel o responder a este correo para recibir ayuda.',
+        details: [{ label: 'Redes', value: input.networks.join(', ') }],
+        actionLabel: 'Ver mi solicitud',
+      }),
     )
   } catch {
     return false

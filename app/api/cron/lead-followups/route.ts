@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { runPendingRequestFollowups } from '@/lib/request-followups'
 import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
@@ -73,7 +74,18 @@ export async function GET(request: Request) {
           body + 'Ver mis opciones: ' + SITE_URL + '/dashboard\n\n' +
           'Tu licencia se activa únicamente cuando se confirma la compra. No garantizamos ganancias ni resultados de minería.\n\n' +
           'Para dejar de recibir recordatorios comerciales: ' + unsubscribe,
-          'bullion-onboarding-' + user.id + '-' + stage)
+          'bullion-onboarding-' + user.id + '-' + stage,
+          renderBullionEmail({
+            eyebrow: 'Tu experiencia BULLION',
+            title: stage === '24h' ? 'Tu cuenta está lista' : '¿Necesitás ayuda para comenzar?',
+            intro: stage === '24h'
+              ? 'Ya podés explorar tu dashboard, elegir las redes y potencias disponibles y solicitar una licencia.'
+              : 'Si todavía no elegiste una licencia, podés ver las opciones en tu panel. Nuestro equipo puede ayudarte con cualquier duda.',
+            actionLabel: 'Ver mis opciones',
+            note: 'Una vez que selecciones una licencia, te ayudaremos con los pasos para continuar.',
+            unsubscribeUrl: unsubscribe,
+            footerNote: 'La licencia se activa después de confirmar la compra.',
+          }))
       } catch {
         ok = false
       }
