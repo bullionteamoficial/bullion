@@ -15,6 +15,7 @@ type Activity = {
   pendingSending: number
   recentEmailByUser: Record<string, { stage: string; sentAt: string }>
   recentRequestEmailByUser: Record<string, { stage: string; sentAt: string }>
+  nextByUser: Record<string, { label: string; detail: string; tone: 'amber' | 'green' | 'muted' | 'blue'; requestAt: string | null }>
   dataError: boolean
 }
 
@@ -24,13 +25,13 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     registrations: 0, registered7d: 0, consents: 0, verifiedConsents: 0,
     pendingRequests: 0, unnotifiedRequests: 0, notificationsAccepted: 0,
     remindersAccepted: 0, requestEmailsAccepted: 0, lastReminderAt: null, pendingSending: 0,
-    recentEmailByUser: {}, recentRequestEmailByUser: {}, dataError: false,
+    recentEmailByUser: {}, recentRequestEmailByUser: {}, nextByUser: {}, dataError: false,
   }
   const client = getOutreachAdminClient()
   if (!client) return { ...empty, dataError: true }
   const [auth, requests, delivery, leads, licenses, unsubscribes, requestEmails] = await Promise.all([
     client.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    client.from('access_requests').select('id,user_id,status,notification_status'),
+    client.from('access_requests').select('id,user_id,status,notification_status,created_at,payment_status').order('created_at',{ascending:false}),
     client.from('lead_outreach_delivery').select('user_id,stage,sent_at').order('created_at',{ascending:false}).limit(1000),
     client.from('sales_lead_pipeline').select('user_id,stage,last_contact_at'),
     client.from('licenses').select('user_id,status,starts_at,expires_at'),
@@ -78,6 +79,54 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
       recentRequestEmailByUser[userId] = { stage: record.stage, sentAt: record.sent_at }
     }
   }
+  const latestRequest = new Map<string, (typeof requestRows)[number]>()
+  for (const req of requestRows) {
+    if (!latestRequest.has(req.user_id)) latestRequest.set(req.user_id, req)
+  }
+  const userIndex = new Map(users.map(u => [u.id, u]))
+  const nextByUser: Activity['nextByUser'] = {}
+  for (const id of visible) {
+    const u = userIndex.get(id)
+    if (!u) continue
+    const lead = piped.get(id)
+    const request = latestRequest.get(id)
+    const requestAt = request?.created_at ?? null
+    const latestEmail = recentRequestEmailByUser[id]
+    const marketing = u.user_metadata?.marketing_opt_in === true
+    const age = now - new Date(u.created_at).getTime()
+    const expected = age >= 3*86400000 ? '72h' : '24h'
+    let label = 'Revisar cliente'
+    let detail = 'Consultar su ficha'
+    let tone: 'amber' | 'green' | 'muted' | 'blue' = 'muted'
+    if (lead?.stage === 'cerrado' || lead?.stage === 'descartado') {
+      label = 'Sin acción pendiente'; detail = 'Oportunidad cerrada'; tone = 'green'
+    } else if (request?.status === 'pending') {
+      label = latestEmail ? 'Esperar respuesta / gestionar pago' : 'Enviar instrucciones y gestionar pago'
+      detail = latestEmail ? 'Correo comercial aceptado por Resend' : 'Solicitud pendiente de atención'
+      tone = 'amber'
+    } else if (request?.status === 'approved') {
+      label = 'Revisar activación'; detail = 'Solicitud aprobada'; tone = 'amber'
+    } else if (lead?.last_contact_at || (lead && lead.stage !== 'nuevo')) {
+      label = 'Continuar conversación'; detail = 'Contacto comercial registrado'; tone = 'blue'
+    } else if (!u.email_confirmed_at) {
+      label = 'Esperando confirmación de email'; detail = 'Supabase gestiona la verificación'; tone = 'muted'
+    } else if (!marketing) {
+      label = 'Sin recordatorios automáticos'; detail = 'No autorizó emails comerciales'; tone = 'muted'
+    } else if (excludedUnsubs.has(id)) {
+      label = 'No enviar emails'; detail = 'Se dio de baja'; tone = 'muted'
+    } else if (excludedLicenses.has(id)) {
+      label = 'Licencia activa'; detail = 'No necesita recordatorios de registro'; tone = 'green'
+    } else if (sentStages.has(id + ':' + expected)) {
+      label = 'Esperando respuesta'; detail = 'Recordatorio ' + expected + ' ya aceptado'; tone = 'green'
+    } else if (age > 8*86400000) {
+      label = 'Revisión comercial manual'; detail = 'Fuera de la ventana automática'; tone = 'blue'
+    } else if (age < 86400000) {
+      label = 'Recordatorio programado'; detail = 'A partir de 24 h, en el próximo cron'; tone = 'blue'
+    } else {
+      label = 'Recordatorio automático pendiente'; detail = 'Se procesará en el próximo cron diario'; tone = 'blue'
+    }
+    nextByUser[id] = { label, detail, tone, requestAt }
+  }
   return {
     registrations: users.length,
     registered7d: users.filter(u=>now-new Date(u.created_at).getTime()<=7*86400000).length,
@@ -92,6 +141,7 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     pendingSending: eligible.length,
     recentEmailByUser: recent,
     recentRequestEmailByUser,
+    nextByUser,
     dataError: false,
   }
 }
