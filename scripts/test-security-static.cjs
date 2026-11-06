@@ -83,3 +83,13 @@ test('admin TOTP enrollment QR supports existing Supabase data URI and raw SVG',
   assert.ok(!page.includes("'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.totp.qr_code)"))
   assert.ok(page.includes('Usá la clave manual de abajo'))
 })
+
+
+test('admin MFA re-enrollment only cleans up its own unverified factor', () => {
+  const page = read('components/admin/admin-mfa-settings.tsx')
+  assert.ok(page.includes("factors.data.all.find(item =>"))
+  assert.ok(page.includes("item.status === 'unverified'"))
+  assert.ok(page.includes("item.friendly_name === 'BULLION Admin'"))
+  assert.ok(page.includes('supabase.auth.mfa.unenroll({ factorId: pending.id })'))
+  assert.ok(page.includes("error?.code === 'mfa_factor_name_conflict'"))
+})
