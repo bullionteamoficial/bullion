@@ -20,6 +20,7 @@ const inactiveChoice = 'border-white/10 bg-white/[0.025] text-white/60 hover:bor
 
 export function InteractiveMiningPreview({ es }: { es: boolean }) {
   const root = useRef<HTMLDivElement>(null)
+  const sequence = useRef(0)
   const [network, setNetwork] = useState<Network>('BTC')
   const [power, setPower] = useState<Power>(1)
   const [running, setRunning] = useState(true)
@@ -41,7 +42,7 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
   }, [])
 
   const addDemoHit = () => {
-    const id = tick + 1
+    const id = ++sequence.current
     const hit = { id, network, amount: pickAmount(id, power, network), time: new Date().toLocaleTimeString(es ? 'es-AR' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }
     setTick(id)
     setHits(previous => [hit, ...previous].slice(0, 4))
@@ -54,14 +55,12 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
     // More power increases the speed of the illustration, not real-world yield.
     const delay = Math.max(900, Math.round(3200 / Math.sqrt(power)))
     const timer = window.setInterval(() => {
-      setTick(previous => {
-        const id = previous + 1
-        const hit = { id, network, amount: pickAmount(id, power, network), time: new Date().toLocaleTimeString(es ? 'es-AR' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }
-        setHits(previousHits => [hit, ...previousHits].slice(0, 4))
-        setAccumulated(previousValue => Math.round((previousValue + hit.amount) * 100) / 100)
-        setNotice(hit)
-        return id
-      })
+      const id = ++sequence.current
+      const hit = { id, network, amount: pickAmount(id, power, network), time: new Date().toLocaleTimeString(es ? 'es-AR' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }
+      setTick(id)
+      setHits(previousHits => [hit, ...previousHits].slice(0, 4))
+      setAccumulated(previousValue => Math.round((previousValue + hit.amount) * 100) / 100)
+      setNotice(hit)
     }, delay)
     return () => window.clearInterval(timer)
   }, [running, visible, reducedMotion, power, network, es])
@@ -94,6 +93,7 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
   }
 
   function restart() {
+    sequence.current = 0
     setRunning(true)
     setTick(0)
     setAccumulated(0)
