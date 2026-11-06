@@ -93,3 +93,17 @@ test('admin MFA re-enrollment only cleans up its own unverified factor', () => {
   assert.ok(page.includes('supabase.auth.mfa.unenroll({ factorId: pending.id })'))
   assert.ok(page.includes("error?.code === 'mfa_factor_name_conflict'"))
 })
+
+
+test('confirmed registrations receive one service welcome, with promotional followups still opt-in', () => {
+  const welcome = read('lib/account-welcome.ts')
+  const cron = read('app/api/cron/lead-followups/route.ts')
+  assert.ok(welcome.includes('user.email_confirmed_at'))
+  assert.ok(welcome.includes("stage: 'welcome'"))
+  assert.ok(welcome.includes("'bullion-account-welcome-' + user.id"))
+  assert.ok(welcome.includes('previous?.length'))
+  assert.ok(!welcome.includes('marketing_opt_in'))
+  assert.ok(cron.includes('sendAccountWelcomeEmails(limit)'))
+  assert.ok(cron.includes('limit - sent - accountWelcomes.sent'))
+  assert.ok(cron.includes("user.user_metadata?.marketing_opt_in === true"))
+})
