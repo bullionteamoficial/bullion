@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { AlarmClock, CalendarClock, CircleDollarSign, Inbox, UserX, Users } from 'lucide-react'
+import { AlarmClock, BarChart3, CalendarClock, CircleDollarSign, Inbox, UserX, Users } from 'lucide-react'
 import { HistoryList } from '@/components/admin/history-list'
 import { RequestBadge } from '@/components/admin/feedback'
 import { formatDate, formatDateTime } from '@/lib/control-center-shared'
@@ -44,6 +44,17 @@ export default async function AdminHomePage() {
           </Link>
         ))}
       </section>
+
+      <Link href="/admin/embudo" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-gold/[0.05] p-4 transition hover:border-gold/60 hover:bg-gold/[0.08] sm:p-5">
+        <span className="flex items-center gap-3">
+          <BarChart3 className="size-6 shrink-0 text-gold" aria-hidden="true"/>
+          <span>
+            <span className="block text-sm font-bold text-foreground">Embudo comercial</span>
+            <span className="mt-1 block text-xs text-muted-foreground">Registros → solicitudes → clientes pagos. Métricas reales y evolución por período.</span>
+          </span>
+        </span>
+        <span className="text-sm font-semibold text-gold">Ver métricas →</span>
+      </Link>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="card-premium rounded-2xl p-5" aria-labelledby="pending-title">
