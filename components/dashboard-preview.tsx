@@ -16,7 +16,15 @@ const NETWORKS: Network[] = ['BTC', 'ETH', 'LTC', 'DOGE', 'SOL', 'XMR']
 const POWERS: Power[] = [1, 2, 4, 8, 12]
 const INITIAL_NETWORKS: Network[] = ['BTC', 'ETH']
 const NETWORK_PHASE: Record<Network, number> = { BTC: 0.2, ETH: 1.1, LTC: 2.3, DOGE: 3.4, SOL: 4.2, XMR: 5.1 }
-const BASE_BALANCE = 184.72
+const HIT_RANGES: Record<Power, readonly [number, number]> = {
+  1: [18, 75],
+  2: [55, 160],
+  4: [130, 330],
+  8: [300, 650],
+  12: [520, 900],
+}
+const BASE_BALANCE = 12_784.72
+const formatAmount = (amount: number) => amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 const DEMO_CSS = `
 @media (prefers-reduced-motion: no-preference) {
@@ -26,12 +34,20 @@ const DEMO_CSS = `
   @keyframes bullion-breathe { 50% { transform: scale(1.13); opacity: .55; } }
   @keyframes bullion-event { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
   @keyframes bullion-signal { 45% { color: #fff2bd; text-shadow: 0 0 12px #e3bd62; } }
+  @keyframes bullion-wave-flow { to { stroke-dashoffset: -64; } }
+  @keyframes bullion-wave-drift { 50% { transform: translateY(5px) scaleY(.78); opacity: .32; } }
+  @keyframes bullion-packet { 0% { left: -5%; opacity: 0; } 15%,80% { opacity: .9; } 100% { left: 105%; opacity: 0; } }
+  @keyframes bullion-hit-badge { 50% { background: rgba(227,189,98,.2); box-shadow: 0 0 18px rgba(227,189,98,.32); } }
   .bullion-hit-in { animation: bullion-hit-in .9s cubic-bezier(.2,.8,.2,1) both; }
   .bullion-orbit { animation: bullion-orbit var(--orbit-speed,3s) linear infinite; filter: drop-shadow(0 0 4px #e3bd62); }
   .bullion-scan { animation: bullion-scan var(--scan-speed,2s) linear infinite; }
   .bullion-core-breathe { animation: bullion-breathe 2.2s ease-in-out infinite; }
   .bullion-event { animation: bullion-event .36s ease-out both; }
   .bullion-signal-flash { animation: bullion-signal .7s ease-out both; }
+  .bullion-wave-primary { stroke-dasharray: 11 5 3 4; animation: bullion-wave-flow var(--wave-speed,1.6s) linear infinite; }
+  .bullion-wave-secondary { stroke-dasharray: 3 8; animation: bullion-wave-flow calc(var(--wave-speed,1.6s) * 1.45) linear infinite reverse, bullion-wave-drift 1.9s ease-in-out infinite; }
+  .bullion-packet { animation: bullion-packet var(--packet-speed,2s) linear infinite; }
+  .bullion-hit-badge { animation: bullion-hit-badge 1.15s ease-in-out infinite; }
 }
 `
 
@@ -43,8 +59,11 @@ function simulatedTime(sequence: number) {
 
 function buildHit(sequence: number, active: Network[], power: Power): Hit {
   const network = active[sequence % active.length]
-  const amount = Number((0.34 + ((sequence * 17 + NETWORK_PHASE[network] * 10) % 61) / 100 + power * 0.055).toFixed(2))
-  return { id: sequence, network, amount, time: simulatedTime(sequence) }
+  const [minimum, maximum] = HIT_RANGES[power]
+  const seededValue = ((sequence * 47 + Math.round(NETWORK_PHASE[network] * 31)) % 101) / 100
+  const networkBoost = 1 + Math.min(0.25, (active.length - 1) * 0.05)
+  const amount = Math.min(1_199, (minimum + (maximum - minimum) * seededValue) * networkBoost)
+  return { id: sequence, network, amount: Number(amount.toFixed(2)), time: simulatedTime(sequence) }
 }
 
 function ActivityMonitor({ active, power, sequence, running, es }: { active: Network[]; power: Power; sequence: number; running: boolean; es: boolean }) {
@@ -93,9 +112,15 @@ function ActivityMonitor({ active, power, sequence, running, es }: { active: Net
             <div><p className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-white/35">Live signal</p><p className="mt-0.5 font-display text-sm font-black text-foreground">HASH STREAM</p></div>
             <p key={sequence} className="bullion-signal-flash font-mono text-[0.55rem] font-bold tabular-nums text-gold">EVT-{String(sequence).padStart(5, '0')}</p>
           </div>
-          <div className="relative mt-2 h-16 overflow-hidden rounded-lg border border-white/[0.06] bg-[linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:18px_18px]">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true"><polyline points={wavePoints} fill="none" stroke="#e3bd62" strokeWidth="1.25" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 4px rgba(227,189,98,.72))' }} /></svg>
-            {running ? <span className="bullion-scan absolute inset-y-0 w-px bg-gold shadow-[0_0_12px_3px_rgba(227,189,98,.35)]" style={{ ['--scan-speed' as string]: `${Math.max(0.7, 3.2 - power * 0.18)}s` }} /> : null}
+          <div className="relative mt-2 h-16 overflow-hidden rounded-lg border border-white/[0.08] bg-[linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] bg-[size:18px_18px] shadow-[inset_0_0_24px_rgba(227,189,98,.04)]">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true" style={{ ['--wave-speed' as string]: `${Math.max(0.48, 2 - power * 0.1)}s` }}>
+              <polyline className={cn(running && 'bullion-wave-secondary')} points={wavePoints} fill="none" stroke="#8f6828" strokeOpacity=".5" strokeWidth=".8" vectorEffect="non-scaling-stroke" />
+              <polyline className={cn(running && 'bullion-wave-primary')} points={wavePoints} fill="none" stroke="#e3bd62" strokeWidth="1.35" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 5px rgba(227,189,98,.86))' }} />
+            </svg>
+            {running ? <>
+              <span className="bullion-scan absolute inset-y-0 w-px bg-gold shadow-[0_0_14px_4px_rgba(227,189,98,.4)]" style={{ ['--scan-speed' as string]: `${Math.max(0.62, 2.65 - power * 0.14)}s` }} />
+              {Array.from({ length: Math.min(6, 2 + Math.ceil(power / 3)) }, (_, index) => <span key={index} className="bullion-packet absolute top-[var(--packet-y)] size-1 rounded-full bg-gold shadow-[0_0_7px_2px_rgba(227,189,98,.5)]" style={{ ['--packet-speed' as string]: `${Math.max(0.7, 2.6 - power * 0.12 + index * 0.13)}s`, ['--packet-y' as string]: `${16 + ((index * 23 + sequence * 7) % 66)}%`, animationDelay: `${index * -0.41}s` }} />)}
+            </> : null}
           </div>
           <div className="mt-2 flex gap-1 overflow-hidden" aria-label={es ? 'Microeventos en vivo' : 'Live micro events'}>
             {Array.from({ length: microEvents }, (_, index) => <span key={`${sequence}-${index}`} className="bullion-event shrink-0 rounded border border-gold/15 bg-gold/[0.06] px-1.5 py-0.5 font-mono text-[0.43rem] uppercase tracking-wider text-gold/70" style={{ animationDelay: `${index * 70}ms` }}>{active[index % active.length]}·{(sequence + index * 7) % 99}</span>)}
@@ -121,13 +146,11 @@ function MiningDemo({ es }: { es: boolean }) {
   useEffect(() => {
     if (!running || active.length === 0) return
     timerRef.current = setTimeout(() => {
-      setSequence(current => {
-        const next = current + 1
-        const hit = buildHit(next, active, power)
-        setHits(previous => [hit, ...previous].slice(0, Math.min(9, 4 + Math.ceil(power / 2))))
-        setBalance(value => Number((value + hit.amount).toFixed(2)))
-        return next
-      })
+      const next = sequence + 1
+      const hit = buildHit(next, active, power)
+      setSequence(next)
+      setHits(previous => [hit, ...previous].slice(0, Math.min(9, 4 + Math.ceil(power / 2))))
+      setBalance(value => Number((value + hit.amount).toFixed(2)))
     }, delay)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
@@ -170,7 +193,7 @@ function MiningDemo({ es }: { es: boolean }) {
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen simulado' : 'Simulated summary'}>
           <div className="col-span-2 rounded-xl border border-gold/20 bg-[radial-gradient(circle_at_10%_0%,rgba(214,175,98,.13),transparent_55%)] px-4 py-3 sm:col-span-1 sm:px-5">
             <p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.accumulated}</p>
-            <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="font-display text-3xl font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${balance.toFixed(2)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>
+            <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="font-display text-3xl font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${formatAmount(balance)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>
           </div>
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.total}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-foreground">{sequence}</p></div>
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.confirmed}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-emerald-300">{confirmed}</p></div>
@@ -199,15 +222,15 @@ function MiningDemo({ es }: { es: boolean }) {
 
         <section className="grid gap-3 lg:grid-cols-[.82fr_1.18fr]">
           <article key={latest.id} className="bullion-hit-in relative overflow-hidden rounded-xl border border-gold/55 bg-[radial-gradient(circle_at_85%_10%,rgba(243,215,138,.23),transparent_48%),rgba(214,175,98,.07)] px-4 py-3 shadow-[inset_0_0_30px_rgba(227,189,98,.05)]">
-            <div className="flex items-start justify-between gap-3"><div><p className="text-[0.6rem] uppercase tracking-[0.22em] text-gold/70">{copy.latest}</p><p className="mt-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-gold"><Sparkles className="size-4" aria-hidden="true" />{copy.newHit}</p></div><span className="rounded-full border border-gold/30 bg-black/25 px-2.5 py-1 font-mono text-xs font-bold text-gold">{latest.network}</span></div>
-            <p className="mt-3 font-display text-4xl font-black tabular-nums text-gold drop-shadow-[0_0_22px_rgba(214,175,98,.5)] sm:text-5xl">+${latest.amount.toFixed(2)}</p>
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[0.6rem] uppercase tracking-[0.22em] text-gold/70">{copy.latest}</p><p className="bullion-hit-badge mt-2 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[0.62rem] font-bold uppercase tracking-[0.18em] text-gold"><Sparkles className="size-3.5" aria-hidden="true" />{copy.newHit}</p></div><span className="rounded-full border border-gold/30 bg-black/25 px-2.5 py-1 font-mono text-xs font-bold text-gold">{latest.network}</span></div>
+            <p className="mt-2 font-display text-[2.75rem] font-black leading-none tabular-nums text-gold drop-shadow-[0_0_26px_rgba(214,175,98,.58)] sm:text-6xl">+${formatAmount(latest.amount)}</p>
             <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">{latest.time} · HIT #{String(latest.id).padStart(5, '0')}</p>
           </article>
 
           <section className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3" aria-labelledby="recent-hits-title">
             <div className="flex items-center justify-between gap-3"><h3 id="recent-hits-title" className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-foreground"><Activity className="size-4 text-gold" aria-hidden="true" />{copy.recent}</h3><span className="font-mono text-[0.55rem] uppercase tracking-widest text-muted-foreground">{hits.length} live</span></div>
             <div className="mt-2 grid max-h-36 gap-1 overflow-hidden sm:max-h-40">
-              {hits.map((hit, index) => <div key={hit.id} className={cn('grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border px-3 py-2 font-mono text-xs', index === 0 ? 'border-gold/25 bg-gold/[0.07]' : 'border-white/[0.05] bg-black/20')}><span className="font-bold text-gold">{hit.network}</span><span className="text-muted-foreground">{hit.time}</span><span className="font-bold tabular-nums text-foreground">+${hit.amount.toFixed(2)}</span></div>)}
+              {hits.map((hit, index) => <div key={hit.id} className={cn('grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border px-3 py-2 font-mono text-xs', index === 0 ? 'border-gold/25 bg-gold/[0.07]' : 'border-white/[0.05] bg-black/20')}><span className="font-bold text-gold">{hit.network}</span><span className="text-muted-foreground">{hit.time}</span><span className={cn('font-display font-black tabular-nums', index === 0 ? 'text-sm text-gold' : 'text-xs text-foreground')}>+${formatAmount(hit.amount)}</span></div>)}
             </div>
           </section>
         </section>
