@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
         <h1 className="font-display mt-5 text-3xl font-bold">Recuperar contraseña</h1>
         {sent ? (
           <div role="status" className="mt-5 space-y-5 text-sm text-muted-foreground">
-            <p>Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer tu contraseña. Revisá también spam.</p>
+            <p>Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer tu contraseña. Si no aparece en Recibidos, revisá Spam / Correo no deseado y Promociones. Buscá “BULLION” y, si está en Spam, marcá “No es spam”.</p>
             <Link href="/login" className="inline-block font-medium text-gold hover:underline">Volver a iniciar sesión</Link>
           </div>
         ) : (
