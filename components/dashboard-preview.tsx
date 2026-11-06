@@ -146,9 +146,9 @@ function MiningDemo({ es }: { es: boolean }) {
   const [reducedMotion, setReducedMotion] = useState(false)
 
   // Visitors see the first new HIT quickly, followed by a restrained power-based pace.
-  const baseDelay: Record<Power, number> = { 1: 11000, 2: 9500, 4: 8000, 8: 6500, 12: 5200 }
-  const steadyDelay = Math.max(4500, baseDelay[power] - (active.length - 1) * 150)
-  const delay = sequence === 23 ? 3000 : steadyDelay
+  const baseDelay: Record<Power, number> = { 1: 7000, 2: 6000, 4: 5000, 8: 4000, 12: 3200 }
+  const steadyDelay = Math.max(2700, baseDelay[power] - (active.length - 1) * 100)
+  const delay = sequence === 23 ? 1800 : steadyDelay
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
