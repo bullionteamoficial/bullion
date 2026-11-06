@@ -16,14 +16,15 @@ const NETWORKS: Network[] = ['BTC', 'ETH', 'LTC', 'DOGE', 'SOL', 'XMR']
 const POWERS: Power[] = [1, 2, 4, 8, 12]
 const INITIAL_NETWORKS: Network[] = ['BTC', 'ETH']
 const NETWORK_PHASE: Record<Network, number> = { BTC: 0.2, ETH: 1.1, LTC: 2.3, DOGE: 3.4, SOL: 4.2, XMR: 5.1 }
+// Conservative sample amounts: the power selector must not imply proportional earnings.
 const HIT_RANGES: Record<Power, readonly [number, number]> = {
-  1: [18, 75],
-  2: [55, 160],
-  4: [130, 330],
-  8: [300, 650],
-  12: [520, 900],
+  1: [5, 18],
+  2: [8, 25],
+  4: [12, 35],
+  8: [16, 48],
+  12: [20, 60],
 }
-const BASE_BALANCE = 12_784.72
+const BASE_BALANCE = 184.72
 const formatAmount = (amount: number) => amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 const DEMO_CSS = `
@@ -61,8 +62,8 @@ function buildHit(sequence: number, active: Network[], power: Power): Hit {
   const network = active[sequence % active.length]
   const [minimum, maximum] = HIT_RANGES[power]
   const seededValue = ((sequence * 47 + Math.round(NETWORK_PHASE[network] * 31)) % 101) / 100
-  const networkBoost = 1 + Math.min(0.25, (active.length - 1) * 0.05)
-  const amount = Math.min(1_199, (minimum + (maximum - minimum) * seededValue) * networkBoost)
+  const networkBoost = 1 + Math.min(0.10, (active.length - 1) * 0.02)
+  const amount = Math.min(70, (minimum + (maximum - minimum) * seededValue) * networkBoost)
   return { id: sequence, network, amount: Number(amount.toFixed(2)), time: simulatedTime(sequence) }
 }
 
@@ -144,8 +145,9 @@ function MiningDemo({ es }: { es: boolean }) {
   const [isVisible, setIsVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
 
-  const baseDelay: Record<Power, number> = { 1: 4200, 2: 3200, 4: 2200, 8: 1100, 12: 620 }
-  const delay = Math.max(460, baseDelay[power] - (active.length - 1) * 45)
+  // Keep meaningful pauses between sample events even with maximum power/networks.
+  const baseDelay: Record<Power, number> = { 1: 30000, 2: 27000, 4: 24000, 8: 21000, 12: 18000 }
+  const delay = Math.max(16000, baseDelay[power] - (active.length - 1) * 250)
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
