@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, Check, CircleDollarSign, Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react'
+import { Activity, Check, Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
@@ -20,12 +20,18 @@ const BASE_BALANCE = 184.72
 
 const DEMO_CSS = `
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes bullion-hit-in { 0% { opacity: 0; transform: translateY(8px) scale(.97); } 35% { opacity: 1; transform: none; box-shadow: 0 0 42px rgba(227,189,98,.28), inset 0 0 28px rgba(227,189,98,.08); } 100% { box-shadow: 0 0 0 rgba(227,189,98,0); } }
-  @keyframes bullion-sweep { from { transform: translateX(-120%); } to { transform: translateX(520%); } }
-  @keyframes bullion-node { 50% { opacity: 1; filter: drop-shadow(0 0 5px #e3bd62); } }
-  .bullion-hit-in { animation: bullion-hit-in .85s ease-out both; }
-  .bullion-sweep { animation: bullion-sweep var(--sweep-speed,4s) linear infinite; }
-  .bullion-node { animation: bullion-node var(--node-speed,2s) ease-in-out infinite; }
+  @keyframes bullion-hit-in { 0% { opacity: 0; transform: translateY(10px) scale(.94); filter: brightness(1.8); } 32% { opacity: 1; transform: none; box-shadow: 0 0 55px rgba(227,189,98,.42), inset 0 0 38px rgba(227,189,98,.12); } 100% { filter: none; box-shadow: inset 0 0 30px rgba(227,189,98,.05); } }
+  @keyframes bullion-orbit { to { transform: rotate(360deg); } }
+  @keyframes bullion-scan { from { left: -5%; opacity: 0; } 12%,88% { opacity: 1; } to { left: 105%; opacity: 0; } }
+  @keyframes bullion-breathe { 50% { transform: scale(1.13); opacity: .55; } }
+  @keyframes bullion-event { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+  @keyframes bullion-signal { 45% { color: #fff2bd; text-shadow: 0 0 12px #e3bd62; } }
+  .bullion-hit-in { animation: bullion-hit-in .9s cubic-bezier(.2,.8,.2,1) both; }
+  .bullion-orbit { animation: bullion-orbit var(--orbit-speed,3s) linear infinite; filter: drop-shadow(0 0 4px #e3bd62); }
+  .bullion-scan { animation: bullion-scan var(--scan-speed,2s) linear infinite; }
+  .bullion-core-breathe { animation: bullion-breathe 2.2s ease-in-out infinite; }
+  .bullion-event { animation: bullion-event .36s ease-out both; }
+  .bullion-signal-flash { animation: bullion-signal .7s ease-out both; }
 }
 `
 
@@ -42,62 +48,58 @@ function buildHit(sequence: number, active: Network[], power: Power): Hit {
 }
 
 function ActivityMonitor({ active, power, sequence, running, es }: { active: Network[]; power: Power; sequence: number; running: boolean; es: boolean }) {
-  const intensity = Math.min(1, 0.22 + active.length * 0.075 + power * 0.045)
-  const points = Array.from({ length: 44 }, (_, index) => {
+  const powerRatio = power / 12
+  const orbitDuration = Math.max(0.75, 4.4 - power * 0.25 - active.length * 0.12)
+  const wavePoints = Array.from({ length: 62 }, (_, index) => {
     const network = active[index % active.length]
     const phase = NETWORK_PHASE[network]
-    const signal = Math.sin(index * 0.7 + sequence * 0.42 + phase) * Math.cos(index * 0.24 - sequence * 0.31)
-    const y = 50 - signal * (12 + intensity * 27)
-    return `${(index / 43) * 100},${y}`
+    const carrier = Math.sin(index * (0.52 + powerRatio * 0.3) + sequence * 0.34 + phase)
+    const pulse = index % Math.max(4, 12 - power) === 0 ? 1.5 : 0.45
+    return `${(index / 61) * 100},${50 - carrier * pulse * (7 + powerRatio * 18)}`
   }).join(' ')
-  const nodeCount = Math.min(18, 5 + active.length + Math.round(power / 1.5))
+  const segmentLength = Math.max(6, 91 / active.length)
+  const microEvents = Math.min(8, 2 + active.length + Math.ceil(power / 4))
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-gold/20 bg-[radial-gradient(circle_at_50%_50%,rgba(214,175,98,.08),transparent_55%),#080809] p-4 sm:p-5" aria-label={es ? 'Monitor de actividad simulada' : 'Simulated activity monitor'}>
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="font-mono text-[0.6rem] uppercase tracking-[0.24em] text-gold/70">Node activity</p>
-          <p className="mt-1 text-xs text-muted-foreground">{active.length} {es ? 'redes sincronizadas' : 'networks synchronized'} · x{power}</p>
+    <section className="relative overflow-hidden rounded-xl border border-gold/25 bg-[radial-gradient(circle_at_28%_48%,rgba(227,189,98,.12),transparent_30%),#070708]" aria-label={es ? 'Núcleo de procesamiento en vivo' : 'Live processing core'}>
+      <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className={cn('size-1.5 rounded-full bg-emerald-300 shadow-[0_0_9px_#6ee7b7]', running && 'motion-safe:animate-pulse')} />
+          <p className="font-mono text-[0.58rem] font-bold uppercase tracking-[0.2em] text-emerald-300">{running ? (es ? 'Núcleo en línea' : 'Core online') : (es ? 'Núcleo pausado' : 'Core paused')}</p>
         </div>
-        <span className="flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-emerald-300">
-          <span className={cn('size-1.5 rounded-full bg-emerald-300', running && 'motion-safe:animate-pulse')} />
-          {running ? (es ? 'En vivo' : 'Live') : es ? 'Pausado' : 'Paused'}
-        </span>
+        <p className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-gold/65">{active.length} {es ? 'redes' : 'networks'} · {power}x</p>
       </div>
 
-      <div className="relative mt-4 h-36 overflow-hidden rounded-xl border border-white/[0.06] bg-[linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:28px_28px] sm:h-44">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-          <defs>
-            <linearGradient id="activity-line" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#8c6b2f" stopOpacity=".25" />
-              <stop offset=".45" stopColor="#f3d78a" />
-              <stop offset="1" stopColor="#b88a36" stopOpacity=".35" />
-            </linearGradient>
-            <linearGradient id="activity-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#e3bd62" stopOpacity=".18" />
-              <stop offset="1" stopColor="#e3bd62" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon points={`0,100 ${points} 100,100`} fill="url(#activity-fill)" />
-          <polyline points={points} fill="none" stroke="url(#activity-line)" strokeWidth="1.35" vectorEffect="non-scaling-stroke" />
-        </svg>
-        {Array.from({ length: nodeCount }, (_, index) => (
-          <span
-            key={`${active.join('-')}-${power}-${index}`}
-            className="bullion-node absolute size-1.5 rounded-full border border-gold/80 bg-[#090909] opacity-40"
-            style={{
-              left: `${6 + ((index * 23 + sequence * 3) % 88)}%`,
-              top: `${15 + ((index * 37 + sequence * 7) % 68)}%`,
-              animationDelay: `${index * -0.13}s`,
-              ['--node-speed' as string]: `${Math.max(0.55, 2.4 - power * 0.11 - active.length * 0.08)}s`,
-            }}
-          />
-        ))}
-        {running ? (
-          <span className="bullion-sweep absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-gold/15 to-transparent" style={{ ['--sweep-speed' as string]: `${Math.max(1.2, 5.2 - power * 0.26 - active.length * 0.16)}s` }} />
-        ) : null}
-        <div className="absolute inset-x-3 bottom-2 flex justify-between font-mono text-[0.48rem] uppercase tracking-widest text-white/25">
-          <span>Inbound</span><span>Hash scan</span><span>Validated</span>
+      <div className="grid grid-cols-[7.5rem_1fr] items-center gap-2 px-3 py-2 sm:grid-cols-[8.25rem_1fr] sm:gap-4">
+        <div className="relative mx-auto size-28 sm:size-32">
+          <span className={cn('absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(227,189,98,.17),transparent_68%)]', running && 'bullion-core-breathe')} aria-hidden="true" />
+          <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90" role="img" aria-label={`${active.length} ${es ? 'redes activas' : 'active networks'}`}>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="8" />
+            {active.map((network, index) => (
+              <circle key={network} cx="60" cy="60" r="46" fill="none" pathLength="100" stroke="url(#core-gold)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${segmentLength - 2} ${100 - segmentLength + 2}`} strokeDashoffset={-index * segmentLength} className="transition-all duration-500" />
+            ))}
+            <defs><linearGradient id="core-gold"><stop stopColor="#8f6828" /><stop offset=".52" stopColor="#f3d78a" /><stop offset="1" stopColor="#bd8d35" /></linearGradient></defs>
+          </svg>
+          {running ? <svg viewBox="0 0 120 120" className="bullion-orbit absolute inset-0 size-full" style={{ ['--orbit-speed' as string]: `${orbitDuration}s` }} aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" pathLength="100" stroke="#f3d78a" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={`${8 + power} ${92 - power}`} /></svg> : null}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="font-mono text-[0.48rem] uppercase tracking-[0.2em] text-white/35">Power</span>
+            <strong className="font-display text-3xl font-black leading-none text-gold drop-shadow-[0_0_12px_rgba(227,189,98,.42)]">x{power}</strong>
+            <span className="mt-1 font-mono text-[0.45rem] uppercase tracking-[0.16em] text-emerald-300">Processing</span>
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex items-end justify-between gap-2">
+            <div><p className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-white/35">Live signal</p><p className="mt-0.5 font-display text-sm font-black text-foreground">HASH STREAM</p></div>
+            <p key={sequence} className="bullion-signal-flash font-mono text-[0.55rem] font-bold tabular-nums text-gold">EVT-{String(sequence).padStart(5, '0')}</p>
+          </div>
+          <div className="relative mt-2 h-16 overflow-hidden rounded-lg border border-white/[0.06] bg-[linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:18px_18px]">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true"><polyline points={wavePoints} fill="none" stroke="#e3bd62" strokeWidth="1.25" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 4px rgba(227,189,98,.72))' }} /></svg>
+            {running ? <span className="bullion-scan absolute inset-y-0 w-px bg-gold shadow-[0_0_12px_3px_rgba(227,189,98,.35)]" style={{ ['--scan-speed' as string]: `${Math.max(0.7, 3.2 - power * 0.18)}s` }} /> : null}
+          </div>
+          <div className="mt-2 flex gap-1 overflow-hidden" aria-label={es ? 'Microeventos en vivo' : 'Live micro events'}>
+            {Array.from({ length: microEvents }, (_, index) => <span key={`${sequence}-${index}`} className="bullion-event shrink-0 rounded border border-gold/15 bg-gold/[0.06] px-1.5 py-0.5 font-mono text-[0.43rem] uppercase tracking-wider text-gold/70" style={{ animationDelay: `${index * 70}ms` }}>{active[index % active.length]}·{(sequence + index * 7) % 99}</span>)}
+          </div>
         </div>
       </div>
     </section>
@@ -117,7 +119,8 @@ function MiningDemo({ es }: { es: boolean }) {
   const [isVisible, setIsVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
 
-  const delay = Math.max(560, 3900 - power * 210 - active.length * 180)
+  const baseDelay: Record<Power, number> = { 1: 4200, 2: 3200, 4: 2200, 8: 1100, 12: 620 }
+  const delay = Math.max(460, baseDelay[power] - (active.length - 1) * 45)
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -149,8 +152,8 @@ function MiningDemo({ es }: { es: boolean }) {
   const confirmed = Math.max(0, sequence - 3)
   const latest = hits[0]
   const copy = es
-    ? { accumulated: 'Valor acumulado', total: 'TOTAL HITS', confirmed: 'HITS confirmados', networks: 'Redes activas', power: 'Potencia', latest: 'Último HIT', newHit: 'Nuevo HIT', recent: 'HITS recientes', start: 'Iniciar', pause: 'Pausar', reset: 'Reiniciar', simulation: 'Simulación visual', noPromise: 'Datos ilustrativos. No representan rendimiento real ni una promesa de resultados.' }
-    : { accumulated: 'Accumulated value', total: 'TOTAL HITS', confirmed: 'Confirmed HITS', networks: 'Active networks', power: 'Power', latest: 'Latest HIT', newHit: 'New HIT', recent: 'Recent HITS', start: 'Start', pause: 'Pause', reset: 'Reset', simulation: 'Visual simulation', noPromise: 'Illustrative data. This is not real performance or a promise of results.' }
+    ? { accumulated: 'Valor acumulado', total: 'TOTAL HITS', confirmed: 'HITS confirmados', networks: 'Redes activas', power: 'Potencia', latest: 'Último HIT', newHit: 'Nuevo HIT', recent: 'HITS recientes', start: 'Iniciar', pause: 'Pausar', reset: 'Reiniciar', simulation: 'Simulación visual' }
+    : { accumulated: 'Accumulated value', total: 'TOTAL HITS', confirmed: 'Confirmed HITS', networks: 'Active networks', power: 'Power', latest: 'Latest HIT', newHit: 'New HIT', recent: 'Recent HITS', start: 'Start', pause: 'Pause', reset: 'Reset', simulation: 'Visual simulation' }
 
   function toggleNetwork(network: Network) {
     setActive(current => current.includes(network) ? (current.length === 1 ? current : current.filter(item => item !== network)) : [...current, network])
@@ -179,60 +182,58 @@ function MiningDemo({ es }: { es: boolean }) {
         <span className="rounded-full border border-gold/30 bg-gold/[0.07] px-3 py-1 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-gold">{copy.simulation}</span>
       </header>
 
-      <div className="flex flex-col gap-4 p-3 sm:gap-5 sm:p-5">
-        <section className="grid gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen simulado' : 'Simulated summary'}>
-          <div className="rounded-2xl border border-gold/20 bg-[radial-gradient(circle_at_10%_0%,rgba(214,175,98,.13),transparent_55%)] p-4 sm:p-5">
-            <p className="text-[0.62rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.accumulated}</p>
-            <p key={balance} className="mt-1 font-display text-4xl font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-5xl">${balance.toFixed(2)}</p>
-            <p className="mt-2 font-mono text-[0.6rem] uppercase tracking-wider text-emerald-300">{intensity}</p>
+      <div className="flex flex-col gap-3 p-3 sm:p-4">
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen simulado' : 'Simulated summary'}>
+          <div className="col-span-2 rounded-xl border border-gold/20 bg-[radial-gradient(circle_at_10%_0%,rgba(214,175,98,.13),transparent_55%)] px-4 py-3 sm:col-span-1 sm:px-5">
+            <p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.accumulated}</p>
+            <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="font-display text-3xl font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${balance.toFixed(2)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>
           </div>
-          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.total}</p><p className="mt-2 font-display text-3xl font-black tabular-nums text-foreground">{sequence}</p></div>
-          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.confirmed}</p><p className="mt-2 font-display text-3xl font-black tabular-nums text-emerald-300">{confirmed}</p></div>
+          <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.total}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-foreground">{sequence}</p></div>
+          <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.confirmed}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-emerald-300">{confirmed}</p></div>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-          <div className="flex flex-col gap-4">
-            <fieldset className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+        <section className="grid gap-3 lg:grid-cols-[.86fr_1.14fr]">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <fieldset className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
               <legend className="px-1 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{copy.networks}</legend>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {NETWORKS.map(network => {
                   const selected = active.includes(network)
-                  return <button key={network} type="button" aria-pressed={selected} onClick={() => toggleNetwork(network)} className={cn('rounded-xl border px-2 py-2.5 font-mono text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', selected ? 'border-gold/55 bg-gold/15 text-gold shadow-[inset_0_0_16px_rgba(214,175,98,.08)]' : 'border-white/[0.07] bg-black/20 text-white/30 hover:border-white/20 hover:text-white/60')}>{network}</button>
+                  return <button key={network} type="button" aria-pressed={selected} onClick={() => toggleNetwork(network)} className={cn('rounded-lg border px-2 py-2 font-mono text-[0.68rem] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', selected ? 'border-gold/55 bg-gold/15 text-gold shadow-[inset_0_0_16px_rgba(214,175,98,.08)]' : 'border-white/[0.07] bg-black/20 text-white/30 hover:border-white/20 hover:text-white/60')}>{network}</button>
                 })}
               </div>
             </fieldset>
-            <fieldset className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+            <fieldset className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
               <legend className="px-1 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{copy.power}</legend>
               <div className="grid grid-cols-5 gap-2">
-                {POWERS.map(value => <button key={value} type="button" aria-pressed={power === value} onClick={() => setPower(value)} className={cn('rounded-xl border py-2.5 font-display text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', power === value ? 'border-gold/60 bg-gold text-black shadow-[0_0_22px_rgba(214,175,98,.2)]' : 'border-white/[0.07] bg-black/20 text-white/35 hover:text-white/70')}>x{value}</button>)}
+                {POWERS.map(value => <button key={value} type="button" aria-pressed={power === value} onClick={() => setPower(value)} className={cn('rounded-lg border py-2 font-display text-xs font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', power === value ? 'border-gold/60 bg-gold text-black shadow-[0_0_22px_rgba(214,175,98,.2)]' : 'border-white/[0.07] bg-black/20 text-white/35 hover:text-white/70')}>x{value}</button>)}
               </div>
             </fieldset>
           </div>
           <ActivityMonitor active={active} power={power} sequence={sequence} running={running} es={es} />
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-[.9fr_1.1fr]">
-          <article key={latest.id} className="bullion-hit-in relative overflow-hidden rounded-2xl border border-gold/45 bg-[radial-gradient(circle_at_85%_10%,rgba(243,215,138,.17),transparent_42%),rgba(214,175,98,.055)] p-5">
+        <section className="grid gap-3 lg:grid-cols-[.82fr_1.18fr]">
+          <article key={latest.id} className="bullion-hit-in relative overflow-hidden rounded-xl border border-gold/55 bg-[radial-gradient(circle_at_85%_10%,rgba(243,215,138,.23),transparent_48%),rgba(214,175,98,.07)] px-4 py-3 shadow-[inset_0_0_30px_rgba(227,189,98,.05)]">
             <div className="flex items-start justify-between gap-3"><div><p className="text-[0.6rem] uppercase tracking-[0.22em] text-gold/70">{copy.latest}</p><p className="mt-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-gold"><Sparkles className="size-4" aria-hidden="true" />{copy.newHit}</p></div><span className="rounded-full border border-gold/30 bg-black/25 px-2.5 py-1 font-mono text-xs font-bold text-gold">{latest.network}</span></div>
-            <p className="mt-5 font-display text-5xl font-black tabular-nums text-gold drop-shadow-[0_0_20px_rgba(214,175,98,.34)]">+${latest.amount.toFixed(2)}</p>
+            <p className="mt-3 font-display text-4xl font-black tabular-nums text-gold drop-shadow-[0_0_22px_rgba(214,175,98,.5)] sm:text-5xl">+${latest.amount.toFixed(2)}</p>
             <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">{latest.time} · HIT #{String(latest.id).padStart(5, '0')}</p>
           </article>
 
-          <section className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4" aria-labelledby="recent-hits-title">
+          <section className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3" aria-labelledby="recent-hits-title">
             <div className="flex items-center justify-between gap-3"><h3 id="recent-hits-title" className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-foreground"><Activity className="size-4 text-gold" aria-hidden="true" />{copy.recent}</h3><span className="font-mono text-[0.55rem] uppercase tracking-widest text-muted-foreground">{hits.length} live</span></div>
-            <div className="mt-3 grid max-h-52 gap-1.5 overflow-hidden">
+            <div className="mt-2 grid max-h-36 gap-1 overflow-hidden sm:max-h-40">
               {hits.map((hit, index) => <div key={hit.id} className={cn('grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border px-3 py-2 font-mono text-xs', index === 0 ? 'border-gold/25 bg-gold/[0.07]' : 'border-white/[0.05] bg-black/20')}><span className="font-bold text-gold">{hit.network}</span><span className="text-muted-foreground">{hit.time}</span><span className="font-bold tabular-nums text-foreground">+${hit.amount.toFixed(2)}</span></div>)}
             </div>
           </section>
         </section>
 
-        <div className="flex flex-col gap-3 border-t border-white/[0.07] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-2">
+        <div className="border-t border-white/[0.07] pt-3">
+          <div className="flex justify-center gap-2 sm:justify-start">
             <button type="button" onClick={() => setRunning(true)} disabled={running} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-gold/35 bg-gold/10 px-4 text-xs font-semibold text-gold transition hover:bg-gold/15 disabled:opacity-40"><Play className="size-4" aria-hidden="true" />{copy.start}</button>
             <button type="button" onClick={() => setRunning(false)} disabled={!running} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07] disabled:opacity-40"><Pause className="size-4" aria-hidden="true" />{copy.pause}</button>
             <button type="button" onClick={reset} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07]"><RotateCcw className="size-4" aria-hidden="true" />{copy.reset}</button>
           </div>
-          <p className="max-w-md text-[0.65rem] leading-relaxed text-muted-foreground"><CircleDollarSign className="mr-1 inline size-3 text-gold" aria-hidden="true" />{copy.noPromise}</p>
         </div>
       </div>
     </div>
@@ -245,18 +246,17 @@ export function DashboardPreview() {
   const es = t.nav.language === 'Idioma'
 
   return (
-    <section id="dashboard-demo" className="section-rule min-w-0 overflow-hidden bg-surface/40 py-12 sm:py-24" aria-labelledby="preview-title">
+    <section id="dashboard-demo" className="section-rule min-w-0 overflow-hidden bg-surface/40 py-12 sm:py-20" aria-labelledby="preview-title">
       <Container className="min-w-0">
         <div className="mx-auto max-w-3xl text-center" id="preview-title"><SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} /></div>
         <ul className="mx-auto mt-6 hidden max-w-3xl grid-cols-3 gap-4 sm:grid">
           {p.points.slice(0, 3).map(point => <li key={point} className="flex items-start gap-2 text-left text-xs leading-relaxed text-foreground/75"><Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />{point}</li>)}
         </ul>
-        <Reveal><div className="mx-auto mt-7 max-w-6xl sm:mt-10"><MiningDemo es={es} /></div></Reveal>
+        <Reveal><div className="mx-auto mt-6 max-w-6xl sm:mt-8"><MiningDemo es={es} /></div></Reveal>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <CtaLink href="/register" event="cta_create_account" location="dashboard-preview">{p.cta}</CtaLink>
           <CtaLink href="/plans" event="cta_plans" location="dashboard-preview" variant="ghost">{es ? 'Ver planes' : 'View plans'}</CtaLink>
         </div>
-        <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">{p.disclaimer}</p>
       </Container>
     </section>
   )
