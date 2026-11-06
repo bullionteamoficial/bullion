@@ -116,52 +116,38 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         </Link>
       </div>
 
-      <section aria-label="Resumen del seguimiento comercial" className="mt-5 space-y-4">
-        <div className="rounded-xl border border-white/[0.1] bg-white/[0.025] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-foreground">Estado de los correos</h2>
-            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>{outreach.ready ? 'Automatización habilitada' : 'Requiere configuración'}</span>
+      <section aria-label="Ventas y seguimiento" className="mt-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Seguimiento automático</h2>
+            <p className="mt-1 text-xs text-muted-foreground">BULLION escribe por email después del registro y de una solicitud pendiente, según corresponda.</p>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {outreach.ready ? 'BULLION revisa diariamente los registros con consentimiento y manda recordatorios solo a quienes cumplen las condiciones.' : 'La automatización está detenida. Podés seguir atendiendo clientes desde este panel.'}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">Revisión programada: todos los días a las 14:00 UTC (11:00 de Argentina). Próxima ejecución: según Vercel Cron.</p>
-          {!outreach.ready && outreach.missing.length ? <p className="mt-2 text-xs text-amber-200">Variables faltantes: {outreach.missing.join(', ')}</p> : null}
-          {!outreach.sendingEnabled ? <p className="mt-2 text-xs text-amber-200">Envío desactivado: OUTREACH_SENDING_ENABLED.</p> : null}
-          {!outreach.alertInbox ? <p className="mt-2 text-xs text-amber-200">Falta correo receptor de alertas comerciales.</p> : null}
+          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>
+            {outreach.ready ? 'Activado' : 'Revisar configuración'}
+          </span>
         </div>
-        {activity.dataError ? <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm text-amber-200">No se pudieron consultar todas las estadísticas de correos. Los números de actividad no se muestran para evitar datos incorrectos. Revisá la conexión de Supabase.</div> : (
-          <>
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {[
-                { label: 'Usuarios registrados', value: activity.registrations, help: 'Total de cuentas creadas' },
-                { label: 'Registros últimos 7 días', value: activity.registered7d, help: 'Cuentas nuevas' },
-                { label: 'Recordatorios posibles hoy', value: activity.pendingSending, help: 'Con consentimiento y condiciones cumplidas' },
-                { label: 'Recordatorios aceptados', value: activity.remindersAccepted, help: 'Resend aceptó el envío; no confirma entrega' },
-              ].map(item => <div key={item.label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{item.label}</p>
-                <p className="mt-2 font-display text-2xl font-bold tabular-nums">{item.value}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">{item.help}</p>
-              </div>)}
-            </div>
-            <div className="grid gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 text-sm md:grid-cols-3">
-              <div><p className="font-semibold text-foreground">Nuevos registros</p><p className="mt-1 text-muted-foreground">{activity.consents} aceptaron recibir comunicaciones ({activity.verifiedConsents} con email confirmado). El correo de verificación lo gestiona Supabase SMTP.</p></div>
-              <div><p className="font-semibold text-foreground">Solicitudes de licencia</p><p className="mt-1 text-muted-foreground">{activity.pendingRequests} pendientes de resolver. {activity.unnotifiedRequests} sin alerta de email confirmada: revisalas en Solicitudes.</p></div>
-              <div><p className="font-semibold text-foreground">Seguimiento automático</p><p className="mt-1 text-muted-foreground">Primero se comprueba consentimiento, licencia y contactos previos. Último recordatorio aceptado: {activity.lastReminderAt ? formatDate(activity.lastReminderAt) : 'No hay envíos registrados'}.</p></div>
-            </div>
-          </>
+        {activity.dataError ? <p role="alert" className="rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">No se pudieron cargar los indicadores automáticos. Revisá la conexión de Supabase.</p> : (
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            {[
+              { label: 'Registrados', value: activity.registrations },
+              { label: 'Solicitudes pendientes', value: activity.pendingRequests },
+              { label: 'Correos de solicitudes', value: activity.requestEmailsAccepted },
+              { label: 'Recordatorios enviados', value: activity.remindersAccepted },
+            ].map(item => <div key={item.label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+              <p className="text-[11px] text-muted-foreground">{item.label}</p>
+              <p className="mt-2 font-display text-2xl font-bold tabular-nums">{item.value}</p>
+            </div>)}
+          </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-          <div><h3 className="text-sm font-semibold">Qué revisar ahora</h3><p className="mt-1 text-xs text-muted-foreground">Atendé primero las solicitudes pendientes. El sistema no envía recordatorios comerciales a cuentas que ya tienen una solicitud en curso.</p></div>
-          <Link href="/admin/requests" className="btn-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">Ver solicitudes <ExternalLink className="size-3.5" /></Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/20 bg-gold/[0.035] p-4">
+          <p className="text-sm text-foreground">¿Hay solicitudes pendientes? Enviá instrucciones por email o gestioná el pago desde Solicitudes.</p>
+          <Link href="/admin/requests" className="btn-gold inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold">Ver solicitudes <ExternalLink className="size-3.5" /></Link>
         </div>
-        <details className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">Herramientas técnicas y prueba de correo</summary>
-          <p className="mt-2 text-xs text-muted-foreground">La prueba solo se envía al Gmail del equipo. No contacta clientes, no es necesaria para el uso diario y no verifica entregas anteriores.</p>
-          <form action={sendOutreachTestAction} className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="submit" className="btn-gold rounded-lg px-4 py-2 text-xs font-semibold">Enviar correo de prueba</button>
-            <span className="text-xs text-muted-foreground">bullionteamoficial@gmail.com</span>
-          </form>
+        <details className="rounded-lg border border-white/[0.07] px-4 py-3">
+          <summary className="cursor-pointer text-xs text-muted-foreground">Información técnica (opcional)</summary>
+          <p className="mt-3 text-xs text-muted-foreground">Los correos contabilizados fueron aceptados por Resend; su entrega final se consulta en Resend. Revisión automática diaria: 11:00 hora de Argentina.</p>
+          {!outreach.ready && outreach.missing.length > 0 ? <p className="mt-2 text-xs text-amber-200">Variables pendientes: {outreach.missing.join(', ')}</p> : null}
+          <form action={sendOutreachTestAction} className="mt-3"><button type="submit" className="btn-ghost rounded-lg px-3 py-2 text-xs">Enviar correo de prueba</button></form>
         </details>
       </section>
 
