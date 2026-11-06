@@ -78,7 +78,7 @@ test('admin MFA requires verified AAL2 for enrolled accounts, with a guarded set
 test('admin TOTP enrollment QR supports existing Supabase data URI and raw SVG', () => {
   const page = read('components/admin/admin-mfa-settings.tsx')
   assert.ok(page.includes('totpQrImageSource(data.totp.qr_code)'))
-  assert.ok(page.includes(String.raw`^data:image\\/svg\\+xml`))
+  assert.ok(page.includes("qr.startsWith('data:image/svg+xml;')"))
   assert.ok(page.includes('encodeURIComponent(qr)'))
   assert.ok(!page.includes("'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.totp.qr_code)"))
   assert.ok(page.includes('Usá la clave manual de abajo'))
