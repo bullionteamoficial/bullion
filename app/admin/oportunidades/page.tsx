@@ -173,11 +173,13 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           const stage = row.stage
           const request = row.request_status
           const lastEmail = activity.recentEmailByUser[row.user_id]
+          const requestEmail = activity.recentRequestEmailByUser[row.user_id]
           return (
             <Link key={row.user_id} href={buildQuery(preserved, { selected: row.user_id })} className="group grid gap-3 border-b border-white/[0.06] px-4 py-4 transition-colors last:border-b-0 hover:bg-white/[0.035] lg:grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] lg:items-center">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Registro {formatDate(row.registered_at)}</p>
+                {requestEmail ? <p className="mt-1 text-[11px] text-emerald-200">Correo de solicitud enviado · {formatDate(requestEmail.sentAt)}</p> : null}
                 {lastEmail ? <p className="mt-1 text-[11px] text-emerald-200">Recordatorio {lastEmail.stage}: aceptado por Resend {formatDate(lastEmail.sentAt)}</p> : null}
                 <div className="mt-2 flex flex-wrap gap-1 lg:hidden">
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
@@ -189,7 +191,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                 <p>{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</p>
                 {row.networks.length || row.powers.length ? <p className="mt-1 truncate text-[10px]">{row.networks.join(', ')} {row.powers.map(power => `x${power}`).join(', ')}</p> : null}
               </div>
-              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{row.last_contact_at ? formatDate(row.last_contact_at) : 'Sin contacto'}{row.last_contact_channel ? ` · ${row.last_contact_channel}` : ''}</div>
+              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{row.last_contact_at ? formatDate(row.last_contact_at) : requestEmail ? formatDate(requestEmail.sentAt) + ' · Email de solicitud' : lastEmail ? formatDate(lastEmail.sentAt) + ' · Recordatorio automático' : 'Sin contacto'}{row.last_contact_channel ? ` · ${row.last_contact_channel}` : ''}</div>
               <div className={`text-xs ${row.follow_up_on && row.follow_up_on <= today ? 'font-semibold text-amber-200' : 'text-muted-foreground'}`}><span className="lg:hidden">Seguimiento: </span>{localDate(row.follow_up_on)}</div>
               <ChevronRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-gold lg:block" aria-hidden="true" />
             </Link>

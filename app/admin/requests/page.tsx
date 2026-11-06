@@ -4,6 +4,7 @@ import { Notice, RequestBadge, AccessBadge } from '@/components/admin/feedback'
 import { ReviewForm } from '@/components/admin/review-form'
 import { formatDateTime, formatPowers } from '@/lib/control-center-shared'
 import { getRequests, REQUESTS_PAGE_SIZE } from '@/lib/supabase/control-center'
+import { getRequestEmailStatuses } from '@/lib/supabase/request-email-status'
 
 const FILTERS = [
   { value: 'pending', label: 'Pendientes' },
@@ -25,6 +26,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const requestedPage = Number(typeof params.page === 'string' ? params.page : '1')
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const { rows, total, hasNextPage } = await getRequests(status, page)
+  const tracking = await getRequestEmailStatuses(rows.map(request => request.id))
 
   return (
     <>
@@ -153,20 +155,50 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               ) : null}
             </dl>
 
-            {request.status === 'pending' ? (
-              <div className="mb-4 rounded-xl border border-gold/20 bg-gold/[0.04] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">¿Querés ayudarlo a completar la compra?</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Enviaremos instrucciones al email registrado. Puede responder para pedir el importe final y los pasos de pago.</p>
+            {request.status === 'pending' ? (() => {
+              const trackingInfo = tracking.byRequest[request.id]
+              const sent = trackingInfo?.accepted ?? []
+              const latestSent = sent[0]
+              const stages = [
+                { key: 'initial', label: 'Correo inicial' },
+                { key: 'manual', label: 'Contacto comercial' },
+                { key: '24h', label: 'Recordatorio 24 h' },
+                { key: '72h', label: 'Recordatorio 72 h' },
+              ] as const
+              return (
+                <div className="mb-4 rounded-xl border border-gold/20 bg-gold/[0.04] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Seguimiento por email</p>
+                      {tracking.error ? (
+                        <p role="alert" className="mt-1 text-xs text-amber-200">No se pudo comprobar el historial de envíos. El botón está deshabilitado para evitar duplicados.</p>
+                      ) : latestSent ? (
+                        <p className="mt-1 text-xs text-emerald-200">Correo enviado · {formatDateTime(latestSent.sentAt)} · Aceptado por Resend</p>
+                      ) : trackingInfo?.pending ? (
+                        <p className="mt-1 text-xs text-amber-200">Envío en proceso o sin confirmar. Revisá los registros antes de reintentar.</p>
+                      ) : (
+                        <p className="mt-1 text-xs text-muted-foreground">Aún no enviamos instrucciones. El cliente puede responder al correo para continuar la compra.</p>
+                      )}
+                    </div>
+                    {!tracking.error && !latestSent && !trackingInfo?.pending ? (
+                      <form action={emailPendingRequestAction}>
+                        <input type="hidden" name="request_id" value={request.id} />
+                        <button type="submit" className="btn-gold rounded-lg px-4 py-2.5 text-xs font-semibold">Enviar instrucciones por email</button>
+                      </form>
+                    ) : latestSent ? <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">Correo enviado</span> : null}
                   </div>
-                  <form action={emailPendingRequestAction}>
-                    <input type="hidden" name="request_id" value={request.id} />
-                    <button type="submit" className="btn-gold rounded-lg px-4 py-2.5 text-xs font-semibold">Enviar instrucciones por email</button>
-                  </form>
+                  {sent.length ? (
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+                      {stages.filter(st => sent.some(mail => mail.stage === st.key)).map(st => {
+                        const mail = sent.find(item => item.stage === st.key)!
+                        return <span key={st.key} className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] text-muted-foreground">{st.label}: {formatDateTime(mail.sentAt)}</span>
+                      })}
+                    </div>
+                  ) : null}
+                  {latestSent ? <p className="mt-2 text-[11px] text-muted-foreground">El estado confirma la aceptación de Resend, no la lectura ni la respuesta del cliente. La solicitud sigue pendiente hasta confirmar el pago.</p> : null}
                 </div>
-              </div>
-            ) : null}
+              )
+            })() : null}
             {request.status === 'pending' ? <ReviewForm request={request} returnTo="list" /> : null}
           </li>
         ))}

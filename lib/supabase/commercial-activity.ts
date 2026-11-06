@@ -14,6 +14,7 @@ type Activity = {
   lastReminderAt: string | null
   pendingSending: number
   recentEmailByUser: Record<string, { stage: string; sentAt: string }>
+  recentRequestEmailByUser: Record<string, { stage: string; sentAt: string }>
   dataError: boolean
 }
 
@@ -23,18 +24,18 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     registrations: 0, registered7d: 0, consents: 0, verifiedConsents: 0,
     pendingRequests: 0, unnotifiedRequests: 0, notificationsAccepted: 0,
     remindersAccepted: 0, requestEmailsAccepted: 0, lastReminderAt: null, pendingSending: 0,
-    recentEmailByUser: {}, dataError: false,
+    recentEmailByUser: {}, recentRequestEmailByUser: {}, dataError: false,
   }
   const client = getOutreachAdminClient()
   if (!client) return { ...empty, dataError: true }
   const [auth, requests, delivery, leads, licenses, unsubscribes, requestEmails] = await Promise.all([
     client.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    client.from('access_requests').select('user_id,status,notification_status'),
+    client.from('access_requests').select('id,user_id,status,notification_status'),
     client.from('lead_outreach_delivery').select('user_id,stage,sent_at').order('created_at',{ascending:false}).limit(1000),
     client.from('sales_lead_pipeline').select('user_id,stage,last_contact_at'),
     client.from('licenses').select('user_id,status,starts_at,expires_at'),
     client.from('lead_outreach_unsubscribed').select('user_id'),
-    client.from('commercial_request_email_delivery').select('sent_at').not('sent_at','is',null).limit(1000),
+    client.from('commercial_request_email_delivery').select('request_id,stage,sent_at').not('sent_at','is',null).order('sent_at',{ascending:false}).limit(1000),
   ])
   if (auth.error || requests.error || delivery.error || leads.error || licenses.error || unsubscribes.error || requestEmails.error) {
     return { ...empty, dataError: true }
@@ -69,6 +70,14 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     }
   }
   const accepted = deliveryRows.filter(x=>x.sent_at)
+  const usersByRequest = new Map(requestRows.map(row => [row.id,row.user_id]))
+  const recentRequestEmailByUser: Activity['recentRequestEmailByUser'] = {}
+  for (const record of requestEmails.data ?? []) {
+    const userId = usersByRequest.get(record.request_id)
+    if (userId && visible.has(userId) && record.sent_at && !recentRequestEmailByUser[userId]) {
+      recentRequestEmailByUser[userId] = { stage: record.stage, sentAt: record.sent_at }
+    }
+  }
   return {
     registrations: users.length,
     registered7d: users.filter(u=>now-new Date(u.created_at).getTime()<=7*86400000).length,
@@ -82,6 +91,7 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     lastReminderAt: accepted[0]?.sent_at ?? null,
     pendingSending: eligible.length,
     recentEmailByUser: recent,
+    recentRequestEmailByUser,
     dataError: false,
   }
 }
