@@ -8,6 +8,20 @@ import { supabase } from '@/lib/supabase/client'
 type Factor = { id: string; status?: string }
 type EnrollDetails = { id: string; qr: string; secret: string }
 
+/**
+ * Supabase Auth JS can return the QR as a ready-made data URL.
+ * Do not prepend another data: prefix to that URI: it breaks the image.
+ * Older/raw SVG responses are supported without external QR services.
+ */
+export function totpQrImageSource(value: string): string | null {
+  const qr = value.trim()
+  if (/^data:image\\/svg\\+xml(?:;[^,]*)?,/i.test(qr)) return qr
+  if (/^<svg(?:\\s|>)/i.test(qr)) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr)
+  }
+  return null
+}
+
 export function AdminMfaSettings() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -58,7 +72,7 @@ export function AdminMfaSettings() {
       }
       setEnrollment({
         id: data.id,
-        qr: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.totp.qr_code),
+        qr: totpQrImageSource(data.totp.qr_code) ?? '',
         secret: data.totp.secret,
       })
     } catch {
@@ -148,7 +162,13 @@ export function AdminMfaSettings() {
             Luego ingresá el código de seis dígitos.
           </p>
           {/* QR contains the TOTP secret and must remain visible only in this authenticated client view. */}
-          <img src={enrollment.qr} width={190} height={190} alt="Código QR privado para vincular el segundo factor" className="rounded-lg bg-white p-2" />
+          {enrollment.qr ? (
+            <img src={enrollment.qr} width={190} height={190} alt="Código QR privado para vincular el segundo factor" className="rounded-lg bg-white p-2" />
+          ) : (
+            <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
+              El QR no se pudo mostrar. Usá la clave manual de abajo para vincular tu autenticador.
+            </p>
+          )}
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">No puedo escanear: ver clave manual</summary>
             <code className="mt-2 block break-all rounded-lg border border-white/10 bg-black/30 p-3 select-all">{enrollment.secret}</code>
