@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const now = Date.now()
   let checked = 0
   let sent = 0
-  const limit = 30 // Hard cap per scheduled run to prevent accidental mass mail.
+  const limit = 5 // Initial launch: strict per-run cap; raise only after monitoring actual delivery and replies.
   for (let page = 1; page <= 5 && sent < limit; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
     if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
