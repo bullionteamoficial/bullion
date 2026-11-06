@@ -18,11 +18,11 @@ const INITIAL_NETWORKS: Network[] = ['BTC', 'ETH']
 const NETWORK_PHASE: Record<Network, number> = { BTC: 0.2, ETH: 1.1, LTC: 2.3, DOGE: 3.4, SOL: 4.2, XMR: 5.1 }
 // Conservative sample amounts: the power selector must not imply proportional earnings.
 const HIT_RANGES: Record<Power, readonly [number, number]> = {
-  1: [5, 18],
-  2: [8, 25],
-  4: [12, 35],
-  8: [16, 48],
-  12: [20, 60],
+  1: [5, 12],
+  2: [6, 15],
+  4: [8, 19],
+  8: [10, 24],
+  12: [12, 30],
 }
 const BASE_BALANCE = 184.72
 const formatAmount = (amount: number) => amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -63,7 +63,7 @@ function buildHit(sequence: number, active: Network[], power: Power): Hit {
   const [minimum, maximum] = HIT_RANGES[power]
   const seededValue = ((sequence * 47 + Math.round(NETWORK_PHASE[network] * 31)) % 101) / 100
   const networkBoost = 1 + Math.min(0.10, (active.length - 1) * 0.02)
-  const amount = Math.min(70, (minimum + (maximum - minimum) * seededValue) * networkBoost)
+  const amount = Math.min(35, (minimum + (maximum - minimum) * seededValue) * networkBoost)
   return { id: sequence, network, amount: Number(amount.toFixed(2)), time: simulatedTime(sequence) }
 }
 
@@ -145,9 +145,10 @@ function MiningDemo({ es }: { es: boolean }) {
   const [isVisible, setIsVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
 
-  // Keep meaningful pauses between sample events even with maximum power/networks.
-  const baseDelay: Record<Power, number> = { 1: 30000, 2: 27000, 4: 24000, 8: 21000, 12: 18000 }
-  const delay = Math.max(16000, baseDelay[power] - (active.length - 1) * 250)
+  // Visitors see the first new HIT quickly, followed by a restrained power-based pace.
+  const baseDelay: Record<Power, number> = { 1: 11000, 2: 9500, 4: 8000, 8: 6500, 12: 5200 }
+  const steadyDelay = Math.max(4500, baseDelay[power] - (active.length - 1) * 150)
+  const delay = sequence === 23 ? 3000 : steadyDelay
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
