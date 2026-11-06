@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
+import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const supabase = getOutreachAdminClient()
-  if (!supabase || !outreachIsConfigured()) {
+  if (!supabase || !outreachIsConfigured() || !emailSendingEnabled()) {
     return NextResponse.json({ error: 'Email automation not configured' }, { status: 503 })
   }
   const now = Date.now()
