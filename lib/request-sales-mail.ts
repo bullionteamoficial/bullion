@@ -1,5 +1,6 @@
 import 'server-only'
-import { getOutreachAdminClient, sendBullionEmail, emailSendingEnabled, SITE_URL } from '@/lib/outreach-server'
+import { getOutreachAdminClient, sendBullionEmail, emailSendingEnabled, SITE_URL, getUnsubscribeSignature } from '@/lib/outreach-server'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
 
 export type RequestEmailStage = 'initial' | '24h' | '72h' | 'manual'
 
@@ -16,6 +17,13 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
   const { data: account, error: accountError } = await db.auth.admin.getUserById(req.user_id)
   const email = account?.user?.email
   if (accountError || !email || !account?.user?.email_confirmed_at) return 'skipped'
+  const isReminder = stage === '24h' || stage === '72h'
+  if (isReminder) {
+    if (account.user.user_metadata?.marketing_opt_in !== true) return 'skipped'
+    const { data: optedOut, error: optError } = await db.from('lead_outreach_unsubscribed')
+      .select('user_id').eq('user_id', req.user_id).maybeSingle()
+    if (optError || optedOut) return 'skipped'
+  }
   const { data: existing } = await db.from('commercial_request_email_delivery')
     .select('sent_at').eq('request_id', req.id).eq('stage', stage).maybeSingle()
   if (existing) return 'duplicate'
@@ -42,9 +50,39 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     '\n\nPara avanzar, respondé directamente a este email con tus dudas o confirmación. Un integrante del equipo te ayudará a completar la compra.\n' +
     'También podés revisar tu solicitud en ' + SITE_URL + '/dashboard\n\n' +
     'Si ya concretaste el pago o no querés continuar, respondé a este correo para actualizar el estado.\n\nBULLION | Equipo comercial'
+  const unsubscribeSig = isReminder ? getUnsubscribeSignature(req.user_id) : null
+  if (isReminder && !unsubscribeSig) return 'failed'
+  const unsubscribeUrl = unsubscribeSig
+    ? SITE_URL + '/api/outreach/unsubscribe?u=' + encodeURIComponent(req.user_id) + '&s=' + unsubscribeSig
+    : undefined
+  const title = stage === '24h' ? '¿Seguimos con tu licencia?' :
+    stage === '72h' ? 'Tu solicitud sigue pendiente' : 'Continuemos con tu licencia'
+  const html = renderBullionEmail({
+    eyebrow: 'Licencia BULLION',
+    title,
+    intro: stage === 'initial' || stage === 'manual'
+      ? 'Recibimos tu solicitud. Estos son los datos que seleccionaste. Nuestro equipo puede ayudarte a avanzar con la compra.'
+      : 'Tu solicitud de BULLION sigue abierta. Si querés continuar, estamos para ayudarte.',
+    details: [
+      { label: 'Redes', value: networks },
+      { label: 'Potencias', value: powers },
+      { label: 'Precio', value: req.price_pending || req.initial_price_usd == null
+        ? 'A confirmar con el equipo'
+        : 'Primer mes: USD ' + req.initial_price_usd +
+          (req.renewal_price_usd == null ? '' : ' · Renovación: USD ' + req.renewal_price_usd + '/mes') },
+    ],
+    note: req.price_pending || req.initial_price_usd == null
+      ? 'Para conocer el importe final y los pasos de pago, respondé a este correo. Te atenderemos personalmente.'
+      : 'Respondé a este correo para confirmar el importe final y recibir las instrucciones de pago.',
+    actionLabel: 'Continuar mi solicitud',
+    unsubscribeUrl,
+    footerNote: 'Tu licencia se activará después de que el equipo confirme el pago. No es necesario enviar comprobantes a sitios externos.',
+  })
   let accepted = false
   try {
-    accepted = await sendBullionEmail(email, subject, body, 'bullion-request-'+req.id+'-'+stage)
+    accepted = await sendBullionEmail(email, subject,
+      body + (unsubscribeUrl ? '\n\nCancelar recordatorios comerciales: ' + unsubscribeUrl : ''),
+      'bullion-request-'+req.id+'-'+stage, html)
   } catch {
     accepted = false
   }
