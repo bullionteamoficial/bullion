@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { renderBullionEmail } from '@/lib/bullion-email-template'
+import { sendAccountWelcomeEmails } from '@/lib/account-welcome'
 import { runPendingRequestFollowups } from '@/lib/request-followups'
 import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
@@ -19,8 +20,9 @@ export async function GET(request: Request) {
   const now = Date.now()
   let checked = 0
   let sent = 0
-  const limit = 5 // Initial launch: strict per-run cap; raise only after monitoring actual delivery and replies.
-  for (let page = 1; page <= 5 && sent < limit; page++) {
+  const limit = 5 // Shared daily cap across account welcomes and commercial follow-ups.
+  const accountWelcomes = await sendAccountWelcomeEmails(limit)
+  for (let page = 1; page <= 5 && sent + accountWelcomes.sent < limit; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
     if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
     const users = data.users
@@ -53,7 +55,7 @@ export async function GET(request: Request) {
     const delivered = new Set((deliveries.data ?? []).map(row => row.user_id + ':' + row.stage))
 
     for (const user of candidates) {
-      if (sent >= limit) break
+      if (sent + accountWelcomes.sent >= limit) break
       if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id) || contacted.has(user.id)) continue
       const age = now - new Date(user.created_at).getTime()
       const stage = age >= 3 * DAY ? '72h' : '24h'
@@ -99,6 +101,6 @@ export async function GET(request: Request) {
     }
     if (users.length < 200) break
   }
-  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent))
-  return NextResponse.json({ registrationFollowups: { checked, sent }, requestFollowups })
+  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent - accountWelcomes.sent))
+  return NextResponse.json({ accountWelcomes, registrationFollowups: { checked, sent }, requestFollowups })
 }
