@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
 import { getControlMetrics, getHistory } from '@/lib/supabase/control-center'
 import { getOutreachStatus } from '@/lib/outreach-server'
+import { getCommercialActivity } from '@/lib/supabase/commercial-activity'
 import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
@@ -90,6 +91,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     getControlMetrics(),
   ])
   const rows = opportunities.rows
+  const activity = await getCommercialActivity(rows.map(row => row.user_id))
   const outreach = getOutreachStatus()
   const today = new Date().toISOString().slice(0, 10)
 
@@ -114,32 +116,59 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         </Link>
       </div>
 
-      <section aria-label="Estado de automatización de correos" className="mt-5 rounded-xl border border-white/[0.1] bg-white/[0.025] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Seguimiento por email</h2>
-          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>
-            {outreach.ready ? 'Configuración lista' : 'Configuración pendiente'}
-          </span>
+      <section aria-label="Resumen del seguimiento comercial" className="mt-5 space-y-4">
+        <div className="rounded-xl border border-white/[0.1] bg-white/[0.025] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-foreground">Estado de los correos</h2>
+            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>{outreach.ready ? 'Automatización habilitada' : 'Requiere configuración'}</span>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {outreach.ready ? 'BULLION revisa diariamente los registros con consentimiento y manda recordatorios solo a quienes cumplen las condiciones.' : 'La automatización está detenida. Podés seguir atendiendo clientes desde este panel.'}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">Revisión programada: todos los días a las 14:00 UTC (11:00 de Argentina). Próxima ejecución: según Vercel Cron.</p>
+          {!outreach.ready && outreach.missing.length ? <p className="mt-2 text-xs text-amber-200">Variables faltantes: {outreach.missing.join(', ')}</p> : null}
+          {!outreach.sendingEnabled ? <p className="mt-2 text-xs text-amber-200">Envío desactivado: OUTREACH_SENDING_ENABLED.</p> : null}
+          {!outreach.alertInbox ? <p className="mt-2 text-xs text-amber-200">Falta correo receptor de alertas comerciales.</p> : null}
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          {outreach.ready
-            ? 'La configuración de correo está completa. Revisá los registros de entrega antes de asumir que un email llegó al destinatario.'
-            : 'Los correos automáticos no están listos. Se puede continuar el seguimiento manual desde esta pantalla.'}
-        </p>
-        {!outreach.ready && outreach.missing.length > 0 ? (
-          <p className="mt-2 break-words font-mono text-[11px] text-amber-200">Variables pendientes: {outreach.missing.join(', ')}</p>
-        ) : null}
-        {!outreach.sendingEnabled ? <p className="mt-2 text-xs text-amber-200">Activación pendiente: OUTREACH_SENDING_ENABLED=true (solo después de verificar el dominio remitente).</p> : null}
-        {!outreach.alertInbox ? <p className="mt-2 text-xs text-muted-foreground">Alerta de solicitudes no configurada: falta BULLION_SALES_ALERT_EMAIL.</p> : null}
+        {activity.dataError ? <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm text-amber-200">No se pudieron consultar todas las estadísticas de correos. Los números de actividad no se muestran para evitar datos incorrectos. Revisá la conexión de Supabase.</div> : (
+          <>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {[
+                { label: 'Usuarios registrados', value: activity.registrations, help: 'Total de cuentas creadas' },
+                { label: 'Registros últimos 7 días', value: activity.registered7d, help: 'Cuentas nuevas' },
+                { label: 'Recordatorios posibles hoy', value: activity.pendingSending, help: 'Con consentimiento y condiciones cumplidas' },
+                { label: 'Recordatorios aceptados', value: activity.remindersAccepted, help: 'Resend aceptó el envío; no confirma entrega' },
+              ].map(item => <div key={item.label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{item.label}</p>
+                <p className="mt-2 font-display text-2xl font-bold tabular-nums">{item.value}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{item.help}</p>
+              </div>)}
+            </div>
+            <div className="grid gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 text-sm md:grid-cols-3">
+              <div><p className="font-semibold text-foreground">Nuevos registros</p><p className="mt-1 text-muted-foreground">{activity.consents} aceptaron recibir comunicaciones ({activity.verifiedConsents} con email confirmado). El correo de verificación lo gestiona Supabase SMTP.</p></div>
+              <div><p className="font-semibold text-foreground">Solicitudes de licencia</p><p className="mt-1 text-muted-foreground">{activity.pendingRequests} pendientes de resolver. {activity.unnotifiedRequests} sin alerta de email confirmada: revisalas en Solicitudes.</p></div>
+              <div><p className="font-semibold text-foreground">Seguimiento automático</p><p className="mt-1 text-muted-foreground">Primero se comprueba consentimiento, licencia y contactos previos. Último recordatorio aceptado: {activity.lastReminderAt ? formatDate(activity.lastReminderAt) : 'No hay envíos registrados'}.</p></div>
+            </div>
+          </>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+          <div><h3 className="text-sm font-semibold">Qué revisar ahora</h3><p className="mt-1 text-xs text-muted-foreground">Atendé primero las solicitudes pendientes. El sistema no envía recordatorios comerciales a cuentas que ya tienen una solicitud en curso.</p></div>
+          <Link href="/admin/requests" className="btn-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">Ver solicitudes <ExternalLink className="size-3.5" /></Link>
+        </div>
+        <details className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">Herramientas técnicas y prueba de correo</summary>
+          <p className="mt-2 text-xs text-muted-foreground">La prueba solo se envía al Gmail del equipo. No contacta clientes, no es necesaria para el uso diario y no verifica entregas anteriores.</p>
+          <form action={sendOutreachTestAction} className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="submit" className="btn-gold rounded-lg px-4 py-2 text-xs font-semibold">Enviar correo de prueba</button>
+            <span className="text-xs text-muted-foreground">bullionteamoficial@gmail.com</span>
+          </form>
+        </details>
       </section>
 
       {params.testmail === 'accepted' ? <p role="status" className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">Resend aceptó el correo de prueba para bullionteamoficial@gmail.com. Comprobá que haya llegado (incluida la carpeta Spam); la aceptación no confirma por sí sola la entrega.</p> : null}
       {params.testmail === 'failed' ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">Resend no aceptó el envío de prueba. Revisá la configuración y los registros de Vercel/Resend.</p> : null}
       {params.testmail === 'not_configured' ? <p role="alert" className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Faltan las credenciales necesarias para hacer el envío de prueba.</p> : null}
-      <form action={sendOutreachTestAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
-        <button type="submit" className="btn-gold rounded-lg px-4 py-2 text-xs font-semibold">Enviar correo de prueba</button>
-        <p className="text-xs text-muted-foreground">Destino fijo: bullionteamoficial@gmail.com · Solo administradores · Sin contactar clientes</p>
-      </form>
+
 
       {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
@@ -180,11 +209,13 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {rows.map(row => {
           const stage = row.stage
           const request = row.request_status
+          const lastEmail = activity.recentEmailByUser[row.user_id]
           return (
             <Link key={row.user_id} href={buildQuery(preserved, { selected: row.user_id })} className="group grid gap-3 border-b border-white/[0.06] px-4 py-4 transition-colors last:border-b-0 hover:bg-white/[0.035] lg:grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] lg:items-center">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Registro {formatDate(row.registered_at)}</p>
+                {lastEmail ? <p className="mt-1 text-[11px] text-emerald-200">Recordatorio {lastEmail.stage}: aceptado por Resend {formatDate(lastEmail.sentAt)}</p> : null}
                 <div className="mt-2 flex flex-wrap gap-1 lg:hidden">
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
                   <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-muted-foreground">{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</span>
