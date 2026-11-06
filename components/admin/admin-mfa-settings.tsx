@@ -15,8 +15,8 @@ type EnrollDetails = { id: string; qr: string; secret: string }
  */
 export function totpQrImageSource(value: string): string | null {
   const qr = value.trim()
-  if (/^data:image\\/svg\\+xml(?:;[^,]*)?,/i.test(qr)) return qr
-  if (/^<svg(?:\\s|>)/i.test(qr)) {
+  if (qr.startsWith('data:image/svg+xml;') || qr.startsWith('data:image/svg+xml,')) return qr
+  if (qr.startsWith('<svg') || qr.startsWith('<?xml')) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr)
   }
   return null
