@@ -27,6 +27,14 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
   const { data: existing } = await db.from('commercial_request_email_delivery')
     .select('sent_at').eq('request_id', req.id).eq('stage', stage).maybeSingle()
   if (existing) return 'duplicate'
+  if (stage === 'manual') {
+    // The old admin button must not send again if an automatic confirmation
+    // or another follow-up has already been accepted for this request.
+    const { data: previous, error: priorError } = await db.from('commercial_request_email_delivery')
+      .select('stage').eq('request_id', req.id).not('sent_at', 'is', null).limit(1)
+    if (priorError) return 'failed'
+    if (previous?.length) return 'duplicate'
+  }
 
   // Reserve this request/stage so repeated actions and cron runs do not double-send.
   const { error: reserveError } = await db.from('commercial_request_email_delivery')
