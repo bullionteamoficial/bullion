@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
 import { getControlMetrics, getHistory } from '@/lib/supabase/control-center'
+import { getOutreachStatus } from '@/lib/outreach-server'
 import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
@@ -88,6 +89,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     getControlMetrics(),
   ])
   const rows = opportunities.rows
+  const outreach = getOutreachStatus()
   const today = new Date().toISOString().slice(0, 10)
 
   const selectedRow = params.selected ? rows.find(row => row.user_id === params.selected) : undefined
@@ -110,6 +112,25 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           Ver solicitudes <ExternalLink className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
+
+      <section aria-label="Estado de automatización de correos" className="mt-5 rounded-xl border border-white/[0.1] bg-white/[0.025] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">Seguimiento por email</h2>
+          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>
+            {outreach.ready ? 'Configuración lista' : 'Configuración pendiente'}
+          </span>
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          {outreach.ready
+            ? 'La configuración de correo está completa. Revisá los registros de entrega antes de asumir que un email llegó al destinatario.'
+            : 'Los correos automáticos no están listos. Se puede continuar el seguimiento manual desde esta pantalla.'}
+        </p>
+        {!outreach.ready && outreach.missing.length > 0 ? (
+          <p className="mt-2 break-words font-mono text-[11px] text-amber-200">Variables pendientes: {outreach.missing.join(', ')}</p>
+        ) : null}
+        {!outreach.sendingEnabled ? <p className="mt-2 text-xs text-amber-200">Activación pendiente: OUTREACH_SENDING_ENABLED=true (solo después de verificar el dominio remitente).</p> : null}
+        {!outreach.alertInbox ? <p className="mt-2 text-xs text-muted-foreground">Alerta de solicitudes no configurada: falta BULLION_SALES_ALERT_EMAIL.</p> : null}
+      </section>
 
       {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
