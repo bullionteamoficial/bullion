@@ -72,7 +72,7 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
   }, [notice])
 
   const bars = useMemo(() => Array.from({ length: 25 }, (_, index) =>
-    Math.round(17 + 78 * Math.abs(Math.sin(index * .59 + tick * .37 + NETWORKS.indexOf(network) * .7))), [tick, network])
+    Math.round(17 + 78 * Math.abs(Math.sin(index * .59 + tick * .37 + NETWORKS.indexOf(network) * .7)))), [tick, network])
   const latest = hits[0] ?? null
   const words = es ? {
     preview: 'DEMO INTERACTIVA', example: 'VALORES DE EJEMPLO', mode: 'BULLION MINING', running: 'EN LÍNEA', paused: 'PAUSADO',
