@@ -2,9 +2,10 @@ import 'server-only'
 import { SITE_URL } from '@/lib/site'
 
 function escapeHtml(input: string): string {
-  return input.replace(/[&<>"']/g, ch => ({
+  const entities: Record<string, string> = {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[ch]!)
+  }
+  return input.replace(/[&<>"']/g, ch => entities[ch] ?? ch)
 }
 
 type EmailDesign = {
