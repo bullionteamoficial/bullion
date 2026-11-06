@@ -10,6 +10,7 @@ type Activity = {
   unnotifiedRequests: number
   notificationsAccepted: number
   remindersAccepted: number
+  requestEmailsAccepted: number
   lastReminderAt: string | null
   pendingSending: number
   recentEmailByUser: Record<string, { stage: string; sentAt: string }>
@@ -21,20 +22,21 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
   const empty: Activity = {
     registrations: 0, registered7d: 0, consents: 0, verifiedConsents: 0,
     pendingRequests: 0, unnotifiedRequests: 0, notificationsAccepted: 0,
-    remindersAccepted: 0, lastReminderAt: null, pendingSending: 0,
+    remindersAccepted: 0, requestEmailsAccepted: 0, lastReminderAt: null, pendingSending: 0,
     recentEmailByUser: {}, dataError: false,
   }
   const client = getOutreachAdminClient()
   if (!client) return { ...empty, dataError: true }
-  const [auth, requests, delivery, leads, licenses, unsubscribes] = await Promise.all([
+  const [auth, requests, delivery, leads, licenses, unsubscribes, requestEmails] = await Promise.all([
     client.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     client.from('access_requests').select('user_id,status,notification_status'),
     client.from('lead_outreach_delivery').select('user_id,stage,sent_at').order('created_at',{ascending:false}).limit(1000),
     client.from('sales_lead_pipeline').select('user_id,stage,last_contact_at'),
     client.from('licenses').select('user_id,status,starts_at,expires_at'),
     client.from('lead_outreach_unsubscribed').select('user_id'),
+    client.from('commercial_request_email_delivery').select('sent_at').not('sent_at','is',null).limit(1000),
   ])
-  if (auth.error || requests.error || delivery.error || leads.error || licenses.error || unsubscribes.error) {
+  if (auth.error || requests.error || delivery.error || leads.error || licenses.error || unsubscribes.error || requestEmails.error) {
     return { ...empty, dataError: true }
   }
   // Correct for the current small project. Never claim exhaustive counts if pagination is needed.
@@ -76,6 +78,7 @@ export async function getCommercialActivity(visibleIds: string[]): Promise<Activ
     unnotifiedRequests: requestRows.filter(x=>x.status==='pending' && x.notification_status!=='sent').length,
     notificationsAccepted: requestRows.filter(x=>x.notification_status==='sent').length,
     remindersAccepted: accepted.length,
+    requestEmailsAccepted: (requestEmails.data ?? []).length,
     lastReminderAt: accepted[0]?.sent_at ?? null,
     pendingSending: eligible.length,
     recentEmailByUser: recent,
