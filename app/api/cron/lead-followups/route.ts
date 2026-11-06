@@ -31,13 +31,14 @@ export async function GET(request: Request) {
     checked += candidates.length
     if (!candidates.length) continue
     const ids = candidates.map(user => user.id)
-    const [licenses, requests, unsubscribes, deliveries] = await Promise.all([
+    const [licenses, requests, unsubscribes, deliveries, pipeline] = await Promise.all([
       supabase.from('licenses').select('user_id,starts_at,expires_at').eq('status','active').in('user_id', ids),
       supabase.from('access_requests').select('user_id').in('status', ['pending', 'approved']).in('user_id', ids),
       supabase.from('lead_outreach_unsubscribed').select('user_id').in('user_id', ids),
       supabase.from('lead_outreach_delivery').select('user_id,stage').in('user_id', ids),
+      supabase.from('sales_lead_pipeline').select('user_id,stage,last_contact_at').in('user_id', ids),
     ])
-    if (licenses.error || requests.error || unsubscribes.error || deliveries.error) {
+    if (licenses.error || requests.error || unsubscribes.error || deliveries.error || pipeline.error) {
       return NextResponse.json({ error: 'Outreach database migration is missing or query failed' }, { status: 503 })
     }
     const active = new Set((licenses.data ?? []).filter(row =>
@@ -46,11 +47,12 @@ export async function GET(request: Request) {
     ).map(row => row.user_id))
     const inProgress = new Set((requests.data ?? []).map(row => row.user_id))
     const unsubscribed = new Set((unsubscribes.data ?? []).map(row => row.user_id))
+    const contacted = new Set((pipeline.data ?? []).filter(row => row.last_contact_at || row.stage !== 'nuevo').map(row => row.user_id))
     const delivered = new Set((deliveries.data ?? []).map(row => row.user_id + ':' + row.stage))
 
     for (const user of candidates) {
       if (sent >= limit) break
-      if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id)) continue
+      if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id) || contacted.has(user.id)) continue
       const age = now - new Date(user.created_at).getTime()
       const stage = age >= 3 * DAY ? '72h' : '24h'
       if (delivered.has(user.id + ':' + stage)) continue
