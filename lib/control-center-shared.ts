@@ -75,7 +75,7 @@ export function argentinaCalendarDate(value: Date = new Date()) {
 export function formatDate(value: string | null | undefined) {
   if (!value) return '—'
   // A date-only value is a calendar date, not a UTC instant.
-  const instant = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
+  const instant = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
   const date = new Date(instant)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('es-AR', {
@@ -85,7 +85,7 @@ export function formatDate(value: string | null | undefined) {
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return '—'
-  const instant = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
+  const instant = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) ? value + 'T12:00:00-03:00' : value
   const date = new Date(instant)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('es-AR', {
