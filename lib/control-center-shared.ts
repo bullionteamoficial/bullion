@@ -65,9 +65,11 @@ export function formatPowers(powers: readonly number[]) {
 export const ARGENTINA_TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
 export function argentinaCalendarDate(value: Date = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: ARGENTINA_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(value)
+  }).formatToParts(value)
+  const valueOf = (type: string) => parts.find(part => part.type === type)?.value ?? ''
+  return valueOf('year') + '-' + valueOf('month') + '-' + valueOf('day')
 }
 
 export function formatDate(value: string | null | undefined) {
