@@ -5,7 +5,7 @@ import { getOutreachStatus } from '@/lib/outreach-server'
 import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
 import { formatDate } from '@/lib/control-center-shared'
-import { saveLeadAction, recordLeadContactAction } from './actions'
+import { saveLeadAction, recordLeadContactAction, sendOutreachTestAction } from './actions'
 
 export const metadata = { title: 'BULLION · Oportunidades comerciales' }
 
@@ -40,6 +40,7 @@ type Params = {
   selected?: string
   ok?: string
   error?: string
+  testmail?: string
 }
 
 function safePage(value?: string) {
@@ -131,6 +132,14 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         {!outreach.sendingEnabled ? <p className="mt-2 text-xs text-amber-200">Activación pendiente: OUTREACH_SENDING_ENABLED=true (solo después de verificar el dominio remitente).</p> : null}
         {!outreach.alertInbox ? <p className="mt-2 text-xs text-muted-foreground">Alerta de solicitudes no configurada: falta BULLION_SALES_ALERT_EMAIL.</p> : null}
       </section>
+
+      {params.testmail === 'accepted' ? <p role="status" className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">Resend aceptó el correo de prueba para bullionteamoficial@gmail.com. Comprobá que haya llegado (incluida la carpeta Spam); la aceptación no confirma por sí sola la entrega.</p> : null}
+      {params.testmail === 'failed' ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">Resend no aceptó el envío de prueba. Revisá la configuración y los registros de Vercel/Resend.</p> : null}
+      {params.testmail === 'not_configured' ? <p role="alert" className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Faltan las credenciales necesarias para hacer el envío de prueba.</p> : null}
+      <form action={sendOutreachTestAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+        <button type="submit" className="btn-gold rounded-lg px-4 py-2 text-xs font-semibold">Enviar correo de prueba</button>
+        <p className="text-xs text-muted-foreground">Destino fijo: bullionteamoficial@gmail.com · Solo administradores · Sin contactar clientes</p>
+      </form>
 
       {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}

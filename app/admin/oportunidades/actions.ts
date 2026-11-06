@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { sendBullionEmail } from '@/lib/outreach-server'
 
 function resultUrl(form: FormData, key: 'ok' | 'error', value: string) {
   const returnTo = String(form.get('return_to') ?? '')
@@ -62,4 +63,27 @@ export async function recordLeadContactAction(form: FormData) {
   if (error) redirect(resultUrl(form, 'error', 'contact'))
   revalidatePath('/admin/oportunidades')
   redirect(resultUrl(form, 'ok', 'contacted'))
+}
+
+/** Manual admin-only provider test; never sends to a customer or turns on automation. */
+export async function sendOutreachTestAction() {
+  await requireAdmin()
+  const recipient = 'bullionteamoficial@gmail.com'
+  const configured = Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL)
+  if (!configured) redirect('/admin/oportunidades?testmail=not_configured')
+  let accepted = false
+  try {
+    accepted = await sendBullionEmail(
+      recipient,
+      'BULLION | Prueba de correo oficial',
+      'Esta es una prueba controlada del sistema de emails de BULLION.\n\n' +
+      'El mensaje fue enviado desde el dominio oficial. Si lo recibiste, la conexión con Resend está funcionando.\n\n' +
+      'Podés responder a este correo para comprobar la recepción en el Gmail del equipo.\n\n' +
+      'No se enviaron correos a clientes mediante esta prueba.',
+      'bullion-provider-test-' + new Date().toISOString().slice(0, 10),
+    )
+  } catch {
+    accepted = false
+  }
+  redirect('/admin/oportunidades?testmail=' + (accepted ? 'accepted' : 'failed'))
 }

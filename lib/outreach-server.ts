@@ -39,9 +39,12 @@ export async function sendBullionEmail(recipient: string, subject: string, body:
       'Content-Type': 'application/json',
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
-    body: JSON.stringify({ from, to: [recipient], subject, text: body }),
+    body: JSON.stringify({ from, to: [recipient], subject, text: body,
+      ...(process.env.BULLION_SALES_ALERT_EMAIL?.includes('@') ? { reply_to: process.env.BULLION_SALES_ALERT_EMAIL } : {}),
+    }),
     cache: 'no-store',
   })
+  if (!response.ok) console.error('BULLION email provider rejected message', { status: response.status })
   return response.ok
 }
 
