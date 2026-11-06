@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
-import { getControlMetrics, getHistory } from '@/lib/supabase/control-center'
+import { getHistory } from '@/lib/supabase/control-center'
 import { getOutreachStatus } from '@/lib/outreach-server'
 import { getCommercialActivity } from '@/lib/supabase/commercial-activity'
 import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
@@ -66,18 +66,6 @@ function stageLabel(stage: string) {
   return STAGES.find(item => item.value === stage)?.label ?? 'Nuevo'
 }
 
-function Metric({ label, value, detail }: { label: string; value: number; detail?: string }) {
-  return (
-    <div className="border-r border-white/[0.07] px-4 py-3 last:border-r-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{value}</span>
-        {detail ? <span className="text-[10px] text-muted-foreground">{detail}</span> : null}
-      </div>
-    </div>
-  )
-}
-
 export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
   const page = safePage(params.page)
@@ -86,10 +74,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const requestFilter = ['pending', 'approved', 'rejected', 'none'].includes(params.request ?? '') ? params.request! : 'all'
   const order = params.order === 'oldest' || params.order === 'followup' ? params.order : 'newest'
 
-  const [opportunities, controlMetrics] = await Promise.all([
-    getSalesOpportunities({ search, stage: stageFilter, request: requestFilter, order, page }),
-    getControlMetrics(),
-  ])
+  const opportunities = await getSalesOpportunities({ search, stage: stageFilter, request: requestFilter, order, page })
   const rows = opportunities.rows
   const activity = await getCommercialActivity(rows.map(row => row.user_id))
   const outreach = getOutreachStatus()
@@ -159,14 +144,6 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
       {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo completar la acción. Revisá los datos.</p> : null}
-
-      <section aria-label="Indicadores comerciales" className="mt-6 grid grid-cols-1 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] min-[360px]:grid-cols-2 md:grid-cols-5">
-        <Metric label="Sin licencia" value={opportunities.totalFiltered} />
-        <Metric label="Nuevas" value={opportunities.metrics.newCount} />
-        <Metric label="En seguimiento" value={opportunities.metrics.followingCount} />
-        <Metric label="Solicitudes pendientes" value={controlMetrics.pendingRequests} />
-        <Metric label="Seguimientos hoy/vencidos" value={opportunities.metrics.dueCount} />
-      </section>
 
       <form className="mt-5 grid gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3 md:grid-cols-[minmax(220px,1fr)_160px_160px_150px_auto]" role="search">
         <label className="relative min-w-0">
