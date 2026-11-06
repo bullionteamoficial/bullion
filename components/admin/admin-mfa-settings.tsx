@@ -62,12 +62,33 @@ export function AdminMfaSettings() {
     setBusy(true)
     setMessage('')
     try {
+      // A previous QR attempt can leave an unverified factor with this name.
+      // Replace only that unfinished factor, never an already-verified factor.
+      const factors = await supabase.auth.mfa.listFactors()
+      if (factors.error || !factors.data) {
+        setMessage('No se pudo consultar los autenticadores. Volvé a intentar.')
+        return
+      }
+      const pending = factors.data.all.find(item =>
+        item.factor_type === 'totp' && item.status === 'unverified' && item.friendly_name === 'BULLION Admin'
+      )
+      if (pending) {
+        const cleanup = await supabase.auth.mfa.unenroll({ factorId: pending.id })
+        if (cleanup.error) {
+          setMessage('Hay una configuración pendiente que no se pudo reiniciar. Recargá la página e intentá nuevamente.')
+          return
+        }
+      }
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
         friendlyName: 'BULLION Admin',
       })
       if (error || !data?.totp) {
-        setMessage('No se pudo iniciar el doble factor. Revisá que TOTP esté habilitado en Supabase Auth.')
+        setMessage(
+          error?.code === 'mfa_factor_name_conflict'
+            ? 'Existe una configuración pendiente. Recargá la página e intentá nuevamente.'
+            : 'No se pudo iniciar la configuración del autenticador. Intentá nuevamente.'
+        )
         return
       }
       setEnrollment({
