@@ -45,6 +45,10 @@ test('CSP requires a fresh nonce and disallows untrusted scripts', () => {
   assert.ok(proxy.includes("frame-ancestors 'none'"))
   assert.ok(proxy.includes("headers.set('x-nonce', nonce)"))
   assert.ok(!proxy.includes("script-src 'self' 'unsafe-inline'"))
+  // A cookie refresh must not discard the per-request nonce forwarded to Next.js.
+  const sessionProxy = read('lib/supabase/proxy.ts')
+  assert.ok(sessionProxy.includes('NextResponse.next({ request: { headers: requestHeaders ?? request.headers } })'))
+  assert.ok(!sessionProxy.includes('NextResponse.next({ request })'))
 })
 
 test('request validation happens on server before RPC', () => {

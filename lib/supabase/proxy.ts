@@ -11,7 +11,8 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
         getAll() { return request.cookies.getAll() },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          response = NextResponse.next({ request })
+          // Preserve the request nonce/CSP headers when refreshing session cookies.
+          response = NextResponse.next({ request: { headers: requestHeaders ?? request.headers } })
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
         },
       },
