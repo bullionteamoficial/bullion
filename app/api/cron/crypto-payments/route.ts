@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
+  const secret = process.env.BULLION_CRYPTO_CRON_SECRET
   const header = request.headers.get('authorization') ?? ''
   const supplied = header.startsWith('Bearer ') ? header.slice(7) : ''
   if (!secret || !supplied || Buffer.byteLength(secret)!==Buffer.byteLength(supplied) ||
