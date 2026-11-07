@@ -13,6 +13,7 @@ export function SelectionSummary({ selection, showNote = true }: { selection: Se
   const q = quoteSelection(selection)
   const networks = sortNetworks(selection.networks)
   const powers = sortPowers(selection.powers)
+  const canPayDirectly = !q.pending && !selection.welcome
 
   return (
     <dl className="space-y-4 text-sm">
@@ -70,7 +71,7 @@ export function SelectionSummary({ selection, showNote = true }: { selection: Se
         <div className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
           {q.welcomeApplied && <p>{p.renewalNote}</p>}
           {q.pending && <p>{p.pendingNote}</p>}
-          <p>{p.finalNote}</p>
+          {canPayDirectly ? <p>{p.finalNote}</p> : <p>{lang === 'es' ? 'Esta selección requiere confirmación de un asesor antes de pagar.' : 'This selection requires confirmation from an advisor before payment.'}</p>}
         </div>
       )}
     </dl>
