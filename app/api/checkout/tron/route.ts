@@ -42,6 +42,10 @@ export async function POST(request:Request){
  if(walletError||methodError||!enabledMethod||!wallets?.[0]||!tronHex(wallets[0].address))
   return unavailable()
  try{await assertTronProviderReady(wallets[0].address)}catch{return unavailable()}
+ // Recycle expired orders without waiting for the next cron cycle.
+ // A 72-hour protection window on receivers still applies.
+ const {error:expirationError}=await admin.rpc('checkout_expire_tron_orders')
+ if(expirationError)return unavailable()
  const {data:order,error}=await admin.rpc('checkout_create_tron_order',{
   p_user_id:user.id,p_networks:networks,p_powers:powers,
   p_amount:quote.initialPrice,p_renewal:quote.renewalPrice,
