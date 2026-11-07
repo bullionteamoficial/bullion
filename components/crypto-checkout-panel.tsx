@@ -120,6 +120,7 @@ export function CryptoCheckoutPanel() {
       ) : (
         <div className="mt-5 space-y-4">
           <p className="text-sm font-semibold text-gold">{order.status==='activated'?c.activated:expired?c.expired:c.waiting}</p>
+          <div className="text-xs text-muted-foreground">{order.networks.join(' · ')} · Power x1{order.powers.length?' + '+order.powers.map(p=>'x'+p).join(' + '):''}</div>
           <div className="rounded-xl border border-white/10 bg-black/20 p-4">
             <div className="flex justify-between gap-3 text-sm"><span>{c.amount}</span><strong>{order.amount} USDT</strong></div>
             <p className="mt-2 text-xs text-muted-foreground">{c.network}: BNB Smart Chain (BEP20)</p>
@@ -136,10 +137,10 @@ export function CryptoCheckoutPanel() {
               </div>
             ):null}
           </div>
-          <button type="button" onClick={()=>void refresh()}
-            className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm">
-            {c.refresh}
-          </button>
+          {expired && order.status!=='activated'
+            ? <button type="button" onClick={()=>{setOrder(null);setCopied(false)}} className="btn-ghost inline-flex min-h-11 items-center rounded-full px-5 text-sm">{lang==='es'?'Crear otra orden':'Create another order'}</button>
+            : <button type="button" onClick={()=>void refresh()}
+              className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm">{c.refresh}</button>}
           {order.status==='activated' ? <a href="/dashboard" className="btn-gold inline-flex min-h-11 items-center rounded-full px-5 text-sm">Dashboard</a>:null}
         </div>
       )}
