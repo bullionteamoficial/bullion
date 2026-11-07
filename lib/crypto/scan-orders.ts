@@ -6,7 +6,7 @@ import { ERC20_TRANSFER_TOPIC, tokenUnits, verifyBep20Transfer, type TxReceipt }
 type TransferEvent = { transactionHash: string; logIndex: string; blockNumber: string }
 type Pending = {
   id: string; receive_address_id: string; amount_usdt: number | string;
-  start_block: number; scan_cursor: number | null; expires_at: string;
+  start_block: number; scan_cursor: number | null; expires_at: string; created_at: string; status: string;
 }
 const blockHex = (value:bigint)=>'0x'+value.toString(16)
 const recipientTopic = (address:string)=>'0x'+'0'.repeat(24)+address.slice(2).toLowerCase()
@@ -20,8 +20,8 @@ export async function scanCryptoOrders() {
   if (head < BigInt(PAYMENT_CONFIRMATIONS)) return { enabled:true, checked:0, settled:0 }
   const finalizedHead = head - BigInt(PAYMENT_CONFIRMATIONS - 1)
   const {data:orders,error} = await admin.from('crypto_checkout_orders')
-    .select('id,receive_address_id,amount_usdt,start_block,scan_cursor,expires_at')
-    .eq('status','awaiting_payment').gte('expires_at',new Date().toISOString())
+    .select('id,receive_address_id,amount_usdt,start_block,scan_cursor,expires_at,created_at,status')
+    .in('status',['awaiting_payment','expired']).gte('expires_at',new Date(Date.now()-24*60*60*1000).toISOString())
     .order('created_at',{ascending:true}).limit(5)
   if (error) throw Error('Unable to load pending checkout orders')
   let checked=0,settled=0
@@ -54,17 +54,30 @@ export async function scanCryptoOrders() {
         minConfirmations:PAYMENT_CONFIRMATIONS,
       })
       if (!verified.ok || verified.logIndex !== Number(BigInt(event.logIndex)) || verified.blockNumber < BigInt(order.start_block)) continue
+      const block=await rpc<{timestamp:string}|null>('eth_getBlockByNumber',[receipt?.blockNumber,false])
+      if (!block?.timestamp) throw Error('Missing blockchain timestamp')
+      const blockTime = new Date(Number(BigInt(block.timestamp))*1000)
+      if (Number.isNaN(blockTime.getTime())) throw Error('Invalid blockchain timestamp')
+      if (blockTime.getTime() < Date.parse(order.created_at) ||
+          blockTime.getTime() > Date.parse(order.expires_at)) {
+        const {error:reviewError}=await admin.from('crypto_checkout_orders')
+          .update({status:'review',tx_hash:event.transactionHash.toLowerCase()})
+          .eq('id',order.id).in('status',['awaiting_payment','expired'])
+        if (reviewError) throw Error('Unable to record late crypto payment for review')
+        paid=true
+        break
+      }
       const {error:settleError} = await admin.rpc('checkout_settle_verified_bep20',{
         p_order_id:order.id,p_tx_hash:event.transactionHash,
         p_log_index:verified.logIndex,p_block_number:Number(verified.blockNumber),
-        p_amount_raw:verified.amountRaw.toString(),
+        p_amount_raw:verified.amountRaw.toString(),p_block_time:blockTime.toISOString(),
       })
       if (settleError) {
         // The order stays pending for manual investigation. Never consume the event silently.
         console.error('BULLION crypto settlement needs review',{orderId:order.id,code:settleError.code})
         const {error:reviewError}=await admin.from('crypto_checkout_orders')
           .update({status:'review',tx_hash:event.transactionHash.toLowerCase()})
-          .eq('id',order.id).eq('status','awaiting_payment')
+          .eq('id',order.id).in('status',['awaiting_payment','expired'])
         if (reviewError) throw Error('Unable to flag crypto order for review')
         paid=true // Do not advance the cursor or reissue the address.
         break
@@ -76,7 +89,7 @@ export async function scanCryptoOrders() {
     if (!paid) {
       const {error:updateError}=await admin.from('crypto_checkout_orders')
         .update({scan_cursor:Number(end+1n)})
-        .eq('id',order.id).eq('status','awaiting_payment')
+        .eq('id',order.id).in('status',['awaiting_payment','expired'])
       if (updateError) throw Error('Unable to advance crypto scanning cursor')
     }
   }
