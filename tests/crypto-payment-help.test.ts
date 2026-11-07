@@ -35,3 +35,10 @@ test('checkout network contract and server payment validation remain unchanged',
  assert.match(checkout,/checkout_create_bep20_order/)
  assert.match(server,/BULLION_CRYPTO_CHECKOUT_ENABLED/)
 })
+
+test('complete beginner guide explains exchange checkout, self-custody wallet, fees and exact payment terms',()=>{
+ const guide=read('components/crypto-payment-guide.tsx')
+ for (const phrase of ['Nunca compraste criptomonedas','Opción A · Comprar y enviar desde un exchange','Opción B · Ya tenés USDT en tu billetera','Cómo leer tu orden de BULLION','Comisión de retiro','monto neto','BNB Smart Chain']) {
+  assert.ok(guide.includes(phrase), 'Missing beginner topic: ' + phrase)
+ }
+})
