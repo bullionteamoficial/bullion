@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { timingSafeEqual } from 'node:crypto'
 import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { sendAccountWelcomeEmails } from '@/lib/account-welcome'
 import { runPendingRequestFollowups } from '@/lib/request-followups'
@@ -9,8 +10,18 @@ export const dynamic = 'force-dynamic'
 const DAY = 86_400_000
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== 'Bearer ' + secret) {
+  const header = request.headers.get('authorization') ?? ''
+  const supplied = header.startsWith('Bearer ') ? header.slice(7) : ''
+  const hasSecret = (secret: string | undefined) => Boolean(
+    secret && supplied && Buffer.byteLength(secret) === Buffer.byteLength(supplied) &&
+    timingSafeEqual(Buffer.from(secret), Buffer.from(supplied))
+  )
+  // Existing commercial cron secret authorizes scheduled delivery.
+  // The separately stored crypto cron secret authorizes ONLY ?dry_run=1,
+  // allowing a safe, read-only production test from Supabase Vault.
+  const isCommercialCron = hasSecret(process.env.CRON_SECRET)
+  const isReadOnly = new URL(request.url).searchParams.get('dry_run') === '1'
+  if (!isCommercialCron && !(isReadOnly && hasSecret(process.env.BULLION_CRYPTO_CRON_SECRET))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const supabase = getOutreachAdminClient()
