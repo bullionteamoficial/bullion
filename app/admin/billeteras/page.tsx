@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 import { getBullionWalletSummary } from '@/lib/crypto/wallet-balances'
+import { getAdminCryptoOrders } from '@/lib/crypto/admin-orders'
 import { requireAdmin } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +15,7 @@ function formatBalance(value:string|null, precision=6) {
 
 export default async function AdminWalletsPage() {
   await requireAdmin()
-  const summary = await getBullionWalletSummary()
+  const [summary, activity] = await Promise.all([getBullionWalletSummary(),getAdminCryptoOrders()])
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -65,7 +66,44 @@ export default async function AdminWalletsPage() {
           </article>
         ))}
       </div>
-      <p className="mt-6 text-sm text-muted-foreground">Las tres direcciones están registradas para monitoreo. Recibir fondos y activar pagos en producción requiere una validación adicional y un checkout habilitado.</p>
+      <section className="card-premium mt-7 rounded-2xl p-5 sm:p-7" aria-labelledby="crypto-orders-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="eyebrow">Control comercial · BEP20</p>
+            <h2 id="crypto-orders-title" className="mt-2 font-display text-xl font-bold">Últimas órdenes de pago</h2>
+          </div>
+          <span className="text-xs text-muted-foreground">Hasta 30 órdenes recientes</span>
+        </div>
+        {!activity.configured
+          ? <p className="mt-5 text-sm text-muted-foreground">Historial pendiente de configuración en el entorno actual.</p>
+          : activity.orders.length === 0
+            ? <p className="mt-5 text-sm text-muted-foreground">Todavía no hay órdenes cripto registradas.</p>
+            : <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left text-sm">
+                  <thead><tr className="border-b border-white/10 text-xs text-muted-foreground">
+                    <th className="px-2 py-3 font-medium">Fecha</th>
+                    <th className="px-2 py-3 font-medium">Cliente</th>
+                    <th className="px-2 py-3 font-medium">Billetera</th>
+                    <th className="px-2 py-3 font-medium">USDT</th>
+                    <th className="px-2 py-3 font-medium">Estado</th>
+                    <th className="px-2 py-3 font-medium">Transferencia</th>
+                  </tr></thead>
+                  <tbody>{activity.orders.map(order=>(
+                    <tr key={order.id} className="border-b border-white/[0.07]">
+                      <td className="px-2 py-3 text-xs text-muted-foreground">{new Date(order.created_at).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'})}</td>
+                      <td className="px-2 py-3"><Link className="text-gold hover:underline" href={'/admin/clients/'+order.user_id}>Ver cliente</Link></td>
+                      <td className="px-2 py-3">{order.receive_address_id ? activity.labels[order.receive_address_id] ?? '—' : '—'}</td>
+                      <td className="px-2 py-3 font-medium">{order.amount_usdt}</td>
+                      <td className="px-2 py-3"><span className={order.status==='activated'?'text-emerald-300':order.status==='review'?'text-amber-300':'text-muted-foreground'}>{order.status==='activated'?'Licencia activada':order.status==='awaiting_payment'?'Esperando pago':order.status==='review'?'Revisión necesaria':order.status==='expired'?'Vencida':order.status}</span></td>
+                      <td className="px-2 py-3">{order.tx_hash
+                        ? <a href={'https://bscscan.com/tx/'+order.tx_hash} target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">BscScan</a>
+                        : '—'}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>}
+      </section>
+      <p className="mt-6 text-sm text-muted-foreground">Los saldos muestran fondos existentes en cadena y no sustituyen al registro de ventas. Las billeteras permanecen bloqueadas para cobros hasta que el circuito esté validado.</p>
     </>
   )
 }
