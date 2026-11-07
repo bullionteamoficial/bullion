@@ -83,7 +83,12 @@ DECLARE
     'admin_get_demo_recording_mode','admin_set_demo_recording_mode','get_my_demo_recording_mode',
     'admin_get_sales_leads','admin_set_sales_lead','admin_sales_opportunities',
     'get_my_contact_prefs','set_my_contact_prefs',
-    'admin_get_lead_contacts','admin_log_lead_contact'
+    'admin_get_lead_contacts','admin_log_lead_contact',
+    -- Commercial RPCs reviewed and permission-guarded inside their functions.
+    'admin_client_payments','admin_commercial_funnel','admin_get_request',
+    'admin_list_commercial_requests','admin_record_renewal',
+    'admin_review_request_commercial','admin_set_welcome_eligibility',
+    'record_request_notification','request_plan_access_commercial'
   ];
 BEGIN
   SELECT string_agg(DISTINCT p.proname,', ') INTO v_name
