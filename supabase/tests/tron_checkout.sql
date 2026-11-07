@@ -91,7 +91,7 @@ SELECT o.id second_order,o.receiver_id second_receiver FROM public.checkout_crea
  ARRAY['ETH'],ARRAY[]::integer[],49,99,'test-welcome-v2-welcome') o
 \gset
 SELECT set_config('bullion.tron_second_receiver',:'second_receiver',true);
-DO $
+DO $$
 BEGIN
  IF current_setting('bullion.tron_second_receiver')::uuid = current_setting('bullion.tron_receiver')::uuid
  THEN RAISE EXCEPTION 'Another order reused a busy TRON receiver';END IF;
