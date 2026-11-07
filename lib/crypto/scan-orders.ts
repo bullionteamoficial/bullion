@@ -21,7 +21,7 @@ export async function scanCryptoOrders() {
   const finalizedHead = head - BigInt(PAYMENT_CONFIRMATIONS - 1)
   const {data:orders,error} = await admin.from('crypto_checkout_orders')
     .select('id,receive_address_id,amount_usdt,start_block,scan_cursor,expires_at,created_at,status')
-    .in('status',['awaiting_payment','expired']).gte('expires_at',new Date(Date.now()-24*60*60*1000).toISOString())
+    .in('status',['awaiting_payment','expired']).gte('expires_at',new Date(Date.now()-72*60*60*1000).toISOString())
     .order('created_at',{ascending:true}).limit(5)
   if (error) throw Error('Unable to load pending checkout orders')
   let checked=0,settled=0
@@ -68,7 +68,7 @@ export async function scanCryptoOrders() {
         paid=true
         break
       }
-      const {error:settleError} = await admin.rpc('checkout_settle_verified_bep20',{
+      const {data:settledNow,error:settleError} = await admin.rpc('checkout_settle_verified_bep20',{
         p_order_id:order.id,p_tx_hash:event.transactionHash,
         p_log_index:verified.logIndex,p_block_number:Number(verified.blockNumber),
         p_amount_raw:verified.amountRaw.toString(),p_block_time:blockTime.toISOString(),
@@ -83,7 +83,7 @@ export async function scanCryptoOrders() {
         paid=true // Do not advance the cursor or reissue the address.
         break
       }
-      settled++
+      if (settledNow === true) settled++
       paid=true
       break
     }
