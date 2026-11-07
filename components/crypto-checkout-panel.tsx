@@ -5,6 +5,7 @@ import { ArrowRight, Check, CheckCircle2, Clock3, Copy, ExternalLink, HelpCircle
 import { useSelection, quoteSelection } from '@/lib/selection'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { useLanguage } from '@/components/language-provider'
+import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 
 type Order = {
   id:string; networks:string[]; powers:number[]; amount:number|string; basePrice:number|string|null;
@@ -176,6 +177,8 @@ export function CryptoCheckoutPanel() {
           {order.status === 'activated' && <a href="/dashboard" className="btn-gold inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold">{lang === 'es' ? 'Ir a mi dashboard' : 'Go to dashboard'}<ArrowRight className="size-4" aria-hidden="true" /></a>}
         </div>
       )}
+
+      <div className="mt-6"><CryptoPaymentHelp location="checkout" compact /></div>
 
       <details className="group mt-7 rounded-xl border border-white/10 bg-white/[0.018] p-4 transition hover:border-gold/25">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground"><HelpCircle className="size-4 text-gold" aria-hidden="true" />{c.guide}</summary>

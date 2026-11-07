@@ -6,6 +6,7 @@ import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
 import { pricingCopy } from '@/lib/pricing-copy'
 import { Container } from '@/components/section-heading'
+import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 
 export function FinalCta({ location = 'final' }: { location?: string }) {
   const { t, lang } = useLanguage()
@@ -23,6 +24,7 @@ export function FinalCta({ location = 'final' }: { location?: string }) {
           </CtaLink>
           <CtaLink href="/how-it-works" event="cta_how_it_works" location={location} variant="ghost">{lang === 'es' ? 'Cómo funciona' : 'How it works'}</CtaLink>
         </div>
+        <div className="mx-auto mt-7 max-w-2xl text-left"><CryptoPaymentHelp location={location} compact /></div>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
           <WhatsAppButton location={location} />
           <TelegramButton location={location} />

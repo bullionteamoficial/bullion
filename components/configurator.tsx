@@ -11,6 +11,7 @@ import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
 import { SelectionSummary } from '@/components/selection-summary'
 import { WelcomeOffer } from '@/components/welcome-offer'
+import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
 import { hasSelection, quoteSelection, useSelection } from '@/lib/selection'
 
@@ -232,6 +233,8 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                     : (lang === 'es' ? 'Sin cargo por registrarte. Recibirás el importe exacto y la dirección al crear la orden.' : 'Registration is free. The exact amount and payment address appear when you create an order.')}
                 </p>
               </div>
+
+              <div className="mt-4"><CryptoPaymentHelp location="configurator" compact /></div>
 
               <div className="mt-5 flex flex-col gap-3">
                 {readyToPay ? (
