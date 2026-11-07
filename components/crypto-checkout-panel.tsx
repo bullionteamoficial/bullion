@@ -7,7 +7,7 @@ import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { useLanguage } from '@/components/language-provider'
 
 type Order = {
-  id:string; networks:string[]; powers:number[]; amount:number|string;
+  id:string; networks:string[]; powers:number[]; amount:number|string; basePrice:number|string|null;
   renewal:number|string; chainId:number; status:string; address:string|null;
   txHash:string|null; expiresAt:string
 }
@@ -21,6 +21,8 @@ const HELP = {
     noSelection:'Elegí tu Network y Power antes de continuar.',
     manual:'Esta configuración necesita cotización o revisión de la promoción Welcome. Contactá a un asesor.',
     waiting:'Esperando confirmación de la blockchain', activated:'¡Pago confirmado! Tu licencia está activa.',
+    review:'La transferencia requiere revisión. No envíes otro pago; escribinos por soporte.',
+    copyAmount:'Copiar importe',
     expired:'La orden venció. No envíes fondos a esta dirección; pedí asistencia.',
     error:'No pudimos abrir el pago. Puede que no haya direcciones disponibles; consultá con soporte.',
     guide:'¿Nunca pagaste con cripto?', guide1:'Abrí tu billetera o exchange (por ejemplo Binance).',
@@ -41,6 +43,8 @@ const HELP = {
     noSelection:'Select your Network and Power to continue.',
     manual:'This configuration needs a quote or Welcome approval. Please contact support.',
     waiting:'Waiting for blockchain confirmation', activated:'Payment confirmed! Your license is active.',
+    review:'This transfer needs review. Do not pay again; contact support.',
+    copyAmount:'Copy amount',
     expired:'The order expired. Do not send funds to this address; ask for support.',
     error:'Unable to create checkout. There may be no addresses available. Contact support.',
     guide:'New to crypto payments?', guide1:'Open your wallet or exchange (for example Binance).',
@@ -105,7 +109,7 @@ export function CryptoCheckoutPanel() {
         <div className="flex justify-between gap-4 text-sm"><span>{order ? order.networks.join(' · ') : networks.length ? networks.join(' · ') : 'Network'}</span><span>Power x1{(order ? order.powers : powers).length?' + '+(order ? order.powers : powers).map(p=>'x'+p).join(' + '):''}</span></div>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
           <span className="text-sm text-muted-foreground">{c.first}</span>
-          <span className="font-display text-2xl font-bold text-gold">{q.pending?'—':'USD '+q.firstMonth}</span>
+          <span className="font-display text-2xl font-bold text-gold">{order?.basePrice != null ? 'USD '+order.basePrice : q.pending?'—':'USD '+q.firstMonth}</span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{c.renewal}: USD {order ? order.renewal : q.renewal}</p>
       </div>
@@ -121,10 +125,11 @@ export function CryptoCheckoutPanel() {
         </>
       ) : (
         <div className="mt-5 space-y-4">
-          <p className="text-sm font-semibold text-gold">{order.status==='activated'?c.activated:expired?c.expired:c.waiting}</p>
+          <p className="text-sm font-semibold text-gold">{order.status==='activated'?c.activated:order.status==='review'?c.review:expired?c.expired:c.waiting}</p>
           <div className="text-xs text-muted-foreground">{order.networks.join(' · ')} · Power x1{order.powers.length?' + '+order.powers.map(p=>'x'+p).join(' + '):''}</div>
           <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-            <div className="flex justify-between gap-3 text-sm"><span>{c.amount}</span><strong>{order.amount} USDT</strong></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span>{c.amount}</span><strong className="text-lg text-gold">{order.amount} USDT</strong></div>
+            {canPay && !expired ? <button type="button" onClick={()=>void navigator.clipboard?.writeText(String(order.amount))} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 px-3 text-xs text-foreground"><Copy className="size-3.5"/>{c.copyAmount}</button>:null}
             <p className="mt-2 text-xs text-muted-foreground">{c.quoteNote}</p>
             <p className="mt-2 text-xs text-muted-foreground">{c.network}: BNB Smart Chain (BEP20)</p>
             {canPay && !expired ? (
@@ -144,6 +149,8 @@ export function CryptoCheckoutPanel() {
             ? <button type="button" onClick={()=>{setOrder(null);setCopied(false)}} className="btn-ghost inline-flex min-h-11 items-center rounded-full px-5 text-sm">{lang==='es'?'Crear otra orden':'Create another order'}</button>
             : <button type="button" onClick={()=>void refresh()}
               className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm">{c.refresh}</button>}
+          {order.txHash && /^0x[a-fA-F0-9]{64}$/.test(order.txHash) ?
+            <a href={'https://bscscan.com/tx/'+order.txHash} target="_blank" rel="noopener noreferrer" className="text-sm text-gold underline underline-offset-4">{lang==='es'?'Ver transferencia en BscScan':'View transfer on BscScan'}</a>:null}
           {order.status==='activated' ? <a href="/dashboard" className="btn-gold inline-flex min-h-11 items-center rounded-full px-5 text-sm">Dashboard</a>:null}
         </div>
       )}
