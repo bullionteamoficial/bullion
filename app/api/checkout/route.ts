@@ -76,7 +76,7 @@ export async function GET() {
   const admin = getOutreachAdminClient()
   if (!admin) return disabled()
   const { data: order, error } = await admin.from('crypto_checkout_orders')
-    .select('id,receive_address_id,networks,powers,amount_usdt,renewal_usd,chain_id,status,tx_hash,created_at,expires_at')
+    .select('id,receive_address_id,networks,powers,amount_usdt,base_price_usd,renewal_usd,chain_id,status,tx_hash,created_at,expires_at')
     .eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
   if (error) return disabled()
   if (!order) return NextResponse.json({order:null})
@@ -89,6 +89,7 @@ export async function GET() {
   }
   return NextResponse.json({order:{
     id:order.id,networks:order.networks,powers:order.powers,amount:order.amount_usdt,
+    basePrice:order.base_price_usd,
     renewal:order.renewal_usd,chainId:order.chain_id,
     status:expired && order.status==='awaiting_payment'?'expired':order.status,
     txHash:order.tx_hash,expiresAt:order.expires_at,address,
