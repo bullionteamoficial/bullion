@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { scanCryptoOrders } from '@/lib/crypto/scan-orders'
 import { scanTronOrders } from '@/lib/crypto/scan-tron-orders'
-import { probeTronRealTransfer } from '@/lib/crypto/tron-server'
+import { probeTronRealTransfer, isTronReceiverActivated } from '@/lib/crypto/tron-server'
+import { getOutreachAdminClient } from '@/lib/outreach-server'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
@@ -37,6 +38,21 @@ export async function GET(request: Request) {
         tronCanary:{verified:false,reason:'provider_or_indexer_error'}},
         {status:503,headers:{'Cache-Control':'no-store'}})
     }
+  }
+  // One-off private read-only check for the three operator receiving accounts.
+  if(new URL(request.url).searchParams.get('tron_wallets')==='1'){
+    const admin=getOutreachAdminClient()
+    if(!admin)return NextResponse.json({error:'service_unavailable'},{status:503})
+    const {data:wallets,error}=await admin.from('crypto_payment_receivers_v2')
+      .select('address,label').eq('payment_method_id','usdt-trc20').order('label')
+    if(error||!wallets?.length)return NextResponse.json({error:'wallets_unavailable'},{status:503})
+    const results=await Promise.allSettled(wallets.map(async w=>({
+      label:w.label,
+      activated:await isTronReceiverActivated(w.address)
+    })))
+    return NextResponse.json({tronWallets:results.map((r,i)=>r.status==='fulfilled'
+      ? r.value : {label:wallets[i].label,activated:null})},
+      {headers:{'Cache-Control':'no-store'}})
   }
   return NextResponse.json({...bep20.value,tron:tron.value},
     {headers:{'Cache-Control':'no-store'}})
