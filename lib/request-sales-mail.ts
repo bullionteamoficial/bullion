@@ -24,8 +24,10 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
       .select('user_id').eq('user_id', req.user_id).maybeSingle()
     if (optError || optedOut) return 'skipped'
   }
-  const { data: existing } = await db.from('commercial_request_email_delivery')
+  const { data: existing, error: existingError } = await db.from('commercial_request_email_delivery')
     .select('sent_at').eq('request_id', req.id).eq('stage', stage).maybeSingle()
+  // A failed tracking lookup must never authorize a duplicate email.
+  if (existingError) return 'failed'
   if (existing) return 'duplicate'
   if (stage === 'manual') {
     // The old admin button must not send again if an automatic confirmation
@@ -35,6 +37,11 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     if (priorError) return 'failed'
     if (previous?.length) return 'duplicate'
   }
+
+  // Check unsubscribe support before reserving a unique delivery stage.
+  // Otherwise a missing signing key leaves a permanent unsent reservation.
+  const unsubscribeSig = isReminder ? getUnsubscribeSignature(req.user_id) : null
+  if (isReminder && !unsubscribeSig) return 'failed'
 
   // Reserve this request/stage so repeated actions and cron runs do not double-send.
   const { error: reserveError } = await db.from('commercial_request_email_delivery')
@@ -58,8 +65,6 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     '\n\nPara avanzar, respondé directamente a este email con tus dudas o confirmación. Un integrante del equipo te ayudará a completar la compra.\n' +
     'También podés revisar tu solicitud en ' + SITE_URL + '/dashboard\n\n' +
     'Si ya concretaste el pago o no querés continuar, respondé a este correo para actualizar el estado.\n\nBULLION | Equipo comercial'
-  const unsubscribeSig = isReminder ? getUnsubscribeSignature(req.user_id) : null
-  if (isReminder && !unsubscribeSig) return 'failed'
   const unsubscribeUrl = unsubscribeSig
     ? SITE_URL + '/api/outreach/unsubscribe?u=' + encodeURIComponent(req.user_id) + '&s=' + unsubscribeSig
     : undefined
