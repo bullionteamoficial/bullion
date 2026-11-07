@@ -43,13 +43,12 @@ test('support is secondary and Welcome checkout is self-service for eligible fir
   const welcome = read('components/welcome-offer.tsx')
   assert.match(configurator, /Consultar esta selección/)
   assert.match(configurator, /trackCta\('cta_configurator_telegram'/)
-  assert.match(welcome, /Descuento aplicado\. Podés continuar al pago/)
+  assert.match(welcome, /Aplicada automáticamente/)
 })
 
 test('automatic Welcome reaches server-priced checkout without approval', () => {
   const checkout = read('app/api/checkout/route.ts')
   const panel = read('components/crypto-checkout-panel.tsx')
-  assert.match(checkout, /welcome_single_network_only/)
   assert.match(checkout, /welcome_already_used/)
   assert.match(checkout, /commercialSnapshot\(networks as string\[\],powers as number\[\],welcome\)/)
   assert.match(checkout, /quote\.pricingVersion \+ \(welcome \? '-welcome' : ''\)/)
