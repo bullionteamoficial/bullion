@@ -62,6 +62,21 @@ export function CryptoPaymentGuide() {
        <span className="text-muted-foreground">{es ? 'Al pagar BULLION, la red y el importe exactos son los de tu orden, no los del video.' : 'Always follow your BULLION order’s exact network and amount, not the video examples.'}</span>
      </div>
    </section>
+   <section id="pago-trc20" className="mt-7 scroll-mt-28 rounded-2xl border border-gold/20 bg-gold/[0.035] p-4 sm:p-6">
+     <h2 className="font-display text-lg font-semibold text-foreground">{es?'¿Tu orden dice USDT · TRC20?':'Does your order say USDT · TRC20?'}</h2>
+     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{es?'En ese caso, usá únicamente la red TRON (TRC20), no BEP20. El importe exacto y la dirección que empieza por T se muestran dentro de tu orden.':'In that case, use the TRON (TRC20) network only, not BEP20. Your order shows the exact amount and recipient address beginning with T.'}</p>
+     <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-muted-foreground">
+       {(es?[
+         'Comprá o conseguí USDT en un exchange o billetera que permita enviar por TRON/TRC20.',
+         'En la pantalla de retirar USDT, elegí TRON (TRC20), copiá la dirección T... de BULLION y comprobá el importe neto después de comisiones.',
+         'Confirmá el envío y regresá a tu orden; no reenvíes si tarda en llegar. Si tu billetera propia pide TRX para comisiones, asegurate de tener suficiente.',
+       ]:[
+         'Get USDT through a wallet or exchange that supports TRON/TRC20 withdrawals.',
+         'Select TRON (TRC20), copy your BULLION order address beginning with T and confirm the net amount after fees.',
+         'Send once and return to your order; do not send twice if confirmation takes time. Self-custody wallets may require TRX for network fees.',
+       ]).map(x=><li key={x}>{x}</li>)}
+     </ol>
+   </section>
    <details className="mt-8 rounded-2xl border border-white/10 bg-white/[0.015] p-4 sm:p-6">
      <summary className="cursor-pointer text-base font-semibold text-foreground">{es ? '¿Necesitás más detalles? Abrí la guía completa' : 'Need more detail? Open the complete guide'}</summary>
      <div className="mt-5 space-y-4">
