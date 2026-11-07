@@ -52,6 +52,7 @@ export async function scanCryptoOrders() {
         amountRaw:tokenUnits(String(order.amount_usdt),18),
         tokenDecimals:18,
         minConfirmations:PAYMENT_CONFIRMATIONS,
+        expectedLogIndex:Number(BigInt(event.logIndex)),
       })
       if (!verified.ok || verified.logIndex !== Number(BigInt(event.logIndex)) || verified.blockNumber < BigInt(order.start_block)) continue
       const block=await rpc<{timestamp:string}|null>('eth_getBlockByNumber',[receipt?.blockNumber,false])
