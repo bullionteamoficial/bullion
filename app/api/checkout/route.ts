@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
   if (!Array.isArray(input.networks) || input.networks.length < 1 ||
       input.networks.length > 6 || !Array.isArray(input.powers) ||
-      input.powers.length > 4 || input.welcome === true) {
+      input.powers.length > 4 || (input.welcome !== undefined && typeof input.welcome !== 'boolean')) {
     return NextResponse.json({error:'invalid_selection_or_welcome_requires_review'},{status:400})
   }
   const networks = [...new Set(input.networks)]
@@ -40,7 +40,15 @@ export async function POST(request: Request) {
       !powers.every(p=>typeof p==='number' && (POWER_OPTIONS as readonly number[]).includes(p))) {
     return NextResponse.json({error:'invalid_selection'},{status:400})
   }
-  const quote = commercialSnapshot(networks as string[],powers as number[],false)
+  const welcome = input.welcome === true
+  // Welcome is a once-only introductory discount for exactly one Network.
+  if (welcome && networks.length !== 1) {
+    return NextResponse.json({error:'welcome_single_network_only'},{status:400})
+  }
+  const quote = commercialSnapshot(networks as string[],powers as number[],welcome)
+  if (welcome && !quote.welcome) {
+    return NextResponse.json({error:'welcome_not_eligible'},{status:409})
+  }
   if (quote.pricePending || quote.initialPrice === null || quote.renewalPrice === null ||
       quote.initialPrice <= 0) {
     return NextResponse.json({error:'price_requires_assistance'},{status:409})
@@ -51,6 +59,14 @@ export async function POST(request: Request) {
       entitlement.some((row: {access_state?:string})=>row.access_state==='active')) {
     return NextResponse.json({error:'license_status_requires_review'},{status:409})
   }
+  if (welcome) {
+    const {data: priorWelcome, error: welcomeError} = await admin.from('crypto_checkout_orders')
+      .select('id').eq('user_id',user.id).eq('status','activated')
+      .like('pricing_version','%-welcome').limit(1)
+    if (welcomeError || (priorWelcome && priorWelcome.length > 0)) {
+      return NextResponse.json({error:'welcome_already_used'},{status:409})
+    }
+  }
   let startBlock:bigint
   try { startBlock = await assertPaymentRpcReady() } catch { return disabled() }
   const { data: order, error } = await admin.rpc('checkout_create_bep20_order', {
@@ -59,7 +75,7 @@ export async function POST(request: Request) {
     p_powers: powers,
     p_amount: quote.initialPrice,
     p_renewal: quote.renewalPrice,
-    p_pricing_version: quote.pricingVersion,
+    p_pricing_version: quote.pricingVersion + (welcome ? '-welcome' : ''),
     p_start_block: Number(startBlock),
     p_token_contract: checkoutContract(),
   })
