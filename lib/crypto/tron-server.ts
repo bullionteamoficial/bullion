@@ -34,8 +34,10 @@ export async function probeTronMainnet():Promise<{ready:boolean;blockHeight:numb
  )
  const number=result.block_header?.raw_data?.number
  const timestamp=result.block_header?.raw_data?.timestamp
- if(!/^[0-9a-fA-F]{64}$/.test(result.blockID??'')||!Number.isSafeInteger(number)||
-    Number(number)<=0||!Number.isSafeInteger(timestamp)||Math.abs(Date.now()-Number(timestamp))>10*60_000)
+ if(!/^[0-9a-fA-F]{64}$/.test(result.blockID??'')||
+    typeof number!=='number'||!Number.isSafeInteger(number)||number<=0||
+    typeof timestamp!=='number'||!Number.isSafeInteger(timestamp)||
+    Math.abs(Date.now()-timestamp)>10*60_000)
   return {ready:false,blockHeight:null}
  return {ready:true,blockHeight:Number(number)}
 }
