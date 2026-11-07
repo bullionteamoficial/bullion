@@ -123,3 +123,11 @@ test('activation audit reads solidified TRON account state but cannot alter wall
  assert.match(cron,/isTronReceiverActivated\(w\.address\)/)
  assert.match(cron,/timingSafeEqual/)
 })
+
+test('real TRON checkout fails closed if any enabled receiving account is inactive',()=>{
+ const api=readFileSync('app/api/checkout/tron/route.ts','utf8')
+ assert.match(api,/isTronReceiverActivated\(w\.address\)/)
+ assert.match(api,/wallets\.some\(w=>!tronHex\(w\.address\)\)/)
+ assert.match(api,/wallets\.map\(async w=>/)
+ assert.match(api,/throw Error\('TRON receiver inactive'\)/)
+})
