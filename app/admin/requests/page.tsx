@@ -112,10 +112,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               <div>
                 <dt className="eyebrow">Contacto preferido</dt>
                 <dd className="mt-1 break-all text-foreground">
-                  {request.contact_channel === 'email' ? 'Email' : request.contact_channel ?? '—'}
+                  {request.contact_channel === 'email' ? 'Email' : request.contact_channel ?? (request.email ? 'Email (registro anterior)' : '—')}
                   {request.telegram_handle ? ` · ${request.telegram_handle}` : ''}
                   {request.whatsapp_e164 ? ` · ${request.whatsapp_e164}` : ''}
-                  {request.contact_channel === 'email' && request.email ? ` · ${request.email}` : request.contact_valid ? '' : ' · sin dato válido'}
+                  {(request.contact_channel === 'email' || !request.contact_channel) && request.email ? ` · ${request.email}` : request.contact_valid ? '' : ' · sin dato válido'}
                 </dd>
               </div>
               {request.utm_source || request.utm_campaign ? (
