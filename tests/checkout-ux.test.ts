@@ -67,7 +67,7 @@ test('automatic introductory price is applied by selection, never a checkbox', (
   const selection = read('lib/selection.ts')
   const offer = read('components/welcome-offer.tsx')
   const checkout = read('app/api/checkout/route.ts')
-  assert.match(selection, /welcome: !multi && networkCount === 1/)
+  assert.match(selection, /welcome: !multi && selection\.networks\.length === 1/)
   assert.doesNotMatch(offer, /type="checkbox"/)
   assert.match(checkout, /const welcome = networks\.length === 1/)
   assert.match(checkout, /welcome_already_used/)
