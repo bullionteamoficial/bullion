@@ -13,7 +13,7 @@ export function SelectionSummary({ selection, showNote = true }: { selection: Se
   const q = quoteSelection(selection)
   const networks = sortNetworks(selection.networks)
   const powers = sortPowers(selection.powers)
-  const canPayDirectly = !q.pending && (!selection.welcome || (!q.multi && q.networkCount === 1))
+  const canPayDirectly = !q.pending
 
   return (
     <dl className="space-y-4 text-sm">
