@@ -43,3 +43,14 @@ test('token unit parser never rounds floats',()=>{
 test('rejects a different transfer amount to prevent wrong-order attribution',()=>{
   assert.equal(verifyBep20Transfer(receipt,111n,{...expected,amountRaw:amount-1n}).ok,false)
 })
+
+test('settles only the specified indexed transfer even if one tx has multiple identical logs',()=>{
+  const duplicate = {...receipt,logs:[
+    {...receipt.logs[0],logIndex:'0x3'},
+    {...receipt.logs[0],logIndex:'0x7'},
+  ]}
+  const selected = verifyBep20Transfer(duplicate,111n,{...expected,expectedLogIndex:7})
+  assert.deepEqual(selected,{ok:true,logIndex:7,blockNumber:100n,amountRaw:amount})
+  assert.equal(verifyBep20Transfer(duplicate,111n,{...expected,expectedLogIndex:8}).ok,false)
+  assert.equal(verifyBep20Transfer(duplicate,111n,{...expected,expectedLogIndex:-1}).ok,false)
+})
