@@ -53,7 +53,7 @@ export async function scanCryptoOrders() {
         tokenDecimals:18,
         minConfirmations:PAYMENT_CONFIRMATIONS,
       })
-      if (!verified.ok) continue
+      if (!verified.ok || verified.logIndex !== Number(BigInt(event.logIndex)) || verified.blockNumber < BigInt(order.start_block)) continue
       const {error:settleError} = await admin.rpc('checkout_settle_verified_bep20',{
         p_order_id:order.id,p_tx_hash:event.transactionHash,
         p_log_index:verified.logIndex,p_block_number:Number(verified.blockNumber),
