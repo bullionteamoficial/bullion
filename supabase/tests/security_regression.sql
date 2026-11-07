@@ -84,7 +84,7 @@ DECLARE
     'admin_get_sales_leads','admin_set_sales_lead','admin_sales_opportunities',
     'get_my_contact_prefs','set_my_contact_prefs',
     'admin_get_lead_contacts','admin_log_lead_contact',
-    -- Commercial RPCs reviewed and permission-guarded inside their functions.
+    -- Commercial RPCs reviewed: access is checked inside each SECURITY DEFINER function.
     'admin_client_payments','admin_commercial_funnel','admin_get_request',
     'admin_list_commercial_requests','admin_record_renewal',
     'admin_review_request_commercial','admin_set_welcome_eligibility',
@@ -98,6 +98,31 @@ BEGIN
     AND NOT (p.proname = ANY(v_allowed));
   IF v_name IS NOT NULL THEN
     RAISE EXCEPTION 'Unexpected authenticated privileged RPC: %',v_name;
+  END IF;
+END;
+$$;
+
+-- Automatic crypto settlement is service-only. Client roles cannot confirm a payment.
+DO $$
+DECLARE
+  v_fn oid;
+BEGIN
+  FOR v_fn IN
+    SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname IN
+      ('checkout_create_bep20_order','checkout_settle_verified_bep20')
+  LOOP
+    IF has_function_privilege('anon',v_fn,'EXECUTE')
+       OR has_function_privilege('authenticated',v_fn,'EXECUTE') THEN
+      RAISE EXCEPTION 'Crypto settlement RPC exposed to a client role: %',v_fn;
+    END IF;
+    IF NOT has_function_privilege('service_role',v_fn,'EXECUTE') THEN
+      RAISE EXCEPTION 'Crypto settlement RPC inaccessible to trusted service role: %',v_fn;
+    END IF;
+  END LOOP;
+  IF NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='crypto_checkout_orders' AND c.relrowsecurity) THEN
+    RAISE EXCEPTION 'RLS missing on crypto_checkout_orders';
   END IF;
 END;
 $$;
