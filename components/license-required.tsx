@@ -23,12 +23,14 @@ export function LicenseRequired({
   notice,
   contactPrefs,
   cryptoCheckoutEnabled = false,
+  tronAvailable = false,
 }: {
   email?: string
   access?: MyAccess | null
   notice?: string
   contactPrefs?: ContactPrefs | null
   cryptoCheckoutEnabled?: boolean
+  tronAvailable?: boolean
 }) {
   const { lang } = useLanguage()
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
@@ -190,7 +192,7 @@ export function LicenseRequired({
           <h2 className="mb-5 font-display text-2xl font-bold">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? '03 — Comprá tu licencia' : '03 — Buy your license') : c.ready}</h2>
           <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_0.65fr]">
             {cryptoCheckoutEnabled && !pending
-              ? <CryptoCheckoutPanel />
+              ? <CryptoCheckoutPanel tronAvailable={tronAvailable} />
               : <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />}
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>
