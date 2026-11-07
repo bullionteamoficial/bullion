@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Cpu, Network, ShieldCheck } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { pricingCopy } from '@/lib/pricing-copy'
@@ -38,11 +38,11 @@ export function Hero() {
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <CtaLink href="/plans#configurator" event="cta_welcome_offer" location="hero" className="sm:px-8">
-              {offer.startFrom}
+              {lang === 'es' ? 'Comprar licencia' : 'Buy license'}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
-            <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
-              {offer.learnMore}
+            <CtaLink href="/#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
+              {lang === 'es' ? 'Ver demo del dashboard' : 'View dashboard demo'}
             </CtaLink>
           </div>
 
@@ -67,8 +67,26 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative isolate mx-auto flex w-full items-center justify-center lg:-mr-4">
-          <div className="relative aspect-square w-full max-w-[210px] sm:max-w-[500px] lg:max-w-[580px]">
+        <div className="pointer-events-none absolute -right-16 top-16 isolate flex w-[82%] items-center justify-center opacity-35 [mask-image:linear-gradient(to_bottom,#000_55%,transparent_95%)] sm:-right-10 sm:top-14 sm:w-[66%] sm:opacity-45 lg:pointer-events-auto lg:relative lg:right-auto lg:top-auto lg:mx-auto lg:-mr-4 lg:w-full lg:opacity-100 lg:[mask-image:none]">
+          <div className="relative aspect-square w-full max-w-[300px] sm:max-w-[520px] lg:max-w-[610px]">
+            <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-gold/10 bg-[radial-gradient(circle_at_50%_48%,rgba(214,175,98,.17),rgba(214,175,98,.035)_42%,transparent_70%)] shadow-[0_0_100px_rgba(214,175,98,.12)]" />
+            <div aria-hidden="true" className="absolute inset-[3%] rounded-full border border-dashed border-gold/15 [animation:spin_42s_linear_infinite]" />
+            <div aria-hidden="true" className="absolute inset-[17%] rounded-full border border-gold/10 [animation:spin_30s_linear_infinite_reverse]" />
+            {[
+              { Icon: Cpu, position: 'left-[2%] top-[30%]' },
+              { Icon: Network, position: 'right-[1%] top-[24%]' },
+              { Icon: ShieldCheck, position: 'right-[7%] bottom-[22%]' },
+            ].map(({ Icon, position }, index) => (
+              <span key={index} aria-hidden="true" className={`absolute ${position} flex size-9 items-center justify-center rounded-full border border-gold/25 bg-black/75 text-gold shadow-[0_0_24px_rgba(214,175,98,.14)] sm:size-11`}>
+                <Icon className="size-4 sm:size-5" />
+              </span>
+            ))}
+            <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full opacity-45">
+              <g fill="none" stroke="rgb(214 175 98)" strokeOpacity=".28" strokeWidth=".22">
+                <path d="M5 35 L23 35 L32 46 M95 29 L76 29 L68 42 M91 76 L74 76 L65 65" />
+              </g>
+              <g fill="rgb(214 175 98)"><circle cx="5" cy="35" r=".8"/><circle cx="23" cy="35" r=".8"/><circle cx="95" cy="29" r=".8"/><circle cx="76" cy="29" r=".8"/><circle cx="91" cy="76" r=".8"/><circle cx="74" cy="76" r=".8"/></g>
+            </svg>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.26)_0%,rgba(214,175,98,0.10)_42%,transparent_100%)] blur-2xl"
@@ -106,8 +124,8 @@ export function Hero() {
                 width={514}
                 height={713}
                 priority
-                sizes="(min-width: 1024px) 420px, (min-width: 640px) 360px, 250px"
-                className="h-[84%] w-auto select-none [filter:drop-shadow(0_0_26px_rgba(214,175,98,0.16))_drop-shadow(0_26px_34px_rgba(0,0,0,0.55))]"
+                sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, 290px"
+                className="h-[91%] w-auto select-none [filter:drop-shadow(0_0_22px_rgba(255,220,143,0.24))_drop-shadow(0_0_60px_rgba(214,175,98,0.14))_drop-shadow(0_30px_40px_rgba(0,0,0,0.65))]"
               />
             </div>
           </div>

@@ -253,7 +253,7 @@ export function DashboardPreview() {
   const es = t.nav.language === 'Idioma'
 
   return (
-    <section className="section-rule min-w-0 overflow-hidden bg-surface/40 py-12 sm:py-20" aria-labelledby="preview-title">
+    <section id="dashboard-demo" className="section-rule min-w-0 scroll-mt-20 overflow-hidden bg-surface/40 py-12 sm:py-20" aria-labelledby="preview-title">
       <Container className="min-w-0">
         <div className="mx-auto max-w-3xl text-center" id="preview-title"><SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} /></div>
         <ul className="mx-auto mt-6 hidden max-w-3xl grid-cols-3 gap-4 sm:grid">
