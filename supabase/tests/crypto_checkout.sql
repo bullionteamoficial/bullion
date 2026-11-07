@@ -9,15 +9,6 @@ SELECT o.id first_order, o.receive_address_id first_address, o.amount_usdt first
 FROM public.checkout_create_bep20_order(current_setting('bullion.crypto_1')::uuid,ARRAY['BTC'],ARRAY[]::integer[],
   99,99,'test-v1',100,'0x55d398326f99059ff775485246999027b3197955') o
 \gset
-SELECT set_config('bullion.fourth_order', :'fourth_order', true);
-SELECT set_config('bullion.fourth_address', :'fourth_address', true);
-SELECT set_config('bullion.fourth_amount', :'fourth_amount', true);
-SELECT set_config('bullion.third_order', :'third_order', true);
-SELECT set_config('bullion.third_address', :'third_address', true);
-SELECT set_config('bullion.third_amount', :'third_amount', true);
-SELECT set_config('bullion.second_order', :'second_order', true);
-SELECT set_config('bullion.second_address', :'second_address', true);
-SELECT set_config('bullion.second_amount', :'second_amount', true);
 SELECT set_config('bullion.first_order', :'first_order', true);
 SELECT set_config('bullion.first_address', :'first_address', true);
 SELECT set_config('bullion.first_amount', :'first_amount', true);
@@ -35,10 +26,16 @@ SELECT o.id second_order, o.receive_address_id second_address, o.amount_usdt sec
 FROM public.checkout_create_bep20_order(current_setting('bullion.crypto_2')::uuid,ARRAY['ETH'],ARRAY[]::integer[],
   99,99,'test-v1',100,'0x55d398326f99059ff775485246999027b3197955') o
 \gset
+SELECT set_config('bullion.second_order', :'second_order', true);
+SELECT set_config('bullion.second_address', :'second_address', true);
+SELECT set_config('bullion.second_amount', :'second_amount', true);
 SELECT o.id third_order, o.receive_address_id third_address, o.amount_usdt third_amount
 FROM public.checkout_create_bep20_order(current_setting('bullion.crypto_3')::uuid,ARRAY['LTC'],ARRAY[]::integer[],
   99,99,'test-v1',100,'0x55d398326f99059ff775485246999027b3197955') o
 \gset
+SELECT set_config('bullion.third_order', :'third_order', true);
+SELECT set_config('bullion.third_address', :'third_address', true);
+SELECT set_config('bullion.third_amount', :'third_amount', true);
 
 DO $$
 BEGIN
@@ -92,6 +89,9 @@ SELECT o.id fourth_order, o.receive_address_id fourth_address, o.amount_usdt fou
 FROM public.checkout_create_bep20_order(current_setting('bullion.crypto_4')::uuid,ARRAY['BTC'],ARRAY[]::integer[],
   99,99,'test-v1',100,'0x55d398326f99059ff775485246999027b3197955') o
 \gset
+SELECT set_config('bullion.fourth_order', :'fourth_order', true);
+SELECT set_config('bullion.fourth_address', :'fourth_address', true);
+SELECT set_config('bullion.fourth_amount', :'fourth_amount', true);
 DO $$
 BEGIN
   IF current_setting('bullion.fourth_address')::uuid <> current_setting('bullion.first_address')::uuid THEN
