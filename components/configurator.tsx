@@ -37,7 +37,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
   const individualCount = isMulti ? 0 : selection.networks.length
   const hasNetwork = selection.networks.length > 0
   const price = quoteSelection(selection)
-  const needsAdvisor = price.pending || selection.welcome
+  const needsAdvisor = price.pending || (selection.welcome && (price.multi || price.networkCount !== 1))
   const readyToPay = hasNetwork && !needsAdvisor
   const messageInput = { lang, selection: hasNetwork ? selection : null }
   const contactMessage = buildContactMessage(messageInput)
