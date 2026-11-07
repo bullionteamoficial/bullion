@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     p_amount: quote.initialPrice,
     p_renewal: quote.renewalPrice,
     p_pricing_version: quote.pricingVersion,
-    p_start_block: Number(startBlock > 5n ? startBlock - 5n : 0n),
+    p_start_block: Number(startBlock),
     p_token_contract: checkoutContract(),
   })
   if (error || !order) {
