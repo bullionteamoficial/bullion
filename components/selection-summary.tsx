@@ -54,12 +54,12 @@ export function SelectionSummary({ selection, showNote = true }: { selection: Se
       )}
       <div className="space-y-2 border-t border-white/[0.08] pt-4">
         <div className="flex items-end justify-between gap-4">
-          <dt className="text-foreground">{q.pending ? p.knownFirstMonth : p.firstMonth}</dt>
+          <dt className="font-medium text-foreground">{lang === 'es' ? (q.pending ? 'Precio parcial del primer mes' : 'Precio base · primer mes') : (q.pending ? 'Partial first-month price' : 'Base price · first month')}</dt>
           <dd className="font-display text-2xl font-extrabold text-foreground">{money(q.firstMonth, lang)}</dd>
         </div>
-        {(q.welcomeApplied || q.firstMonth !== q.renewal) && (
+        {(q.networkCount > 0) && (
           <div className="flex items-end justify-between gap-4 text-muted-foreground">
-            <dt>{q.pending ? p.knownRenewal : p.renewal}</dt>
+            <dt>{lang === 'es' ? (q.pending ? 'Renovación parcial' : 'Renovación mensual') : (q.pending ? 'Partial renewal' : 'Monthly renewal')}</dt>
             <dd className="font-display text-base font-bold text-foreground/90">
               {money(q.renewal, lang)}
               <span className="text-xs font-medium text-muted-foreground">{p.perMonth}</span>
