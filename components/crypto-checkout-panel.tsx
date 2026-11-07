@@ -17,6 +17,7 @@ const HELP = {
     first:'Primer mes', renewal:'Renovación mensual', network:'Red de pago', buy:'Generar orden de pago',
     loading:'Generando orden…', wallet:'Dirección oficial para esta compra',
     copy:'Copiar dirección', copied:'Copiada', amount:'Importe exacto a recibir',
+    quoteNote:'El monto USDT incluye una referencia de identificación de hasta 0,99 USDT, indicada antes de pagar.',
     noSelection:'Elegí tu Network y Power antes de continuar.',
     manual:'Esta configuración necesita cotización o revisión de la promoción Welcome. Contactá a un asesor.',
     waiting:'Esperando confirmación de la blockchain', activated:'¡Pago confirmado! Tu licencia está activa.',
@@ -36,6 +37,7 @@ const HELP = {
     first:'First month', renewal:'Monthly renewal', network:'Payment network', buy:'Create payment order',
     loading:'Creating order…', wallet:'Official address for this purchase',
     copy:'Copy address', copied:'Copied', amount:'Exact amount to receive',
+    quoteNote:'USDT payment amount includes a clearly shown identifying adjustment up to 0.99 USDT.',
     noSelection:'Select your Network and Power to continue.',
     manual:'This configuration needs a quote or Welcome approval. Please contact support.',
     waiting:'Waiting for blockchain confirmation', activated:'Payment confirmed! Your license is active.',
@@ -103,7 +105,7 @@ export function CryptoCheckoutPanel() {
         <div className="flex justify-between gap-4 text-sm"><span>{order ? order.networks.join(' · ') : networks.length ? networks.join(' · ') : 'Network'}</span><span>Power x1{(order ? order.powers : powers).length?' + '+(order ? order.powers : powers).map(p=>'x'+p).join(' + '):''}</span></div>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
           <span className="text-sm text-muted-foreground">{c.first}</span>
-          <span className="font-display text-2xl font-bold text-gold">{order ? 'USD '+order.amount : q.pending?'—':'USD '+q.firstMonth}</span>
+          <span className="font-display text-2xl font-bold text-gold">{q.pending?'—':'USD '+q.firstMonth}</span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{c.renewal}: USD {order ? order.renewal : q.renewal}</p>
       </div>
@@ -123,6 +125,7 @@ export function CryptoCheckoutPanel() {
           <div className="text-xs text-muted-foreground">{order.networks.join(' · ')} · Power x1{order.powers.length?' + '+order.powers.map(p=>'x'+p).join(' + '):''}</div>
           <div className="rounded-xl border border-white/10 bg-black/20 p-4">
             <div className="flex justify-between gap-3 text-sm"><span>{c.amount}</span><strong>{order.amount} USDT</strong></div>
+            <p className="mt-2 text-xs text-muted-foreground">{c.quoteNote}</p>
             <p className="mt-2 text-xs text-muted-foreground">{c.network}: BNB Smart Chain (BEP20)</p>
             {canPay && !expired ? (
               <div className="mt-4">
