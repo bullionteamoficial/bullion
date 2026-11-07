@@ -15,6 +15,8 @@ export type CtaEvent =
   | 'cta_configurator_telegram'
   | 'cta_license_telegram'
   | 'cta_welcome_offer'
+  | 'cta_buy_license'
+  | 'cta_dashboard'
 
 export function trackCta(event: CtaEvent, location: string) {
   try {
