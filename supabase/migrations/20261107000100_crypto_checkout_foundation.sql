@@ -122,22 +122,28 @@ begin
       where o.user_id=p_user_id and o.created_at>now()-interval '24 hours') >= 3
   then raise exception 'checkout order rate limit' using errcode='54000'; end if;
 
+  -- An expired order is kept under watch for a further 24 hours.
   -- One active order per wallet; wallets can be reused after confirmed settlement.
-  -- An expired or disputed order is NOT automatically recycled: delayed payments
-  -- require investigation before that address is released.
+  -- Stale orders can be retried only after a cooling-off period.
+  -- A new order always uses a fresh, never-reused amount identifier.
+  update public.crypto_checkout_orders
+    set status='expired'
+    where status='awaiting_payment' and expires_at <= now();
+
   select * into v_addr from public.crypto_receive_addresses a
   where a.is_enabled and a.chain_id=56 and
     lower(a.token_contract)=lower(p_token_contract) and
     not exists (
       select 1 from public.crypto_checkout_orders o
-      where o.receive_address_id=a.id and o.status in
-        ('awaiting_payment','detected','confirmed','activating','review','expired')
+      where o.receive_address_id=a.id and
+        (o.status in ('awaiting_payment','detected','confirmed','activating','review')
+         or (o.status='expired' and o.expires_at > now()-interval '72 hours'))
     )
   order by a.last_allocated_at nulls first, a.created_at, a.id
   limit 1 for update skip locked;
   if not found then raise exception 'checkout wallet not configured' using errcode='P0002'; end if;
-  -- Quote-identifying cents. Never reuse the same exact amount on the same
-  -- wallet within a rolling 90-day period, even if a prior order expired.
+  -- Quote-identifying cents. Never reuse an exact amount on the same
+  -- wallet (even for an expired order); ambiguous payments are reviewed.
   -- The customer sees and approves this exact USDT amount before sending.
   v_amount := null;
   for v_suffix in 1..99 loop
@@ -145,7 +151,7 @@ begin
       select 1 from public.crypto_checkout_orders o
       where o.receive_address_id=v_addr.id
         and o.amount_usdt=p_amount+(v_suffix::numeric/100)
-        and o.created_at>now()-interval '90 days'
+        
     ) then
       v_amount := p_amount+(v_suffix::numeric/100);
       exit;
@@ -173,7 +179,7 @@ grant execute on function public.checkout_create_bep20_order(
 -- The trusted RPC is only called AFTER the chain receipt is verified on the server.
 create or replace function public.checkout_settle_verified_bep20(
   p_order_id uuid, p_tx_hash text, p_log_index integer,
-  p_block_number bigint, p_amount_raw numeric
+  p_block_number bigint, p_amount_raw numeric, p_block_time timestamptz
 ) returns boolean
 language plpgsql security definer set search_path = ''
 as $$
@@ -189,8 +195,11 @@ begin
     if lower(v_order.tx_hash)=lower(p_tx_hash) then return false; end if;
     raise exception 'order already settled' using errcode='23505';
   end if;
-  if v_order.status <> 'awaiting_payment' or
-     v_order.expires_at < now() or v_order.receive_address_id is null or
+  if v_order.status not in ('awaiting_payment','expired') or
+     now() > v_order.expires_at + interval '24 hours' or
+     p_block_time is null or p_block_time < v_order.created_at or
+     p_block_time > v_order.expires_at or
+     v_order.receive_address_id is null or
      p_tx_hash !~ '^0x[0-9a-fA-F]{64}$' or
      p_log_index is null or p_log_index < 0 or
      p_block_number is null or p_block_number <= 0 or
@@ -226,6 +235,6 @@ begin
 end;
 $$;
 revoke all on function public.checkout_settle_verified_bep20(
-  uuid,text,integer,bigint,numeric) from public,anon,authenticated;
+  uuid,text,integer,bigint,numeric,timestamptz) from public,anon,authenticated;
 grant execute on function public.checkout_settle_verified_bep20(
-  uuid,text,integer,bigint,numeric) to service_role;
+  uuid,text,integer,bigint,numeric,timestamptz) to service_role;
