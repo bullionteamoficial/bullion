@@ -8,6 +8,9 @@ export const TOKEN_DECIMALS = 18
 export const PAYMENT_CONFIRMATIONS = 12
 export const CHECKOUT_LIMIT = 15
 
+/** Public read-only RPC for wallet balances (not payment detection). */
+export const BALANCE_READ_RPC_URL = process.env.BULLION_BEP20_BALANCE_RPC_URL
+
 export function checkoutEnabled(): boolean {
   return process.env.BULLION_CRYPTO_CHECKOUT_ENABLED === 'true' &&
     (process.env.BULLION_BEP20_TOKEN_CONTRACT ?? '').toLowerCase() === BSC_USDT_CONTRACT &&
@@ -20,8 +23,8 @@ export function checkoutContract(): string {
   return contract.toLowerCase()
 }
 
-export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const url = process.env.BULLION_BEP20_RPC_URL
+export async function rpc<T>(method: string, params: unknown[], explicitUrl?: string): Promise<T> {
+  const url = explicitUrl ?? process.env.BULLION_BEP20_RPC_URL
   if (!url || !url.startsWith('https://')) throw Error('Invalid blockchain RPC configuration')
   const result = await fetch(url, {
     method: 'POST',
@@ -36,8 +39,27 @@ export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   return response.result
 }
 
-export async function assertBscMainnet(): Promise<bigint> {
-  const chain = await rpc<string>('eth_chainId',[])
+export async function assertBscMainnet(explicitUrl?: string): Promise<bigint> {
+  const chain = await rpc<string>('eth_chainId',[],explicitUrl)
   if (BigInt(chain) !== 56n) throw Error('RPC chain mismatch')
-  return BigInt(await rpc<string>('eth_blockNumber',[]))
+  return BigInt(await rpc<string>('eth_blockNumber',[],explicitUrl))
+}
+
+/** Refuse payment creation if the blockchain provider cannot retrieve token logs. */
+export async function assertPaymentRpcReady(): Promise<bigint> {
+  const head = await assertBscMainnet()
+  const contract = checkoutContract()
+  const decimals = await rpc<string>('eth_call',[{to:contract,data:'0x313ce567'},'latest'])
+  if (BigInt(decimals) !== 18n) throw Error('Token decimals mismatch')
+  // The public BNB Chain endpoints intentionally disable eth_getLogs.
+  // A tiny, recipient-filtered block query tests provider capability.
+  const unusedRecipientTopic = '0x' + '0'.repeat(24) + '0'.repeat(39) + '1'
+  const block = '0x' + head.toString(16)
+  const logs = await rpc<unknown[]>('eth_getLogs',[{
+    address:contract,fromBlock:block,toBlock:block,
+    topics:['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+      null,unusedRecipientTopic],
+  }])
+  if (!Array.isArray(logs)) throw Error('Payment RPC does not support eth_getLogs')
+  return head
 }
