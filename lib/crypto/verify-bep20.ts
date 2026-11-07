@@ -67,7 +67,7 @@ export function verifyBep20Transfer(
     try {
       if (!/^0x[0-9a-fA-F]{64}$/.test(log.data)) continue
       const raw = BigInt(log.data)
-      if (raw < expected.amountRaw) continue
+      if (raw !== expected.amountRaw) continue
       const idx = Number(BigInt(log.logIndex))
       if (!Number.isSafeInteger(idx) || idx < 0) continue
       return { ok: true, logIndex: idx, blockNumber: block, amountRaw: raw }
