@@ -4,7 +4,7 @@
 Tener USDT BEP20 y tres direcciones reutilizables bajo control del usuario, con conciliación en cadena y activación de licencia; sin mover los fondos automáticamente y **sin habilitar cobros reales hasta una prueba completa autorizada**.
 
 ## Comprobaciones reales realizadas
-- Los tests de verificación de pagos, TypeScript, build Next.js y tests transaccionales de Supabase estaban pasando antes de esta última revisión.
+- Los tests de verificación de pagos, TypeScript, build Next.js y tests transaccionales de Supabase **pasaron** en las PR #84 y #85.
 - Base PROD: 3 direcciones registradas, **0 habilitadas**, 0 órdenes reales, RPC de liquidación inaccesible para `authenticated`.
 - BULLION DEV: 3 direcciones, todas deshabilitadas; SQL checkout probado con nuevos usuarios descartables.
 - Desde BULLION DEV se invocó directamente el RPC gratuito PublicNode `https://bsc-rpc.publicnode.com` mediante `pg_net`: `eth_chainId=0x38`, `decimals()=18` para contrato fijado y `eth_getLogs` respondieron HTTP 200. Esto NO demuestra SLA ni sustituye pruebas de transferencia.
@@ -19,11 +19,13 @@ Tener USDT BEP20 y tres direcciones reutilizables bajo control del usuario, con 
 5. Panel administrador: prueba read-only del proveedor de pagos y muestra resultado sin exponer credenciales.
 6. `BULLION_CRYPTO_CRON_SECRET` dedicado en Vercel y Supabase Vault; extensiones `pg_cron` y `pg_net` instaladas, sin claves ni frases semilla en el código.
 
-## Configuración de scheduler
-- Objetivo: `GET https://bullionmining.app/api/cron/crypto-payments` con Bearer autenticado.
-- Frecuencia tentativa: cada **2 minutos** vía Supabase Cron + pg_net. `supabase/manual/bep20-payment-scheduler.sql` contiene la configuración de ejemplo con secretos desde Vault.
-- El programador puede activarse sólo con el flag de cobros apagado; los trabajos devuelven `enabled:false`.
-- Antes de activar cobros es imprescindible confirmar que los trabajos cumplen horario y responden con HTTP 200, monitorear errores y reintentos. En un plan gratuito un servicio externo puede limitar consultas; revisar disponibilidad y considerar un RPC con SLA si aumenta el volumen.
+## Programador automático — INSTALADO y COMPROBADO
+- Cron de Supabase activo: `bullion-bep20-payment-scan` en frecuencia **cada 2 minutos**; `pg_cron` + `pg_net`.
+- Endpoint autenticado: `GET https://bullionmining.app/api/cron/crypto-payments`. Se usa un secreto exclusivamente cripto, cifrado en Supabase Vault y como variable sensible de Vercel; no se copia a GitHub.
+- Evidencia de 2026-11-07: **4 ejecuciones programadas exitosas, 0 fallidas** y respuestas HTTP 200 con `{"enabled":false,"checked":0,"settled":0}`.
+- Checkout mantiene `BULLION_CRYPTO_CHECKOUT_ENABLED=false` y las tres billeteras `is_enabled=false`; ejecutar el cron no acepta ni procesa compras.
+- PublicNode respondió a `eth_chainId`, `eth_call` (18 decimales) y `eth_getLogs` tanto desde BULLION DEV como desde producción. El plan gratuito puede limitar consultas; medir errores, latencia y caídas antes de habilitar cobros y pasar a un RPC con SLA si fuera necesario.
+- Detener monitor: `select cron.unschedule('bullion-bep20-payment-scan');` en Supabase por operador autorizado.
 
 ## ÚLTIMA comprobación pendiente ANTES de habilitar cobros
 Una compra controlada y autorizada con una cuenta de prueba y cantidad pequeña en mainnet, verificando:
