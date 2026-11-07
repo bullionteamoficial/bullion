@@ -21,6 +21,9 @@ export function FinalCta({ location = 'final' }: { location?: string }) {
           <CtaLink href="/plans#configurator" event="cta_buy_license" location={location} className="max-w-full text-center">
             {buyLabel}
           </CtaLink>
+          <CtaLink href="/how-it-works" event="cta_how_it_works" location={location} variant="ghost">{lang === 'es' ? 'Cómo funciona' : 'How it works'}</CtaLink>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
           <WhatsAppButton location={location} />
           <TelegramButton location={location} />
         </div>
