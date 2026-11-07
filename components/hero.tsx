@@ -41,8 +41,8 @@ export function Hero() {
               {offer.buyLicense}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
-            <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
-              {lang === 'es' ? 'Ver cómo funciona' : 'How it works'}
+            <CtaLink href="/how-it-works#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
+              {lang === 'es' ? 'Ver demo del dashboard' : 'See dashboard demo'}
             </CtaLink>
           </div>
 
