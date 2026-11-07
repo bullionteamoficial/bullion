@@ -105,6 +105,15 @@ begin
     update public.crypto_checkout_orders set status='expired' where id=v_order.id;
   end if;
 
+  if exists (
+    select 1 from public.licenses l
+    where l.user_id=p_user_id and l.status='active'
+      and (l.expires_at is null or l.expires_at>now())
+  ) then raise exception 'active license cannot create first-month order' using errcode='23505'; end if;
+  if (select count(*) from public.crypto_checkout_orders o
+      where o.user_id=p_user_id and o.created_at>now()-interval '24 hours') >= 3
+  then raise exception 'checkout order rate limit' using errcode='54000'; end if;
+
   -- Addresses are pre-provisioned from an operator-controlled wallet.
   -- An address is NEVER recycled after allocation.
   select * into v_addr from public.crypto_receive_addresses
