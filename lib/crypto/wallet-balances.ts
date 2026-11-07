@@ -1,6 +1,7 @@
 import 'server-only'
 import { assertBscMainnet, checkoutContract, rpc } from './server'
 import { BULLION_BEP20_WALLETS, fromTokenUnits } from './wallet-registry'
+import { tokenUnits } from './verify-bep20'
 
 export type WalletBalance = {
   id: string
@@ -53,7 +54,7 @@ export async function getBullionWalletSummary(): Promise<WalletSummary> {
     }))
     const valid = balances.every(b=>b.usdt!==null)
     const total = valid
-      ? fromTokenUnits(balances.reduce((sum,b)=>sum + BigInt((b.usdt ?? '0').replace('.','').padEnd(18,'0')),0n),18)
+      ? fromTokenUnits(balances.reduce((sum,b)=>sum + tokenUnits(b.usdt ?? '0',18),0n),18)
       : null
     // The total should never be shown as a verified value if one wallet RPC request failed.
     return { configured:true, updatedAt:new Date().toISOString(), totalUsdt:total, wallets:balances }
