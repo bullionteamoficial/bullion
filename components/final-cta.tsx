@@ -4,10 +4,12 @@ import { OfficialText } from '@/components/official-badge'
 import { CtaLink } from '@/components/cta-link'
 import { WhatsAppButton, TelegramButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
+import { pricingCopy } from '@/lib/pricing-copy'
 import { Container } from '@/components/section-heading'
 
 export function FinalCta({ location = 'final' }: { location?: string }) {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
+  const buyLabel = pricingCopy(lang).buyLicense
   return (
     <section className="section-rule hero-glow py-20 sm:py-24" aria-labelledby="final-title">
       <Container className="text-center">
@@ -16,8 +18,8 @@ export function FinalCta({ location = 'final' }: { location?: string }) {
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground text-pretty"><OfficialText>{t.final.text}</OfficialText></p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <CtaLink href="/register" event="cta_create_account" location={location}>
-            {t.cta.createAccount}
+          <CtaLink href="/plans#configurator" event="cta_buy_license" location={location} className="max-w-full text-center">
+            {buyLabel}
           </CtaLink>
           <WhatsAppButton location={location} />
           <TelegramButton location={location} />
