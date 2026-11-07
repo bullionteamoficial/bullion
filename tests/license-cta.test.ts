@@ -6,8 +6,8 @@ const read = (path: string) => readFileSync(path, 'utf8')
 
 test('purchase CTA is localized in Spanish and English', () => {
   const copy = read('lib/pricing-copy.ts')
-  assert.match(copy, /buyLicense: 'Comprá tu licencia y empezá a minar ahora'/)
-  assert.match(copy, /buyLicense: 'Buy your license and start mining now'/)
+  assert.match(copy, /buyLicense: 'Comprar licencia'/)
+  assert.match(copy, /buyLicense: 'Buy license'/)
 })
 
 test('main hero and final CTA lead to existing plan configurator', () => {

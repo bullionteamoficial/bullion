@@ -37,12 +37,12 @@ export function Hero() {
           </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <CtaLink href="/plans#configurator" event="cta_buy_license" location="hero" className="max-w-full text-center sm:px-8">
+            <CtaLink href="/plans#configurator" event="cta_buy_license" location="hero" className="max-w-full min-h-12 text-center sm:px-8">
               {offer.buyLicense}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
             <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
-              {offer.learnMore}
+              {lang === 'es' ? 'Ver cómo funciona' : 'How it works'}
             </CtaLink>
           </div>
 
