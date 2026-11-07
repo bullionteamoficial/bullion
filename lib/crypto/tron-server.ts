@@ -137,3 +137,13 @@ export async function probeTronRealTransfer():Promise<{
  }
  return {verified:false,eventsChecked:checked,reason:'no_reconciled_mainnet_transfer'}
 }
+
+/** Returns an on-chain activation flag only; no balances, keys or signatures. */
+export async function isTronReceiverActivated(address:string):Promise<boolean> {
+ if(!tronHex(address))throw Error('Invalid TRON receiver')
+ const account=await tronRequest<{address?:string}>('/walletsolidity/getaccount',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({address,visible:true})
+ })
+ return account.address===address
+}
