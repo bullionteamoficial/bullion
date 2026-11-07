@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowLeft, ExternalLink, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 import { getBullionWalletSummary } from '@/lib/crypto/wallet-balances'
 import { getAdminCryptoOrders } from '@/lib/crypto/admin-orders'
+import { assertPaymentRpcReady } from '@/lib/crypto/server'
 import { requireAdmin } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +16,10 @@ function formatBalance(value:string|null, precision=6) {
 
 export default async function AdminWalletsPage() {
   await requireAdmin()
-  const [summary, activity] = await Promise.all([getBullionWalletSummary(),getAdminCryptoOrders()])
+  const [summary, activity, rpcCheck] = await Promise.all([
+    getBullionWalletSummary(), getAdminCryptoOrders(),
+    assertPaymentRpcReady().then(block=>({ok:true,block:block.toString()})).catch(()=>({ok:false,block:null})),
+  ])
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -47,6 +51,12 @@ export default async function AdminWalletsPage() {
           </p>
           <Link href="/admin/billeteras" className="mt-5 inline-flex items-center gap-2 text-sm text-gold"><RefreshCw className="size-4"/> Actualizar saldos</Link>
           <p className="mt-3 text-xs text-muted-foreground">Consulta pública: no modifica órdenes, fondos ni licencias.</p>
+          <div className="mt-4 border-t border-white/10 pt-4">
+            <p className="text-xs text-muted-foreground">Proveedor para verificar pagos</p>
+            <p className={rpcCheck.ok ? 'mt-2 text-sm font-medium text-emerald-300' : 'mt-2 text-sm font-medium text-amber-300'}>{rpcCheck.ok ? 'RPC y eventos BEP20 disponibles' : 'Monitoreo de pagos sin verificar'}</p>
+            {rpcCheck.ok ? <p className="mt-1 text-xs text-muted-foreground">Bloque comprobado: {rpcCheck.block}</p> : null}
+            <p className="mt-2 text-xs text-muted-foreground">Que el proveedor responda no significa que los cobros estén habilitados.</p>
+          </div>
         </div>
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-3">

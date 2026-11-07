@@ -30,6 +30,8 @@ export type ExpectedPayment = {
   amountRaw: bigint
   tokenDecimals: number
   minConfirmations: number
+  /** When processing an indexed event, match THIS log, not a similar one in the same tx. */
+  expectedLogIndex?: number
 }
 export type VerifiedPayment = { ok: true; logIndex: number; blockNumber: bigint; amountRaw: bigint }
 export type PaymentFailure = { ok: false; reason: string }
@@ -49,7 +51,8 @@ export function verifyBep20Transfer(
   }
   if (!Number.isInteger(expected.tokenDecimals) || expected.tokenDecimals < 0 ||
       expected.tokenDecimals > 18 || expected.amountRaw <= 0n ||
-      !Number.isInteger(expected.minConfirmations) || expected.minConfirmations < 1) {
+      !Number.isInteger(expected.minConfirmations) || expected.minConfirmations < 1 ||
+      (expected.expectedLogIndex !== undefined && (!Number.isSafeInteger(expected.expectedLogIndex) || expected.expectedLogIndex < 0))) {
     return { ok: false, reason: 'invalid_payment_configuration' }
   }
   let block: bigint
@@ -69,7 +72,8 @@ export function verifyBep20Transfer(
       const raw = BigInt(log.data)
       if (raw !== expected.amountRaw) continue
       const idx = Number(BigInt(log.logIndex))
-      if (!Number.isSafeInteger(idx) || idx < 0) continue
+      if (!Number.isSafeInteger(idx) || idx < 0 ||
+          (expected.expectedLogIndex !== undefined && idx !== expected.expectedLogIndex)) continue
       return { ok: true, logIndex: idx, blockNumber: block, amountRaw: raw }
     } catch { continue }
   }

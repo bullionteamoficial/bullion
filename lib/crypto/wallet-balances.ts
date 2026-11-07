@@ -1,5 +1,5 @@
 import 'server-only'
-import { assertBscMainnet, checkoutContract, rpc } from './server'
+import { assertBscMainnet, BSC_USDT_CONTRACT, BALANCE_READ_RPC_URL, rpc } from './server'
 import { BULLION_BEP20_WALLETS, fromTokenUnits } from './wallet-registry'
 import { tokenUnits } from './verify-bep20'
 
@@ -24,14 +24,14 @@ export type WalletSummary = {
  */
 export async function getBullionWalletSummary(): Promise<WalletSummary> {
   const defaults = BULLION_BEP20_WALLETS.map(wallet => ({...wallet,usdt:null,bnb:null,error:null}))
-  if (!process.env.BULLION_BEP20_RPC_URL?.startsWith('https://') ||
-      !/^0x[a-fA-F0-9]{40}$/.test(process.env.BULLION_BEP20_TOKEN_CONTRACT ?? '')) {
+  const url = BALANCE_READ_RPC_URL
+  if (!url?.startsWith('https://')) {
     return { configured:false, updatedAt:null, totalUsdt:null, wallets: defaults }
   }
   try {
-    await assertBscMainnet()
-    const token = checkoutContract()
-    const decimalsData = await rpc<string>('eth_call',[{to:token,data:'0x313ce567'},'latest'])
+    await assertBscMainnet(url)
+    const token = BSC_USDT_CONTRACT
+    const decimalsData = await rpc<string>('eth_call',[{to:token,data:'0x313ce567'},'latest'],url)
     const decimals = Number(BigInt(decimalsData))
     // Fail closed if token metadata differs from our verified USDT configuration.
     if (decimals !== 18) throw Error('Token decimal configuration mismatch')
@@ -39,8 +39,8 @@ export async function getBullionWalletSummary(): Promise<WalletSummary> {
       try {
         const balanceOfData='0x70a08231' + wallet.address.slice(2).toLowerCase().padStart(64,'0')
         const [tokenBalance,gasBalance]=await Promise.all([
-          rpc<string>('eth_call',[{to:token,data:balanceOfData},'latest']),
-          rpc<string>('eth_getBalance',[wallet.address,'latest']),
+          rpc<string>('eth_call',[{to:token,data:balanceOfData},'latest'],url),
+          rpc<string>('eth_getBalance',[wallet.address,'latest'],url),
         ])
         return {
           ...wallet,
