@@ -66,7 +66,7 @@ export function CryptoCheckoutPanel() {
   const multi = selection.networks.includes('MULTI')
   const networks = multi ? [...NETWORK_OPTIONS] : selection.networks.filter(n=>n!=='MULTI')
   const powers = selection.powers.map(p=>Number(p.replace('x','')))
-  const ready = networks.length > 0 && !q.pending && (!selection.welcome || (networks.length === 1 && !multi))
+  const ready = networks.length > 0 && !q.pending
   const [order,setOrder] = useState<Order|null>(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -92,7 +92,7 @@ export function CryptoCheckoutPanel() {
     try {
       const response=await fetch('/api/checkout',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({networks,powers,welcome:selection.welcome}),
+        body:JSON.stringify({networks,powers,welcome:q.welcomeApplied}),
       })
       if (!response.ok) throw Error('checkout_unavailable')
       await refresh()

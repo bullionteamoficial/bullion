@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (!Array.isArray(input.networks) || input.networks.length < 1 ||
       input.networks.length > 6 || !Array.isArray(input.powers) ||
       input.powers.length > 4 || (input.welcome !== undefined && typeof input.welcome !== 'boolean')) {
-    return NextResponse.json({error:'invalid_selection_or_welcome_requires_review'},{status:400})
+    return NextResponse.json({error:'invalid_selection'},{status:400})
   }
   const networks = [...new Set(input.networks)]
   const powers = [...new Set(input.powers)]
@@ -40,11 +40,8 @@ export async function POST(request: Request) {
       !powers.every(p=>typeof p==='number' && (POWER_OPTIONS as readonly number[]).includes(p))) {
     return NextResponse.json({error:'invalid_selection'},{status:400})
   }
-  const welcome = input.welcome === true
-  // Welcome is a once-only introductory discount for exactly one Network.
-  if (welcome && networks.length !== 1) {
-    return NextResponse.json({error:'welcome_single_network_only'},{status:400})
-  }
+  // Apply the introductory price on exactly one Network automatically. Do not trust the browser flag.
+  const welcome = networks.length === 1
   const quote = commercialSnapshot(networks as string[],powers as number[],welcome)
   if (welcome && !quote.welcome) {
     return NextResponse.json({error:'welcome_not_eligible'},{status:409})
