@@ -100,12 +100,12 @@ export function CryptoCheckoutPanel() {
       <h2 id="crypto-buy-title" className="mt-3 font-display text-xl font-bold text-foreground">{c.title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.subtitle}</p>
       <div className="mt-5 rounded-xl border border-gold/25 bg-gold/[0.04] p-4">
-        <div className="flex justify-between gap-4 text-sm"><span>{networks.length ? networks.join(' · ') : 'Network'}</span><span>Power x1{powers.length?' + '+powers.map(p=>'x'+p).join(' + '):''}</span></div>
+        <div className="flex justify-between gap-4 text-sm"><span>{order ? order.networks.join(' · ') : networks.length ? networks.join(' · ') : 'Network'}</span><span>Power x1{(order ? order.powers : powers).length?' + '+(order ? order.powers : powers).map(p=>'x'+p).join(' + '):''}</span></div>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
           <span className="text-sm text-muted-foreground">{c.first}</span>
-          <span className="font-display text-2xl font-bold text-gold">{q.pending?'—':'USD '+q.firstMonth}</span>
+          <span className="font-display text-2xl font-bold text-gold">{order ? 'USD '+order.amount : q.pending?'—':'USD '+q.firstMonth}</span>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">{c.renewal}: USD {q.renewal}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{c.renewal}: USD {order ? order.renewal : q.renewal}</p>
       </div>
       {!order ? (
         <>
