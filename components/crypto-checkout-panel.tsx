@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Copy, HelpCircle, Loader2, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle2, Clock3, Copy, ExternalLink, HelpCircle, Loader2, RefreshCw, ShieldCheck, Wallet } from 'lucide-react'
 import { useSelection, quoteSelection } from '@/lib/selection'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { useLanguage } from '@/components/language-provider'
@@ -19,7 +19,7 @@ const HELP = {
     copy:'Copiar dirección', copied:'Copiada', amount:'Importe exacto a recibir',
     quoteNote:'El monto USDT incluye una referencia de identificación de hasta 0,99 USDT, indicada antes de pagar.',
     noSelection:'Elegí tu Network y Power antes de continuar.',
-    manual:'Esta configuración necesita cotización o revisión de la promoción Welcome. Contactá a un asesor.',
+    manual:'Esta configuración requiere cotización. Seleccioná una sola Network para usar Welcome.',
     waiting:'Esperando confirmación de la blockchain', activated:'¡Pago confirmado! Tu licencia está activa.',
     review:'La transferencia requiere revisión. No envíes otro pago; escribinos por soporte.',
     copyAmount:'Copiar importe',
@@ -41,7 +41,7 @@ const HELP = {
     copy:'Copy address', copied:'Copied', amount:'Exact amount to receive',
     quoteNote:'USDT payment amount includes a clearly shown identifying adjustment up to 0.99 USDT.',
     noSelection:'Select your Network and Power to continue.',
-    manual:'This configuration needs a quote or Welcome approval. Please contact support.',
+    manual:'This selection requires a quote. Choose a single Network to use Welcome.',
     waiting:'Waiting for blockchain confirmation', activated:'Payment confirmed! Your license is active.',
     review:'This transfer needs review. Do not pay again; contact support.',
     copyAmount:'Copy amount',
@@ -66,11 +66,12 @@ export function CryptoCheckoutPanel() {
   const multi = selection.networks.includes('MULTI')
   const networks = multi ? [...NETWORK_OPTIONS] : selection.networks.filter(n=>n!=='MULTI')
   const powers = selection.powers.map(p=>Number(p.replace('x','')))
-  const ready = networks.length > 0 && !q.pending && !selection.welcome
+  const ready = networks.length > 0 && !q.pending && (!selection.welcome || (networks.length === 1 && !multi))
   const [order,setOrder] = useState<Order|null>(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [copied,setCopied] = useState(false)
+  const [copiedAmount,setCopiedAmount] = useState(false)
   const refresh = useCallback(async()=>{
     try {
       const response = await fetch('/api/checkout',{cache:'no-store'})
@@ -91,7 +92,7 @@ export function CryptoCheckoutPanel() {
     try {
       const response=await fetch('/api/checkout',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({networks,powers,welcome:false}),
+        body:JSON.stringify({networks,powers,welcome:selection.welcome}),
       })
       if (!response.ok) throw Error('checkout_unavailable')
       await refresh()
@@ -101,68 +102,88 @@ export function CryptoCheckoutPanel() {
   const canPay=order?.status==='awaiting_payment' && Boolean(order.address)
   const expired=order?.status==='expired' || Boolean(order && Date.parse(order.expiresAt)<Date.now())
   return (
-    <section className="card-premium card-static rounded-2xl p-6 sm:p-7" aria-labelledby="crypto-buy-title">
-      <div className="flex items-center gap-2 text-gold"><Wallet className="size-5"/><span className="text-xs font-semibold uppercase tracking-wider">USDT · BEP20</span></div>
-      <h2 id="crypto-buy-title" className="mt-3 font-display text-xl font-bold text-foreground">{c.title}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.subtitle}</p>
-      <div className="mt-5 rounded-xl border border-gold/25 bg-gold/[0.04] p-4">
-        <div className="flex justify-between gap-4 text-sm"><span>{order ? order.networks.join(' · ') : networks.length ? networks.join(' · ') : 'Network'}</span><span>Power x1{(order ? order.powers : powers).length?' + '+(order ? order.powers : powers).map(p=>'x'+p).join(' + '):''}</span></div>
-        <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
-          <span className="text-sm text-muted-foreground">{c.first}</span>
-          <span className="font-display text-2xl font-bold text-gold">{order?.basePrice != null ? 'USD '+order.basePrice : q.pending?'—':'USD '+q.firstMonth}</span>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">{c.renewal}: USD {order ? order.renewal : q.renewal}</p>
+    <section className="relative overflow-hidden rounded-[1.75rem] border border-gold/25 bg-[radial-gradient(ellipse_at_top_right,rgba(214,175,98,0.08),transparent_52%),linear-gradient(145deg,#171717,#0b0b0d_70%)] p-5 shadow-[0_18px_70px_-40px_rgba(0,0,0,0.8)] sm:p-8" aria-labelledby="crypto-buy-title">
+      <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" aria-hidden="true" />
+      <div className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-gold/[0.07] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+        <Wallet className="size-4" aria-hidden="true" /> USDT · BEP20
       </div>
+      <h2 id="crypto-buy-title" className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{c.title}</h2>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{c.subtitle}</p>
+
+      <div className="mt-7 overflow-hidden rounded-2xl border border-gold/20 bg-white/[0.025] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-foreground">
+          <span>{order ? order.networks.join(' · ') : networks.length ? networks.join(' · ') : 'Network'}</span>
+          <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1.5 text-xs text-foreground/80">Power x1{(order ? order.powers : powers).length ? ' + ' + (order ? order.powers : powers).map(p => 'x' + p).join(' + ') : ''}</span>
+        </div>
+        <div className="mt-5 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2 sm:gap-8">
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">{c.first}</p>
+            <p className="mt-1 font-display text-3xl font-bold tracking-tight text-gold">{order?.basePrice != null ? 'USD ' + order.basePrice : q.pending ? '—' : 'USD ' + q.firstMonth}</p>
+          </div>
+          <div className="sm:border-l sm:border-white/10 sm:pl-7">
+            <p className="text-xs font-medium text-muted-foreground">{c.renewal}</p>
+            <p className="mt-2 font-display text-xl font-semibold text-foreground">USD {order ? order.renewal : q.renewal}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{lang === 'es' ? 'Renovación opcional' : 'Optional renewal'}</p>
+          </div>
+        </div>
+      </div>
+
       {!order ? (
         <>
-          <p className="mt-4 text-sm text-muted-foreground">{networks.length===0?c.noSelection:!ready?c.manual:''}</p>
-          <button type="button" onClick={createOrder} disabled={!ready||busy}
-            className="btn-gold mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold disabled:opacity-50">
-            {busy?<Loader2 className="size-4 animate-spin"/>:<Wallet className="size-4"/>}
-            {busy?c.loading:c.buy}
+          {(networks.length === 0 || !ready) && <p className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-muted-foreground">{networks.length === 0 ? c.noSelection : c.manual}</p>}
+          <button type="button" onClick={createOrder} disabled={!ready || busy}
+            className="btn-gold mt-6 flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-bold shadow-[0_12px_35px_-22px_rgba(214,175,98,0.75)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Wallet className="size-4" aria-hidden="true" />}
+            {busy ? c.loading : c.buy}
+            {!busy && <ArrowRight className="size-4" aria-hidden="true" />}
           </button>
-          {error?<p role="alert" className="mt-3 text-sm text-red-300">{error}</p>:null}
+          {error && <p role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 px-4 py-3 text-sm text-red-300">{error}</p>}
         </>
       ) : (
-        <div className="mt-5 space-y-4">
-          <p className="text-sm font-semibold text-gold">{order.status==='activated'?c.activated:order.status==='review'?c.review:expired?c.expired:c.waiting}</p>
-          <div className="text-xs text-muted-foreground">{order.networks.join(' · ')} · Power x1{order.powers.length?' + '+order.powers.map(p=>'x'+p).join(' + '):''}</div>
-          <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span>{c.amount}</span><strong className="text-lg text-gold">{order.amount} USDT</strong></div>
-            {canPay && !expired ? <button type="button" onClick={()=>void navigator.clipboard?.writeText(String(order.amount))} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 px-3 text-xs text-foreground"><Copy className="size-3.5"/>{c.copyAmount}</button>:null}
-            <p className="mt-2 text-xs text-muted-foreground">{c.quoteNote}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{c.network}: BNB Smart Chain (BEP20)</p>
-            {canPay && !expired ? (
-              <div className="mt-4">
-                <p className="text-xs text-muted-foreground">{c.wallet}</p>
-                <p className="mt-2 break-all font-mono text-xs text-foreground">{order.address}</p>
-                <button type="button" onClick={async()=>{
-                  try {await navigator.clipboard.writeText(order.address!);setCopied(true)}
-                  catch {setCopied(false)}
-                }} className="btn-ghost mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm">
-                  {copied?<Check className="size-4"/>:<Copy className="size-4"/>}{copied?c.copied:c.copy}
-                </button>
-              </div>
-            ):null}
+        <div className="mt-7 space-y-5">
+          <div role="status" className={`flex items-start gap-3 rounded-xl border px-4 py-4 ${order.status === 'activated' ? 'border-emerald-400/30 bg-emerald-400/5 text-emerald-300' : order.status === 'review' || expired ? 'border-amber-400/30 bg-amber-400/5 text-amber-200' : 'border-gold/30 bg-gold/[0.055] text-gold'}`}>
+            {order.status === 'activated' ? <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> : <Clock3 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />}
+            <div>
+              <p className="text-sm font-semibold">{order.status === 'activated' ? c.activated : order.status === 'review' ? c.review : expired ? c.expired : c.waiting}</p>
+              <p className="mt-1 text-xs opacity-80">{order.networks.join(' · ')} · Power x1{order.powers.length ? ' + ' + order.powers.map(p => 'x' + p).join(' + ') : ''}</p>
+            </div>
           </div>
-          {expired && order.status!=='activated'
-            ? <button type="button" onClick={()=>{setOrder(null);setCopied(false)}} className="btn-ghost inline-flex min-h-11 items-center rounded-full px-5 text-sm">{lang==='es'?'Crear otra orden':'Create another order'}</button>
-            : <button type="button" onClick={()=>void refresh()}
-              className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm">{c.refresh}</button>}
-          {order.txHash && /^0x[a-fA-F0-9]{64}$/.test(order.txHash) ?
-            <a href={'https://bscscan.com/tx/'+order.txHash} target="_blank" rel="noopener noreferrer" className="text-sm text-gold underline underline-offset-4">{lang==='es'?'Ver transferencia en BscScan':'View transfer on BscScan'}</a>:null}
-          {order.status==='activated' ? <a href="/dashboard" className="btn-gold inline-flex min-h-11 items-center rounded-full px-5 text-sm">Dashboard</a>:null}
+
+          {canPay && !expired && (
+            <div className="space-y-5 rounded-2xl border border-white/10 bg-black/30 p-4 sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div><p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">{c.amount}</p><p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-gold sm:text-4xl">{order.amount} <span className="text-lg">USDT</span></p></div>
+                <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(String(order.amount));setCopiedAmount(true)}catch{setCopiedAmount(false)}}} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/30 px-4 text-xs font-semibold text-gold transition hover:bg-gold/10"><Copy className="size-4" aria-hidden="true" />{copiedAmount ? c.copied : c.copyAmount}</button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs"><span className="text-muted-foreground">{c.network}</span><strong className="text-foreground">BNB Smart Chain (BEP20)</strong></div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">{c.wallet}</p>
+                <div className="mt-2 flex flex-col gap-3 rounded-xl border border-white/10 bg-[#111114] p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="break-all font-mono text-xs leading-relaxed text-foreground sm:text-sm">{order.address}</p>
+                  <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(order.address!);setCopied(true)}catch{setCopied(false)}}} className="btn-ghost inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-xs"><Copy className="size-4" aria-hidden="true" />{copied ? c.copied : c.copy}</button>
+                </div>
+              </div>
+              <p className="border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{c.quoteNote}</p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {expired && order.status !== 'activated'
+              ? <button type="button" onClick={()=>{setOrder(null);setCopied(false);setCopiedAmount(false)}} className="btn-ghost inline-flex min-h-11 items-center rounded-full px-5 text-sm">{lang === 'es' ? 'Crear otra orden' : 'Create another order'}</button>
+              : <button type="button" onClick={()=>void refresh()} className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm"><RefreshCw className="size-4" aria-hidden="true" />{c.refresh}</button>}
+            {order.txHash && /^0x[a-fA-F0-9]{64}$/.test(order.txHash) && <a href={'https://bscscan.com/tx/' + order.txHash} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:underline">{lang === 'es' ? 'Ver en BscScan' : 'View on BscScan'}<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
+          </div>
+          {order.status === 'activated' && <a href="/dashboard" className="btn-gold inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold">{lang === 'es' ? 'Ir a mi dashboard' : 'Go to dashboard'}<ArrowRight className="size-4" aria-hidden="true" /></a>}
         </div>
       )}
-      <details className="mt-6 rounded-xl border border-white/10 p-4">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><HelpCircle className="size-4 text-gold"/>{c.guide}</summary>
-        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-          {[c.guide1,c.guide2,c.guide3,c.guide4,c.guide5].map((step,i)=><li key={i}>{step}</li>)}
-        </ol>
+
+      <details className="group mt-7 rounded-xl border border-white/10 bg-white/[0.018] p-4 transition hover:border-gold/25">
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground"><HelpCircle className="size-4 text-gold" aria-hidden="true" />{c.guide}</summary>
+        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">{[c.guide1,c.guide2,c.guide3,c.guide4,c.guide5].map((step,i)=><li key={i}>{step}</li>)}</ol>
         <p className="mt-4 text-xs leading-relaxed text-amber-200">{c.flag}</p>
       </details>
-      <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-gold"/>{c.safety}</p>
-      <p className="mt-3 text-xs text-muted-foreground">{c.support}</p>
+      <div className="mt-5 flex items-start gap-3 rounded-xl border border-gold/15 bg-gold/[0.03] p-4"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" /><p className="text-xs leading-relaxed text-muted-foreground">{c.safety}</p></div>
+      <p className="mt-4 text-xs text-muted-foreground">{c.support}</p>
     </section>
   )
 }
