@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark } from '@/components/navbar'
 import { TELEGRAM_URL } from '@/lib/content'
+import { TELEGRAM_ES_CHANNEL_URL } from '@/lib/telegram-channel'
 import { whatsAppFor } from '@/lib/contact-message'
 
 const linkClass = 'inline-flex py-1 text-sm text-muted-foreground transition-colors hover:text-gold-light'
@@ -45,6 +46,7 @@ export function Footer() {
                   <OfficialText focusable={false}>{f.bullionTeam}</OfficialText>
                 </a>
               </li>
+              <li><a className={linkClass} href={TELEGRAM_ES_CHANNEL_URL} target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'Canal de anuncios en español' : 'Spanish announcements channel'}</a></li>
               {whatsapp ? <li><a className={linkClass} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></li> : null}
             </ul>
           </nav>
