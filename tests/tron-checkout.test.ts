@@ -73,3 +73,15 @@ test('TRC20 checkout server validates order and requires a secret-keyed provider
  assert.match(scanner,/checkout_settle_verified_tron/)
  assert.match(scanner,/verifyTronTransfer/)
 })
+
+test('read-only provider preflight does not enable TRON orders or bypass payment verification',()=>{
+ const probe=readFileSync('lib/crypto/tron-server.ts','utf8')
+ const monitor=readFileSync('lib/crypto/scan-tron-orders.ts','utf8')
+ assert.match(probe,/probeTronMainnet\(\)/)
+ assert.match(probe,/TRON-PRO-API-KEY/)
+ assert.match(probe,/wallet\/getnowblock/)
+ assert.match(monitor,/if\(!enabled\)/)
+ assert.match(monitor,/providerReady/)
+ assert.match(monitor,/indexerReady/)
+ assert.match(monitor,/checkout_settle_verified_tron/)
+})

@@ -1,6 +1,6 @@
 import 'server-only'
 import {getOutreachAdminClient} from '@/lib/outreach-server'
-import {tronConfirmedTransfers,tronSolidifiedReceipt} from './tron-server'
+import {tronConfirmedTransfers,tronSolidifiedReceipt,probeTronMainnet,assertTronProviderReady} from './tron-server'
 import {verifyTronTransfer,tronHex} from './verify-tron'
 
 type Pending={
@@ -11,11 +11,27 @@ type Pending={
  * Indexer events are NOT payment proofs: each candidate is independently checked
  * against a solidified, successful TRON execution receipt and raw Transfer event.
  */
-export async function scanTronOrders():Promise<{enabled:boolean;checked:number;settled:number;reviews:number}> {
+export async function scanTronOrders():Promise<{enabled:boolean;checked:number;settled:number;reviews:number;providerReady:boolean;indexerReady:boolean}> {
  const enabled=process.env.BULLION_TRON_CHECKOUT_ENABLED==='true'
- if(!process.env.BULLION_TRON_API_KEY?.trim())return {enabled:false,checked:0,settled:0,reviews:0}
+ if(!process.env.BULLION_TRON_API_KEY?.trim())return {enabled:false,checked:0,settled:0,reviews:0,providerReady:false,indexerReady:false}
  const admin=getOutreachAdminClient()
  if(!admin)throw Error('Missing TRON service database')
+ let providerReady=false,indexerReady=false
+ // A read-only, fail-closed preflight can run while public TRC20 orders are OFF.
+ // It never creates an order, changes wallets, or credits customer licenses.
+ if(!enabled){
+   try {
+     providerReady=(await probeTronMainnet()).ready
+     if(providerReady){
+       const {data:wallets,error:walletError}=await admin.from('crypto_payment_receivers_v2')
+         .select('address').eq('payment_method_id','usdt-trc20').limit(1)
+       if(!walletError&&wallets?.[0]){
+         try {await assertTronProviderReady(wallets[0].address);indexerReady=true}
+         catch {console.warn('BULLION TRON indexer preflight unavailable')}
+       }
+     }
+   } catch {console.warn('BULLION TRON mainnet preflight unavailable')}
+ }
  const {data:orders,error}=await admin.from('crypto_tron_orders')
   .select('id,receiver_id,amount_usdt,created_at,expires_at,status')
   .in('status',['awaiting_payment','expired'])
@@ -70,5 +86,5 @@ export async function scanTronOrders():Promise<{enabled:boolean;checked:number;s
    break
   }
  }
- return {enabled,checked,settled,reviews}
+ return {enabled,checked,settled,reviews,providerReady,indexerReady}
 }
