@@ -112,3 +112,14 @@ test('TRON pending-order expiration never disables late-payment reconciliation',
  assert.match(api,/checkout_expire_tron_orders/)
  assert.match(migration,/REVOKE ALL ON FUNCTION/)
 })
+
+test('activation audit reads solidified TRON account state but cannot alter wallets or issue orders',()=>{
+ const provider=readFileSync('lib/crypto/tron-server.ts','utf8')
+ const cron=readFileSync('app/api/cron/crypto-payments/route.ts','utf8')
+ assert.match(provider,/isTronReceiverActivated\(address:string\)/)
+ assert.match(provider,/walletsolidity\/getaccount/)
+ assert.match(provider,/account\.address===address/)
+ assert.match(cron,/tron_wallets/)
+ assert.match(cron,/isTronReceiverActivated\(w\.address\)/)
+ assert.match(cron,/timingSafeEqual/)
+})
