@@ -1,6 +1,8 @@
 import 'server-only'
 import { EVM_ADDRESS } from './verify-bep20'
 
+/** Verified Binance-Peg USDT on BNB Smart Chain mainnet (18 decimals). */
+export const BSC_USDT_CONTRACT = '0x55d398326f99059ff775485246999027b3197955'
 export const PAYMENT_CHAIN_ID = 56
 export const TOKEN_DECIMALS = 18
 export const PAYMENT_CONFIRMATIONS = 12
@@ -8,13 +10,13 @@ export const CHECKOUT_LIMIT = 15
 
 export function checkoutEnabled(): boolean {
   return process.env.BULLION_CRYPTO_CHECKOUT_ENABLED === 'true' &&
-    EVM_ADDRESS.test(process.env.BULLION_BEP20_TOKEN_CONTRACT ?? '') &&
+    (process.env.BULLION_BEP20_TOKEN_CONTRACT ?? '').toLowerCase() === BSC_USDT_CONTRACT &&
     Boolean(process.env.BULLION_BEP20_RPC_URL?.startsWith('https://'))
 }
 
 export function checkoutContract(): string {
   const contract = process.env.BULLION_BEP20_TOKEN_CONTRACT ?? ''
-  if (!EVM_ADDRESS.test(contract)) throw Error('BEP20 token contract is not configured')
+  if (!EVM_ADDRESS.test(contract) || contract.toLowerCase() !== BSC_USDT_CONTRACT) throw Error('Unverified BEP20 token contract')
   return contract.toLowerCase()
 }
 
