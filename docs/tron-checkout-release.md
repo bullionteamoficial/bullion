@@ -3,6 +3,13 @@
 ## Estado operativo
 Implementación técnica: código de servidor, tablas, tres receptoras públicas, chequeo de recibos solidificados y pruebas locales. **No habilitar sin TronGrid API key, control de billeteras confirmado y prueba real supervisada.** El checkout BEP20 permanece sin cambios.
 
+## Verificación actual de las tres cuentas (2026-11-07)
+La consulta **solo lectura** a `walletsolidity/getaccount` de TRON Mainnet devolvió `activated=false` para las tres billeteras BULLION #1, #2 y #3. No basta con el formato/checksum correcto: deben activarse antes de abrir el cobro para asegurar que el operador pueda visualizar y mover los tokens.
+
+Sin fondos de prueba del usuario: el canary de producción verificó exitosamente una **transferencia pública real** de USDT TRC20 con evento + cuenta + receipt solidificado, pero no se realizó una transferencia a una billetera de BULLION. No afirmar validación completa de depósitos propios o activaciones reales de licencia desde una transferencia mainnet.
+
+**Bloqueo adicional en el API:** aunque alguien active el feature flag y habilite las filas SQL por error, `POST /api/checkout/tron` no asignará ninguna orden si alguna receptora habilitada no está activada on-chain. No se requieren claves privadas en el servidor.
+
 ## Red / activo
 - Blockchain: TRON Mainnet.
 - Activo: USDT TRC20, contrato `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`, **6 decimales**.
