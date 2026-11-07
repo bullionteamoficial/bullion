@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { sendAccountWelcomeEmails } from '@/lib/account-welcome'
 import { runPendingRequestFollowups } from '@/lib/request-followups'
-import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
+import { getOutreachAdminClient, getOutreachStatus, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -14,6 +14,33 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const supabase = getOutreachAdminClient()
+  // Authenticated, read-only diagnostics: never reserve emails, write to the
+  // database, or call Resend. Safe to run against production for release checks.
+  if (new URL(request.url).searchParams.get('dry_run') === '1') {
+    const configuration = getOutreachStatus()
+    if (!supabase) {
+      return NextResponse.json({ dryRun: true, sent: 0, configured: false,
+        missing: configuration.missing }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    const [pending, requestMail, followupMail] = await Promise.all([
+      supabase.from('access_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('commercial_request_email_delivery').select('request_id', { count: 'exact', head: true }).not('sent_at', 'is', null),
+      supabase.from('lead_outreach_delivery').select('user_id', { count: 'exact', head: true }).not('sent_at', 'is', null),
+    ])
+    if (pending.error || requestMail.error || followupMail.error) {
+      return NextResponse.json({ dryRun: true, sent: 0, error: 'diagnostics_unavailable' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    return NextResponse.json({
+      dryRun: true,
+      sent: 0,
+      configured: configuration.ready,
+      sendingEnabled: configuration.sendingEnabled,
+      pendingRequests: pending.count ?? 0,
+      acceptedRequestEmails: requestMail.count ?? 0,
+      acceptedWelcomeOrFollowupEmails: followupMail.count ?? 0,
+    }, { headers: { 'Cache-Control': 'no-store' } })
+  }
   if (!supabase || !outreachIsConfigured() || !emailSendingEnabled()) {
     return NextResponse.json({ error: 'Email automation not configured' }, { status: 503 })
   }
