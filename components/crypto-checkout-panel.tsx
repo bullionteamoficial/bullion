@@ -10,7 +10,7 @@ import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 type Order = {
   id:string; networks:string[]; powers:number[]; amount:number|string; basePrice:number|string|null;
   renewal:number|string; chainId:number; status:string; address:string|null;
-  txHash:string|null; expiresAt:string
+  txHash:string|null; expiresAt:string; method?:'usdt-bep20'|'usdt-trc20';createdAt?:string
 }
 const HELP = {
   es: {
@@ -59,7 +59,7 @@ const HELP = {
   },
 }
 
-export function CryptoCheckoutPanel() {
+export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolean}) {
   const {lang} = useLanguage()
   const c = HELP[lang]
   const {selection} = useSelection()
@@ -69,18 +69,29 @@ export function CryptoCheckoutPanel() {
   const powers = selection.powers.map(p=>Number(p.replace('x','')))
   const ready = networks.length > 0 && !q.pending
   const [order,setOrder] = useState<Order|null>(null)
+  const [paymentMethod,setPaymentMethod] = useState<'bep20'|'tron'>('bep20')
+  const isTron=order ? order.method==='usdt-trc20' : paymentMethod==='tron'
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [copied,setCopied] = useState(false)
   const [copiedAmount,setCopiedAmount] = useState(false)
   const refresh = useCallback(async()=>{
     try {
-      const response = await fetch('/api/checkout',{cache:'no-store'})
-      if (!response.ok) return
-      const data = await response.json()
-      if (data.order) setOrder(data.order)
-    } catch { /* transient network error; the order stays visible */ }
-  },[])
+      const urls=tronAvailable?['/api/checkout','/api/checkout/tron']:['/api/checkout']
+      const responses=await Promise.all(urls.map(url=>fetch(url,{cache:'no-store'})))
+      const data=await Promise.all(responses.map(async r=>r.ok?await r.json():{order:null}))
+      const orders=(data.map(d=>d.order).filter(Boolean) as Order[])
+      // Always prefer a pending order, regardless of the selected payment network.
+      const active=orders.filter(o=>o.status==='awaiting_payment'&&Date.parse(o.expiresAt)>Date.now())
+      const newest=(active.length?active:orders).sort(
+        (a,b)=>Date.parse(b.createdAt??'1970-01-01')-Date.parse(a.createdAt??'1970-01-01')
+      )[0]
+      if(newest){
+        setOrder(newest)
+        setPaymentMethod(newest.method==='usdt-trc20'?'tron':'bep20')
+      }
+    }catch{/* Network interruption should never erase the displayed payment address. */}
+  },[tronAvailable])
   useEffect(()=>{
     void refresh()
     const id=window.setInterval(()=>{void refresh()},15000)
@@ -91,7 +102,7 @@ export function CryptoCheckoutPanel() {
     if (!ready || busy) return
     setBusy(true);setError('')
     try {
-      const response=await fetch('/api/checkout',{
+      const response=await fetch(paymentMethod==='tron'?'/api/checkout/tron':'/api/checkout',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({networks,powers,welcome:q.welcomeApplied}),
       })
@@ -106,10 +117,12 @@ export function CryptoCheckoutPanel() {
     <section className="relative overflow-hidden rounded-[1.75rem] border border-gold/25 bg-[radial-gradient(ellipse_at_top_right,rgba(214,175,98,0.08),transparent_52%),linear-gradient(145deg,#171717,#0b0b0d_70%)] p-5 shadow-[0_18px_70px_-40px_rgba(0,0,0,0.8)] sm:p-8" aria-labelledby="crypto-buy-title">
       <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" aria-hidden="true" />
       <div className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-gold/[0.07] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-        <Wallet className="size-4" aria-hidden="true" /> USDT · BEP20
+        <Wallet className="size-4" aria-hidden="true" /> USDT · {isTron?'TRC20':'BEP20'}
       </div>
       <h2 id="crypto-buy-title" className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{c.title}</h2>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{c.subtitle}</p>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{isTron ? (lang==='es'?'Pagá con USDT por TRON (TRC20).':'Pay with USDT on TRON (TRC20).'):c.subtitle}</p>
+
+      {tronAvailable && !order && <div role="group" aria-label={lang==='es'?'Seleccioná la red de pago':'Select payment network'} className="mt-6 grid grid-cols-2 gap-3">{(['bep20','tron'] as const).map(method=><button key={method} type="button" aria-pressed={paymentMethod===method} onClick={()=>setPaymentMethod(method)} className={'rounded-xl border px-3 py-4 text-left transition '+(paymentMethod===method?'border-gold/70 bg-gold/[0.10] text-foreground':'border-white/15 bg-white/[0.025] text-muted-foreground hover:border-gold/40')}><span className="block text-sm font-bold">USDT · {method==='tron'?'TRC20':'BEP20'}</span><span className="mt-1 block text-xs">{method==='tron'?'TRON':'BNB Smart Chain'}</span></button>)}</div>}
 
       <div className="mt-7 overflow-hidden rounded-2xl border border-gold/20 bg-white/[0.025] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-foreground">
@@ -156,7 +169,7 @@ export function CryptoCheckoutPanel() {
                 <div><p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">{c.amount}</p><p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-gold sm:text-4xl">{order.amount} <span className="text-lg">USDT</span></p></div>
                 <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(String(order.amount));setCopiedAmount(true)}catch{setCopiedAmount(false)}}} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/30 px-4 text-xs font-semibold text-gold transition hover:bg-gold/10"><Copy className="size-4" aria-hidden="true" />{copiedAmount ? c.copied : c.copyAmount}</button>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs"><span className="text-muted-foreground">{c.network}</span><strong className="text-foreground">BNB Smart Chain (BEP20)</strong></div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs"><span className="text-muted-foreground">{c.network}</span><strong className="text-foreground">{isTron?'TRON (TRC20)':'BNB Smart Chain (BEP20)'}</strong></div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{c.wallet}</p>
                 <div className="mt-2 flex flex-col gap-3 rounded-xl border border-white/10 bg-[#111114] p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -172,20 +185,20 @@ export function CryptoCheckoutPanel() {
             {expired && order.status !== 'activated'
               ? <button type="button" onClick={()=>{setOrder(null);setCopied(false);setCopiedAmount(false)}} className="btn-ghost inline-flex min-h-11 items-center rounded-full px-5 text-sm">{lang === 'es' ? 'Crear otra orden' : 'Create another order'}</button>
               : <button type="button" onClick={()=>void refresh()} className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm"><RefreshCw className="size-4" aria-hidden="true" />{c.refresh}</button>}
-            {order.txHash && /^0x[a-fA-F0-9]{64}$/.test(order.txHash) && <a href={'https://bscscan.com/tx/' + order.txHash} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:underline">{lang === 'es' ? 'Ver en BscScan' : 'View on BscScan'}<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
+            {order.txHash && (isTron ? /^[a-fA-F0-9]{64}$/.test(order.txHash) : /^0x[a-fA-F0-9]{64}$/.test(order.txHash)) && <a href={(isTron?'https://tronscan.org/#/transaction/':'https://bscscan.com/tx/') + order.txHash} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:underline">{isTron?'TronScan':'BscScan'}<ExternalLink className="size-3.5" aria-hidden="true" /></a>}
           </div>
           {order.status === 'activated' && <a href="/dashboard" className="btn-gold inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold">{lang === 'es' ? 'Ir a mi dashboard' : 'Go to dashboard'}<ArrowRight className="size-4" aria-hidden="true" /></a>}
         </div>
       )}
 
-      <div className="mt-6"><CryptoPaymentHelp location="checkout" compact /></div>
+      <div className="mt-6"><CryptoPaymentHelp location="checkout" compact method={isTron?'tron':'bep20'} /></div>
 
       <details className="group mt-7 rounded-xl border border-white/10 bg-white/[0.018] p-4 transition hover:border-gold/25">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground"><HelpCircle className="size-4 text-gold" aria-hidden="true" />{c.guide}</summary>
-        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">{[c.guide1,c.guide2,c.guide3,c.guide4,c.guide5].map((step,i)=><li key={i}>{step}</li>)}</ol>
+        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">{[c.guide1,isTron?(lang==='es'?'Elegí retirar/enviar USDT mediante TRON (TRC20).':'Choose to send USDT via TRON (TRC20).'):c.guide2,isTron?(lang==='es'?'Copiá únicamente la dirección TRON que figura en tu orden.':'Copy only the TRON address shown in your order.'):c.guide3,c.guide4,c.guide5].map((step,i)=><li key={i}>{step}</li>)}</ol>
         <p className="mt-4 text-xs leading-relaxed text-amber-200">{c.flag}</p>
       </details>
-      <div className="mt-5 flex items-start gap-3 rounded-xl border border-gold/15 bg-gold/[0.03] p-4"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" /><p className="text-xs leading-relaxed text-muted-foreground">{c.safety}</p></div>
+      <div className="mt-5 flex items-start gap-3 rounded-xl border border-gold/15 bg-gold/[0.03] p-4"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" /><p className="text-xs leading-relaxed text-muted-foreground">{isTron?(lang==='es'?'Enviá únicamente USDT mediante TRON (TRC20) a esta dirección. No uses BEP20 ni ERC20; una red incorrecta puede causar la pérdida del pago.':'Send USDT only through TRON (TRC20). Do not use BEP20 or ERC20; sending on the wrong network may cause loss.'):c.safety}</p></div>
       <p className="mt-4 text-xs text-muted-foreground">{c.support}</p>
     </section>
   )

@@ -77,5 +77,5 @@ test('hero retains BULLION mask and links to dashboard demo without dropping cry
   const hero = read('components/hero.tsx')
   assert.match(hero, /bullion-mask-transparent\.png/)
   assert.match(hero, /href="\/how-it-works#dashboard-demo"/)
-  assert.match(read('components/crypto-checkout-panel.tsx'), /USDT · BEP20/)
+  assert.match(read('components/crypto-checkout-panel.tsx'), /isTron\?'TRC20':'BEP20'/)
 })

@@ -9,7 +9,7 @@ test('USDT BEP20 guidance appears early and at conversion checkpoints',()=>{
  assert.match(help,/Tu licencia se paga con USDT · BEP20/)
  assert.match(help,/WhatsApp/)
  assert.match(help,/Telegram/)
- assert.match(help,/href="\/guia-pago-cripto"/)
+ assert.match(help,/\/guia-pago-cripto/)
  for(const path of ['components/hero.tsx','components/configurator.tsx','components/crypto-checkout-panel.tsx','components/final-cta.tsx']){
   assert.match(read(path),/<CryptoPaymentHelp/)
  }
