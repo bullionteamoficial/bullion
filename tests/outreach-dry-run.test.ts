@@ -6,8 +6,11 @@ const route = readFileSync('app/api/cron/lead-followups/route.ts', 'utf8')
 
 describe('read-only commercial cron diagnostic', () => {
   it('authenticates before responding to dry-run requests', () => {
-    assert.ok(route.indexOf("request.headers.get('authorization')") < route.indexOf("searchParams.get('dry_run')"))
-    assert.ok(route.indexOf('status: 401') < route.indexOf("searchParams.get('dry_run')"))
+    assert.ok(route.indexOf("request.headers.get('authorization')") < route.indexOf("if (!isCommercialCron &&"))
+    assert.ok(route.indexOf('status: 401') < route.indexOf("if (new URL(request.url).searchParams.get('dry_run')"))
+    assert.match(route, /isReadOnly && hasSecret\(process\.env\.BULLION_CRYPTO_CRON_SECRET\)/)
+    assert.match(route, /timingSafeEqual/)
+    assert.ok(route.indexOf("if (!isCommercialCron &&") < route.indexOf('  const supabase = getOutreachAdminClient()'))
   })
 
   it('returns before the outbound email workflow', () => {
