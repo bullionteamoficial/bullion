@@ -7,6 +7,7 @@ const ITEMS = [
   { href: '/admin', label: 'Resumen', exact: true },
   { href: '/admin/clients', label: 'Clientes', exact: false },
   { href: '/admin/requests', label: 'Solicitudes', exact: false },
+  { href: '/admin/billeteras', label: 'Billeteras', exact: false },
   { href: '/admin/oportunidades', label: 'Oportunidades', exact: false },
   { href: '/admin/embudo', label: 'Embudo', exact: false },
   { href: '/security/admin-mfa', label: 'Seguridad', exact: false },
