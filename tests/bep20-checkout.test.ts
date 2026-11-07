@@ -39,3 +39,7 @@ test('token unit parser never rounds floats',()=>{
   assert.throws(()=>tokenUnits('0.0000001',6))
   assert.throws(()=>tokenUnits('-1',18))
 })
+
+test('rejects a different transfer amount to prevent wrong-order attribution',()=>{
+  assert.equal(verifyBep20Transfer(receipt,111n,{...expected,amountRaw:amount-1n}).ok,false)
+})
