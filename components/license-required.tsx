@@ -180,7 +180,7 @@ export function LicenseRequired({
                     <button type="button" onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">{c.clear}</button>
                   </>
                 ) : <p className="mt-5 text-sm text-muted-foreground">{c.choose}</p>}
-                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Solo se aceptan compras con precio definido. Las potencias a consulta y las promociones Welcome requieren asistencia antes del pago.' : 'Only fixed-price purchases are eligible. Quoted power levels and Welcome offers require assistance before payment.') : c.note}</p>
+                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Solo se aceptan compras con precio definido. Las potencias sin precio público requieren asistencia. La oferta Welcome se aplica a tu primera Network si cumplís las condiciones.' : 'Only fixed-price purchases are eligible. Unpriced power options require assistance. Welcome can be purchased for your first Network if eligible.') : c.note}</p>
               </aside>
             </div>
           </section>

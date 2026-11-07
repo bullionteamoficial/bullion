@@ -1,10 +1,10 @@
 'use client'
 
-import Image from 'next/image'
 import { ArrowRight, Check } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { pricingCopy } from '@/lib/pricing-copy'
+import { HeroDashboardPreview } from '@/components/hero-dashboard-preview'
 
 export function Hero() {
   const { t, lang } = useLanguage()
@@ -41,8 +41,8 @@ export function Hero() {
               {offer.buyLicense}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
-            <CtaLink href="/how-it-works" event="cta_how_it_works" location="hero" variant="ghost">
-              {lang === 'es' ? 'Ver cómo funciona' : 'How it works'}
+            <CtaLink href="/how-it-works#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
+              {lang === 'es' ? 'Ver demo del dashboard' : 'See dashboard demo'}
             </CtaLink>
           </div>
 
@@ -67,51 +67,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative isolate mx-auto flex w-full items-center justify-center lg:-mr-4">
-          <div className="relative aspect-square w-full max-w-[210px] sm:max-w-[500px] lg:max-w-[580px]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-[16%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.26)_0%,rgba(214,175,98,0.10)_42%,transparent_100%)] blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[14%] top-[6%] size-[46%] rounded-full bg-[radial-gradient(closest-side,rgba(255,226,160,0.14),transparent)] blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[22%] bottom-[2%] h-[7%] rounded-[100%] bg-[radial-gradient(closest-side,rgba(214,175,98,0.28),transparent)] blur-xl"
-            />
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 100 100"
-              fill="none"
-              className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent,#000_22%,#000_78%,transparent)]"
-            >
-              <circle cx="50" cy="50" r="49" stroke="rgb(214 175 98)" strokeOpacity="0.2" strokeWidth="0.18" />
-              <circle
-                cx="50"
-                cy="50"
-                r="41"
-                stroke="rgb(214 175 98)"
-                strokeOpacity="0.26"
-                strokeWidth="0.22"
-                strokeDasharray="0.4 1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="hero-float absolute inset-0 flex items-center justify-center">
-              <Image
-                src="/images/bullion-mask-transparent.png"
-                alt={h.maskAlt}
-                width={514}
-                height={713}
-                priority
-                sizes="(min-width: 1024px) 420px, (min-width: 640px) 360px, 250px"
-                className="h-[84%] w-auto select-none [filter:drop-shadow(0_0_26px_rgba(214,175,98,0.16))_drop-shadow(0_26px_34px_rgba(0,0,0,0.55))]"
-              />
-            </div>
-          </div>
-        </div>
+        <HeroDashboardPreview />
       </div>
     </section>
   )

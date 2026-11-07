@@ -43,7 +43,7 @@ export function WelcomeOffer({ location }: { location: string }) {
       </label>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{p.welcomeTerms}</p>
-      {checked && <p role="status" className="mt-2 text-xs font-medium text-gold">{lang === 'es' ? 'La oferta Welcome requiere validación del equipo antes de generar un pago.' : 'Welcome requires team approval before payment can be created.'}</p>}
+      {checked && q.networkCount === 1 && <p role="status" className="mt-2 text-xs font-medium text-gold">{lang === 'es' ? 'Descuento aplicado. Podés continuar al pago con USDT.' : 'Discount applied. Continue to USDT payment.'}</p>}
     </div>
   )
 }
