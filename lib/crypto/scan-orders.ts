@@ -62,6 +62,11 @@ export async function scanCryptoOrders() {
       if (settleError) {
         // The order stays pending for manual investigation. Never consume the event silently.
         console.error('BULLION crypto settlement needs review',{orderId:order.id,code:settleError.code})
+        const {error:reviewError}=await admin.from('crypto_checkout_orders')
+          .update({status:'review',tx_hash:event.transactionHash.toLowerCase()})
+          .eq('id',order.id).eq('status','awaiting_payment')
+        if (reviewError) throw Error('Unable to flag crypto order for review')
+        paid=true // Do not advance the cursor or reissue the address.
         break
       }
       settled++
