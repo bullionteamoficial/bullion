@@ -60,7 +60,7 @@ Consulta de eventos Vercel Analytics del **28/oct/2026 al 7/nov/2026**:
 ## Límites que no se pueden eliminar honestamente con pruebas gratuitas
 1. **Primer pago real BEP20:** el sistema está publicado, pero todavía no se ha realizado una transferencia controlada de USDT en BSC para acreditar detección y activación de licencia en mainnet. No inventar una verificación real.
 2. **GitHub Actions:** las ejecuciones fallan antes de asignar runner (`runner_id=0`, `steps=[]`) tanto con `ubuntu-latest` como con `ubuntu-24.04`. Esto ocurre antes de los comandos del repositorio y podría depender de configuración/cupo/facturación o servicio de GitHub. No se aumentó presupuesto ni se habilitaron servicios pagos. La puerta de pruebas de Vercel ya protege nuevos despliegues.
-3. **Cron comercial diario:** el cron está configurado en `vercel.json` a las 14:00 UTC cada día y sus credenciales existen. El diagnóstico de solo lectura respondió 200. No se invocó manualmente la ruta que realiza envíos y no se certifica una ejecución futura del cron.
+3. **Cron comercial diario — ejecución comprobada:** se observaron cinco correos de bienvenida aceptados el 7/nov a las 14:00 UTC y un seguimiento aceptado el 6/nov a las 14:00 UTC, exactamente la hora de `vercel.json`. El diagnóstico de solo lectura respondió HTTP 200. No hubo un envío manual desde esta auditoría; las futuras ejecuciones se seguirán supervisando como operación normal.
 4. **TRC20:** se mantiene deshabilitado por elección del operador; no se compró TRX ni se activaron billeteras.
 5. **Atribución de marketing:** el código registra las UTM que llegan, pero la atribución de campañas requiere enlaces etiquetados en canales externos; no se modificaron perfiles sociales.
 
