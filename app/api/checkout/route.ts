@@ -106,5 +106,6 @@ export async function GET() {
     renewal:order.renewal_usd,chainId:order.chain_id,
     status:expired && order.status==='awaiting_payment'?'expired':order.status,
     txHash:order.tx_hash,expiresAt:order.expires_at,address,
+    method:'usdt-bep20',createdAt:order.created_at,
   }},{headers:{'Cache-Control':'no-store'}})
 }
