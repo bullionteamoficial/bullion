@@ -1,10 +1,10 @@
 'use client'
 
-import { OfficialText } from '@/components/official-badge'
 import { useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Copy, CreditCard, MessageCircle } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
-import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
+import { WhatsAppButton } from '@/components/contact-buttons'
+import { trackCta } from '@/lib/analytics'
 import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
@@ -60,6 +60,13 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
           <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} as={headingAs} />
         </div>
 
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-3">
+          <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-gold">01 · {lang === 'es' ? 'Elegí' : 'Choose'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">02 · {lang === 'es' ? 'Revisá' : 'Review'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">03 · {lang === 'es' ? 'Pagá en USDT' : 'Pay in USDT'}</span>
+        </div>
         <div className="mt-7 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <div className="space-y-7 sm:space-y-10">
             <fieldset>
@@ -246,13 +253,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs">
                   <a href={whatsAppFor(messageInput)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-muted-foreground hover:text-gold"><MessageCircle className="size-4" aria-hidden="true" />{lang === 'es' ? 'Ayuda por WhatsApp' : 'WhatsApp support'}</a>
-                  <TelegramButton
-                    href={telegramFor(messageInput)}
-                    message={contactMessage}
-                    event="cta_configurator_telegram"
-                    location={location}
-                    label={lang === 'es' ? 'Telegram' : 'Telegram'}
-                  />
+                  <a href={telegramFor(messageInput)} target="_blank" rel="noopener noreferrer" onClick={() => trackCta('cta_configurator_telegram', location)} className="inline-flex min-h-10 items-center text-muted-foreground hover:text-gold">Telegram</a>
                   <button
                     type="button"
                     onClick={copySummary}
