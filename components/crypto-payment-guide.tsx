@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleHelp, Copy, ExternalLink, Info, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleHelp, ShieldCheck } from 'lucide-react'
 import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 import { useLanguage } from '@/components/language-provider'
 
