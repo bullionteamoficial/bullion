@@ -23,8 +23,26 @@ async function tronRequest<T>(path:string,init?:RequestInit):Promise<T> {
  return data as T
 }
 
+/** Read-only probe; deliberately independent of the customer-checkout switch.
+ * Called only from the secret-authenticated payment cron to validate the
+ * newly configured TronGrid key BEFORE any real-money TRON order is allowed.
+ */
+export async function probeTronMainnet():Promise<{ready:boolean;blockHeight:number|null}> {
+ if(!process.env.BULLION_TRON_API_KEY?.trim())return {ready:false,blockHeight:null}
+ const result=await tronRequest<{blockID?:string;block_header?:{raw_data?:{number?:number;timestamp?:number}}}>(
+  '/wallet/getnowblock',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}
+ )
+ const number=result.block_header?.raw_data?.number
+ const timestamp=result.block_header?.raw_data?.timestamp
+ if(!/^[0-9a-fA-F]{64}$/.test(result.blockID??'')||!Number.isSafeInteger(number)||
+    Number(number)<=0||!Number.isSafeInteger(timestamp)||Math.abs(Date.now()-Number(timestamp))>10*60_000)
+  return {ready:false,blockHeight:null}
+ return {ready:true,blockHeight:Number(number)}
+}
+
 export async function assertTronProviderReady(address:string):Promise<void> {
- if(!tronCheckoutEnabled()||!tronHex(address))throw Error('TRON checkout not ready')
+ if(!process.env.BULLION_TRON_API_KEY?.trim()||!tronHex(address))
+  throw Error('TRON API key or receive address missing')
  const data=await tronRequest<{success:boolean;data:unknown[]}>('/v1/accounts/'+address+'/transactions/trc20?'+
   new URLSearchParams({limit:'1',only_confirmed:'true',only_to:'true',contract_address:TRON_USDT_CONTRACT}))
  if(data.success!==true||!Array.isArray(data.data))throw Error('TRON API indexing unavailable')
