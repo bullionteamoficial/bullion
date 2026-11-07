@@ -3,7 +3,7 @@ import {createClient} from '@/lib/supabase/server'
 import {getOutreachAdminClient} from '@/lib/outreach-server'
 import {NETWORK_OPTIONS,POWER_OPTIONS} from '@/lib/control-center-shared'
 import {commercialSnapshot} from '@/lib/commercial'
-import {assertTronProviderReady,tronCheckoutEnabled} from '@/lib/crypto/tron-server'
+import {assertTronProviderReady,tronCheckoutEnabled,isTronReceiverActivated} from '@/lib/crypto/tron-server'
 import {tronHex} from '@/lib/crypto/verify-tron'
 export const dynamic='force-dynamic'
 
@@ -36,12 +36,19 @@ export async function POST(request:Request){
     return NextResponse.json({error:'license_status_requires_review'},{status:409})
  // Selection is always server-priced; the user can never submit a discounted amount.
  const {data:wallets,error:walletError}=await admin.from('crypto_payment_receivers_v2')
-  .select('address').eq('payment_method_id','usdt-trc20').eq('is_enabled',true).limit(1)
+  .select('address').eq('payment_method_id','usdt-trc20').eq('is_enabled',true)
  const {data:enabledMethod,error:methodError}=await admin.from('crypto_payment_methods_v2')
   .select('id').eq('id','usdt-trc20').eq('is_enabled',true).maybeSingle()
- if(walletError||methodError||!enabledMethod||!wallets?.[0]||!tronHex(wallets[0].address))
-  return unavailable()
- try{await assertTronProviderReady(wallets[0].address)}catch{return unavailable()}
+ if(walletError||methodError||!enabledMethod||!wallets?.length||
+    wallets.some(w=>!tronHex(w.address)))return unavailable()
+ // A receiving address can be valid syntactically yet not activated on TRON.
+ // Fail closed before allocating an order; never display an unready wallet.
+ try{
+  await Promise.all(wallets.map(async w=>{
+    await assertTronProviderReady(w.address)
+    if(!(await isTronReceiverActivated(w.address)))throw Error('TRON receiver inactive')
+  }))
+ }catch{return unavailable()}
  // Recycle expired orders without waiting for the next cron cycle.
  // A 72-hour protection window on receivers still applies.
  const {error:expirationError}=await admin.rpc('checkout_expire_tron_orders')
