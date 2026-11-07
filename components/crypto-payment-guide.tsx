@@ -52,6 +52,74 @@ export function CryptoPaymentGuide() {
        <div><h2 className="font-display text-lg font-semibold text-foreground">{step.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p></div>
      </li>)}
    </ol>
+   <section className="mt-9 rounded-2xl border border-white/10 bg-surface/40 p-5 sm:p-7" aria-labelledby="guide-first-time-title">
+     <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-gold">{es ? 'ANTES DE EMPEZAR' : 'BEFORE YOU START'}</p>
+     <h2 id="guide-first-time-title" className="font-display mt-2 text-xl font-bold text-foreground">{es ? 'Nunca compraste criptomonedas: empezá acá' : 'Never bought crypto? Start here'}</h2>
+     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{es ? 'USDT es una criptomoneda cuyo valor busca mantenerse próximo al dólar. Un exchange es una plataforma donde podés comprarla y enviarla; una billetera es una aplicación para guardar y transferir cripto. Para BULLION, lo importante es que el proveedor admita USDT en la red correcta. No todos los proveedores aceptan todos los países ni las mismas redes.' : 'USDT is a cryptocurrency designed to track the US dollar. An exchange lets you buy and send it; a wallet lets you hold and transfer it. For BULLION, your provider must support USDT on the correct network. Country and network availability differ by provider.'}</p>
+     <div className="mt-5 grid gap-4 sm:grid-cols-2">
+       <div className="rounded-xl border border-gold/20 bg-gold/[0.045] p-4">
+         <h3 className="text-sm font-semibold text-foreground">{es ? 'Opción A · Comprar y enviar desde un exchange' : 'Option A · Buy and send from an exchange'}</h3>
+         <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-muted-foreground">
+           {(es ? [
+             'Elegí un exchange legalmente disponible en tu país que ofrezca compra de USDT y retiro por BEP20.',
+             'Abrí tu cuenta con tus datos. Si pide verificar identidad, seguí el procedimiento dentro de su aplicación oficial.',
+             'Buscá «Comprar» o «Depositar dinero». Elegí el método disponible: transferencia, tarjeta u otra opción admitida en tu país.',
+             'Comprá USDT suficiente para la orden de BULLION y las comisiones del proveedor.',
+             'Buscá «Retirar» o «Enviar» → USDT → BNB Smart Chain (BEP20). Copiá la dirección y el importe exactos de la orden BULLION.',
+             'Revisá el importe neto recibido, dirección y red antes de confirmar.',
+           ] : [
+             'Choose a legally available exchange that supports buying USDT and withdrawing on BEP20.',
+             'Create an account using the official app and complete any required identity verification.',
+             'Find Buy or Add funds, and choose an available local payment method.',
+             'Get enough USDT for your BULLION order and the provider’s fees.',
+             'Choose Withdraw or Send → USDT → BNB Smart Chain (BEP20). Enter the exact address and amount from BULLION.',
+             'Verify the net recipient amount, address and network before confirming.',
+           ]).map(x=><li key={x}>{x}</li>)}
+         </ol>
+       </div>
+       <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+         <h3 className="text-sm font-semibold text-foreground">{es ? 'Opción B · Ya tenés USDT en tu billetera' : 'Option B · Already hold USDT in a wallet'}</h3>
+         <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-muted-foreground">
+           {(es ? [
+             'Abrí la billetera donde está tu USDT y confirmá la red en la que lo tenés.',
+             'Si no está en BEP20, no lo envíes todavía: necesitarás un método compatible de transferencia o conversión.',
+             'Para enviar desde una billetera propia sobre BNB Smart Chain, puede hacer falta un poco de BNB para las comisiones de red.',
+             'Entrá a BULLION y generá una orden vigente antes de pagar.',
+             'Elegí USDT sobre BNB Smart Chain, pegá la dirección de esa orden y cargá el importe exacto.',
+             'Confirmá la transacción y volvé a BULLION para seguir su estado.',
+           ] : [
+             'Open your wallet and confirm which network holds your USDT.',
+             'If your funds are on another network, do not send yet; a compatible transfer or conversion path is needed.',
+             'Self-custody wallets on BNB Smart Chain may require some BNB for network fees.',
+             'Create an active order in BULLION before paying.',
+             'Choose USDT on BNB Smart Chain, paste the order address and enter the exact amount.',
+             'Confirm the transfer and return to BULLION to check its status.',
+           ]).map(x=><li key={x}>{x}</li>)}
+         </ol>
+       </div>
+     </div>
+     <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{es ? '¿No encontrás la opción BEP20 o el monto neto no coincide? No transfieras todavía: usá el enlace de asistencia al final de esta guía.' : 'Can’t find BEP20 or the net amount does not match? Don’t send yet; use the support links at the end of this guide.'}</p>
+   </section>
+   <section className="mt-7 rounded-2xl border border-white/10 p-5 sm:p-7">
+     <h2 className="font-display text-xl font-semibold text-foreground">{es ? 'Cómo leer tu orden de BULLION' : 'How to read your BULLION payment order'}</h2>
+     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+       {(es ? [
+         ['Precio de la licencia', 'Precio comercial mostrado en USD. No es necesariamente el número exacto de tokens que tenés que transferir.'],
+         ['Importe exacto a recibir', 'Es la cantidad de USDT que BULLION debe recibir. Puede incluir un identificador adicional. No lo redondees.'],
+         ['Dirección de pago', 'Es el destino asignado a esa orden. Siempre copiala de BULLION, nunca de una captura vieja.'],
+         ['Red de pago', 'Es la blockchain por la que viaja el USDT. Elegí BEP20 / BNB Smart Chain mientras sea la red de tu orden.'],
+         ['Comisión de retiro', 'Algunos exchanges descuentan una comisión. Verificá el monto que efectivamente recibirá BULLION.'],
+         ['Estado y vencimiento', 'La orden tiene un plazo de validez. Después de enviar, aguardá las confirmaciones y no pagues dos veces.'],
+       ] : [
+         ['License price', 'The commercial USD price, not necessarily the exact token amount to transfer.'],
+         ['Exact amount to receive', 'The USDT amount BULLION must receive. It may include an identifier; do not round it.'],
+         ['Payment address', 'The destination assigned to your order. Copy it from the live order, not an old screenshot.'],
+         ['Payment network', 'The blockchain carrying your USDT. Use BEP20 / BNB Smart Chain while that is your order network.'],
+         ['Withdrawal fee', 'Some exchanges deduct fees. Verify the amount BULLION will actually receive.'],
+         ['Status and expiry', 'Orders have a time limit. After sending, wait for confirmations; do not pay twice.'],
+       ]).map(([k,v])=><div key={k} className="rounded-xl border border-white/10 bg-white/[0.02] p-4"><dt className="text-sm font-semibold text-gold">{k}</dt><dd className="mt-1 text-xs leading-relaxed text-muted-foreground">{v}</dd></div>)}
+     </dl>
+   </section>
    <section className="mt-9 rounded-2xl border border-gold/25 bg-gold/[0.055] p-5 sm:p-7">
      <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-foreground"><ShieldCheck className="size-5 text-gold" aria-hidden="true"/>{es?'Comprobaciones antes de enviar':'Checks before sending'}</h2>
      <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
