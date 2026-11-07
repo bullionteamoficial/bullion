@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getOutreachAdminClient } from '@/lib/outreach-server'
 import { NETWORK_OPTIONS, POWER_OPTIONS } from '@/lib/control-center-shared'
 import { commercialSnapshot } from '@/lib/commercial'
-import { assertBscMainnet, checkoutContract, checkoutEnabled } from '@/lib/crypto/server'
+import { assertPaymentRpcReady, checkoutContract, checkoutEnabled } from '@/lib/crypto/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     return NextResponse.json({error:'license_status_requires_review'},{status:409})
   }
   let startBlock:bigint
-  try { startBlock = await assertBscMainnet() } catch { return disabled() }
+  try { startBlock = await assertPaymentRpcReady() } catch { return disabled() }
   const { data: order, error } = await admin.rpc('checkout_create_bep20_order', {
     p_user_id: user.id,
     p_networks: networks,
