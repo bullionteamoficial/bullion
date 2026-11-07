@@ -1,5 +1,6 @@
 -- USDT TRC20 addition; private, additive, disabled until mainnet confirmation.
 -- Existing BEP20 orders, wallets, scanner and payment receipts are untouched.
+ALTER TABLE public.crypto_payment_receivers_v2 ADD COLUMN IF NOT EXISTS last_allocated_at timestamptz;
 INSERT INTO public.crypto_payment_receivers_v2 (payment_method_id,address,label,is_enabled)
 VALUES
  ('usdt-trc20','TSwArGQ4PcX63PXTsHF2RRbMdd7ccKnM4S','BULLION TRON #1',false),
@@ -115,7 +116,7 @@ BEGIN
       WHERE o.receiver_id=a.id
         AND (o.status IN ('awaiting_payment','review')
             OR (o.status='expired' AND o.expires_at>now()-interval '72 hours')))
-  ORDER BY a.created_at,a.id LIMIT 1 FOR UPDATE SKIP LOCKED;
+  ORDER BY a.last_allocated_at NULLS FIRST,a.created_at,a.id LIMIT 1 FOR UPDATE SKIP LOCKED;
  IF NOT FOUND THEN RAISE EXCEPTION 'no available TRON receive address' USING errcode='P0002'; END IF;
  FOR v_suffix IN 1..99 LOOP
    IF NOT EXISTS(SELECT 1 FROM public.crypto_tron_orders
@@ -123,6 +124,7 @@ BEGIN
    THEN v_amount :=p_amount+(v_suffix::numeric/100);EXIT;END IF;
  END LOOP;
  IF v_amount IS NULL THEN RAISE EXCEPTION 'quote amount exhausted' USING errcode='P0002'; END IF;
+ UPDATE public.crypto_payment_receivers_v2 SET last_allocated_at=now() WHERE id=v_receiver.id;
  INSERT INTO public.crypto_tron_orders(user_id,receiver_id,networks,powers,amount_usdt,
   base_price_usd,renewal_usd,pricing_version)
  VALUES(p_user_id,v_receiver.id,v_networks,v_powers,v_amount,p_amount,p_renewal,p_pricing_version)
@@ -205,6 +207,10 @@ BEGIN
         OR (status='awaiting_payment' AND expires_at>now())))
   THEN RAISE EXCEPTION 'existing BEP20 order' USING errcode='23505'; END IF;
  ELSIF TG_TABLE_NAME='crypto_checkout_orders' THEN
+  IF NEW.pricing_version LIKE '%-welcome' AND EXISTS (
+    SELECT 1 FROM public.crypto_tron_orders
+    WHERE user_id=NEW.user_id AND status='activated' AND pricing_version LIKE '%-welcome')
+  THEN RAISE EXCEPTION 'Welcome already used via TRON' USING errcode='23505'; END IF;
   IF EXISTS(SELECT 1 FROM public.crypto_tron_orders
     WHERE user_id=NEW.user_id AND (status='review'
       OR (status='awaiting_payment' AND expires_at>now())))
