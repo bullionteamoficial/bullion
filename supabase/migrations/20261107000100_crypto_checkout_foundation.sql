@@ -8,6 +8,8 @@ create table if not exists public.crypto_receive_addresses (
   address text not null check (address ~ '^0x[0-9A-Fa-f]{40}$'),
   is_enabled boolean not null default false,
   is_assigned boolean not null default false,
+  label text check (label is null or char_length(label) <= 60),
+  last_allocated_at timestamptz,
   created_at timestamptz not null default now(),
   unique (chain_id, address)
 );
@@ -15,11 +17,12 @@ create table if not exists public.crypto_checkout_orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   request_id uuid references public.access_requests(id) on delete set null,
-  receive_address_id uuid unique references public.crypto_receive_addresses(id) on delete restrict,
+  receive_address_id uuid references public.crypto_receive_addresses(id) on delete restrict,
   networks text[] not null check (cardinality(networks) between 1 and 6),
   powers integer[] not null default '{}',
   amount_usdt numeric(18,6) not null check (amount_usdt > 0 and amount_usdt <= 100000),
   renewal_usd numeric(10,2) not null check (renewal_usd >= 0 and renewal_usd <= 100000),
+  base_price_usd numeric(10,2) check (base_price_usd is null or base_price_usd > 0),
   pricing_version text not null,
   chain_id bigint not null default 56 check (chain_id = 56),
   status text not null default 'draft' check (status in
@@ -65,6 +68,9 @@ comment on table public.crypto_checkout_orders is
 alter table public.crypto_checkout_orders
   add column start_block bigint check (start_block is null or start_block >= 0),
   add column scan_cursor bigint check (scan_cursor is null or scan_cursor >= 0);
+create unique index if not exists crypto_checkout_one_open_per_address
+  on public.crypto_checkout_orders(receive_address_id)
+  where status in ('awaiting_payment','detected','confirmed','activating','review');
 create unique index if not exists crypto_checkout_one_open_per_user
   on public.crypto_checkout_orders(user_id) where status in ('awaiting_payment','detected','confirmed','activating');
 
@@ -80,6 +86,8 @@ declare
   v_order public.crypto_checkout_orders;
   v_networks text[];
   v_powers integer[];
+  v_amount numeric(18,6);
+  v_suffix integer;
 begin
   if p_user_id is null or p_start_block is null or p_start_block < 0 or
      p_amount is null or p_amount <= 0 or p_amount > 100000 or
@@ -97,7 +105,7 @@ begin
     for update;
   if found and v_order.expires_at > now() then
     if v_order.networks = v_networks and v_order.powers = v_powers and
-       v_order.amount_usdt = p_amount and v_order.pricing_version = p_pricing_version then
+       v_order.base_price_usd = p_amount and v_order.pricing_version = p_pricing_version then
       return v_order;
     end if;
     raise exception 'existing checkout in progress' using errcode='23505';
@@ -114,18 +122,43 @@ begin
       where o.user_id=p_user_id and o.created_at>now()-interval '24 hours') >= 3
   then raise exception 'checkout order rate limit' using errcode='54000'; end if;
 
-  -- Addresses are pre-provisioned from an operator-controlled wallet.
-  -- An address is NEVER recycled after allocation.
-  select * into v_addr from public.crypto_receive_addresses
-  where is_enabled and not is_assigned and chain_id=56 and
-    lower(token_contract)=lower(p_token_contract)
-  order by created_at, id limit 1 for update skip locked;
+  -- One active order per wallet; wallets can be reused after confirmed settlement.
+  -- An expired or disputed order is NOT automatically recycled: delayed payments
+  -- require investigation before that address is released.
+  select * into v_addr from public.crypto_receive_addresses a
+  where a.is_enabled and a.chain_id=56 and
+    lower(a.token_contract)=lower(p_token_contract) and
+    not exists (
+      select 1 from public.crypto_checkout_orders o
+      where o.receive_address_id=a.id and o.status in
+        ('awaiting_payment','detected','confirmed','activating','review','expired')
+    )
+  order by a.last_allocated_at nulls first, a.created_at, a.id
+  limit 1 for update skip locked;
   if not found then raise exception 'checkout wallet not configured' using errcode='P0002'; end if;
-  update public.crypto_receive_addresses set is_assigned=true where id=v_addr.id;
+  -- Quote-identifying cents. Never reuse the same exact amount on the same
+  -- wallet within a rolling 90-day period, even if a prior order expired.
+  -- The customer sees and approves this exact USDT amount before sending.
+  v_amount := null;
+  for v_suffix in 1..99 loop
+    if not exists (
+      select 1 from public.crypto_checkout_orders o
+      where o.receive_address_id=v_addr.id
+        and o.amount_usdt=p_amount+(v_suffix::numeric/100)
+        and o.created_at>now()-interval '90 days'
+    ) then
+      v_amount := p_amount+(v_suffix::numeric/100);
+      exit;
+    end if;
+  end loop;
+  if v_amount is null then
+    raise exception 'no distinct quote amount available' using errcode='P0002';
+  end if;
+  update public.crypto_receive_addresses set last_allocated_at=now(), is_assigned=true where id=v_addr.id;
   insert into public.crypto_checkout_orders
-    (user_id,receive_address_id,networks,powers,amount_usdt,renewal_usd,
+    (user_id,receive_address_id,networks,powers,amount_usdt,base_price_usd,renewal_usd,
      pricing_version,start_block,scan_cursor,status)
-  values (p_user_id,v_addr.id,v_networks,v_powers,p_amount,p_renewal,
+  values (p_user_id,v_addr.id,v_networks,v_powers,v_amount,p_amount,p_renewal,
           p_pricing_version,p_start_block,p_start_block,'awaiting_payment')
   returning * into v_order;
   return v_order;
@@ -161,7 +194,7 @@ begin
      p_tx_hash !~ '^0x[0-9a-fA-F]{64}$' or
      p_log_index is null or p_log_index < 0 or
      p_block_number is null or p_block_number <= 0 or
-     p_amount_raw is null or p_amount_raw < v_order.amount_usdt * 1000000000000000000
+     p_amount_raw is null or p_amount_raw <> v_order.amount_usdt * 1000000000000000000
   then raise exception 'payment not eligible for settlement' using errcode='22023'; end if;
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_order.user_id::text,0));
