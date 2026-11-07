@@ -1,5 +1,6 @@
 import 'server-only'
-import {TRON_USDT_CONTRACT,tronHex,type TronIndexedTransfer,type TronSolidityReceipt} from './verify-tron'
+import {TRON_USDT_CONTRACT,tronHex,tronBase58FromHex,verifyTronTransfer,type TronIndexedTransfer,type TronSolidityReceipt} from './verify-tron'
+import {ERC20_TRANSFER_TOPIC} from './verify-bep20'
 
 /** A verified TronGrid mainnet API key is required before exposing TRC20 checkout. */
 export function tronCheckoutEnabled():boolean {
@@ -84,4 +85,55 @@ export async function tronSolidifiedReceipt(txid:string):Promise<TronSolidityRec
  })
  if(!data?.id||!data.receipt)return null
  return data
+}
+
+/** Read-only LIVE mainnet canary using a real historical USDT transfer.
+ * It independently reconciles TronGrid's contract event feed, account history
+ * and a solidified transaction receipt. It never creates an order or a license.
+ * Only invoke through the existing secret-authenticated cron, on demand.
+ */
+export async function probeTronRealTransfer():Promise<{
+ verified:boolean;eventsChecked:number;reason:string
+}> {
+ const params=new URLSearchParams({event_name:'Transfer',only_confirmed:'true',
+  limit:'4',order_by:'block_timestamp,desc'})
+ const events=await tronRequest<{success:boolean;data:Array<{
+  transaction_id:string;block_timestamp:number
+ }>}>('/v1/contracts/'+TRON_USDT_CONTRACT+'/events?'+params.toString())
+ if(events.success!==true||!Array.isArray(events.data))
+  throw Error('TRON contract event index unavailable')
+ let checked=0
+ const contract=tronHex(TRON_USDT_CONTRACT)?.slice(2)
+ for(const event of events.data.slice(0,3)){
+  const txid=event.transaction_id?.toLowerCase()
+  if(!txid||!/^[0-9a-f]{64}$/.test(txid)||
+      !Number.isSafeInteger(event.block_timestamp))continue
+  const receipt=await tronSolidifiedReceipt(txid)
+  if(!receipt||receipt.receipt?.result!=='SUCCESS'||receipt.id?.toLowerCase()!==txid)continue
+  for(const log of receipt.log??[]){
+   const emitted=log.address?.toLowerCase().replace(/^0x/,'')
+   const emitted20=emitted?.startsWith('41')&&emitted.length===42?emitted.slice(2):emitted
+   if(emitted20!==contract||log.topics?.length!==3||
+      log.topics[0]?.toLowerCase().replace(/^0x/,'')!==ERC20_TRANSFER_TOPIC.slice(2)||
+      !/^[a-fA-F0-9]{64}$/.test(log.topics[2]??'')||
+      !/^[a-fA-F0-9]{64}$/.test(log.data??''))continue
+   const address=tronBase58FromHex('41'+log.topics[2].slice(-40))
+   if(!address)continue
+   checked++
+   // The actual account index must independently report the same transfer.
+   const observed=await tronConfirmedTransfers(address,
+     new Date(event.block_timestamp-3_000).toISOString())
+   const indexed=observed.find(item=>item.transaction_id?.toLowerCase()===txid&&
+       item.value===BigInt('0x'+log.data).toString()&&item.to===address)
+   if(!indexed)continue
+   const value=BigInt(indexed.value)
+   const price=(value/1000000n).toString()+'.'+(value%1000000n).toString().padStart(6,'0')
+   const result=verifyTronTransfer({
+    hash:txid,address,amount:price,indexed,receipt
+   })
+   if(result.kind==='match'&&result.blockNumber>0)
+    return {verified:true,eventsChecked:checked,reason:'solidified_usdt_event_reconciled'}
+  }
+ }
+ return {verified:false,eventsChecked:checked,reason:'no_reconciled_mainnet_transfer'}
 }

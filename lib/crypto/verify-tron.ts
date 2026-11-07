@@ -24,6 +24,24 @@ export function tronHex(address:string):string|null {
  return hex.slice(0,42).toLowerCase()
 }
 
+/** Encode a canonical TRON mainnet 21-byte hex address as Base58Check.
+ * Used solely for read-only checks of historical public transfers.
+ */
+export function tronBase58FromHex(hex:string):string|null {
+ if(!/^41[0-9a-fA-F]{40}$/.test(hex))return null
+ const bytes=Buffer.from(hex,'hex')
+ const checksum=SHA256(SHA256(bytes)).subarray(0,4)
+ let n=BigInt('0x'+Buffer.concat([bytes,checksum]).toString('hex'))
+ let out=''
+ while(n>0n){
+  const d=Number(n%58n)
+  out=ALPHABET[d]+out
+  n/=58n
+ }
+ const encoded='1'.repeat(Buffer.concat([bytes,checksum]).findIndex(b=>b!==0))+out
+ return tronHex(encoded)===hex.toLowerCase()?encoded:null
+}
+
 export type TronIndexedTransfer={
  transaction_id:string
  block_timestamp:number

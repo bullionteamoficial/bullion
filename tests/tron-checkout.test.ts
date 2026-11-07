@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
-import {TRON_USDT_CONTRACT,tronHex,verifyTronTransfer,type TronIndexedTransfer,type TronSolidityReceipt} from '../lib/crypto/verify-tron'
+import {TRON_USDT_CONTRACT,tronHex,tronBase58FromHex,verifyTronTransfer,type TronIndexedTransfer,type TronSolidityReceipt} from '../lib/crypto/verify-tron'
 
 const addresses=[
  'TSwArGQ4PcX63PXTsHF2RRbMdd7ccKnM4S',
@@ -34,6 +34,8 @@ test('three supplied BULLION TRON addresses pass mainnet Base58Check checksum',(
   assert.match(tronHex(address)??'',/^41[0-9a-f]{40}$/)
  }
  assert.equal(new Set(addresses).size,3)
+ for(const address of addresses)assert.equal(tronBase58FromHex(tronHex(address)!),address)
+ assert.equal(tronBase58FromHex('41'+'00'.repeat(20))!==null,true)
  assert.equal(tronHex(TRON_USDT_CONTRACT)?.length,42)
  assert.equal(tronHex('TSwArGQ4PcX63PXTsHF2RRbMdd7ccKnM4T'),null)
  assert.equal(tronHex('0x131C2aE56e200601027a16B1E5468Cf0eB470755'),null)
@@ -84,4 +86,29 @@ test('read-only provider preflight does not enable TRON orders or bypass payment
  assert.match(monitor,/providerReady/)
  assert.match(monitor,/indexerReady/)
  assert.match(monitor,/checkout_settle_verified_tron/)
+})
+
+test('live canary uses actual confirmed TronGrid events and solidity receipts without crediting licenses',()=>{
+ const provider=readFileSync('lib/crypto/tron-server.ts','utf8')
+ const cron=readFileSync('app/api/cron/crypto-payments/route.ts','utf8')
+ assert.match(provider,/probeTronRealTransfer\(\)/)
+ assert.match(provider,/\/v1\/contracts\/'/)
+ assert.match(provider,/tronSolidifiedReceipt\(txid\)/)
+ assert.match(provider,/tronConfirmedTransfers\(address,/)
+ assert.match(provider,/verifyTronTransfer\(/)
+ assert.match(cron,/tron_canary/)
+ assert.match(cron,/probeTronRealTransfer\(\)/)
+ assert.match(cron,/timingSafeEqual/)
+})
+
+test('TRON pending-order expiration never disables late-payment reconciliation',()=>{
+ const migration=readFileSync('supabase/migrations/20261107000500_tron_order_expiration.sql','utf8')
+ const scanner=readFileSync('lib/crypto/scan-tron-orders.ts','utf8')
+ const api=readFileSync('app/api/checkout/tron/route.ts','utf8')
+ assert.match(migration,/UPDATE public\.crypto_tron_orders/)
+ assert.match(migration,/expires_at<=now\(\)/)
+ assert.match(scanner,/checkout_expire_tron_orders/)
+ assert.match(scanner,/\.in\('status',\['awaiting_payment','expired'\]\)/)
+ assert.match(api,/checkout_expire_tron_orders/)
+ assert.match(migration,/REVOKE ALL ON FUNCTION/)
 })

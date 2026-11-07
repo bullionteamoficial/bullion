@@ -32,6 +32,10 @@ export async function scanTronOrders():Promise<{enabled:boolean;checked:number;s
      }
    } catch {console.warn('BULLION TRON mainnet preflight unavailable')}
  }
+ // Expire stale pending orders before reconciling them as late payments.
+ // This preserves the 72-hour review window and the unique USDT amounts.
+ const {error:expirationError}=await admin.rpc('checkout_expire_tron_orders')
+ if(expirationError)throw Error('Could not expire stale TRON orders')
  const {data:orders,error}=await admin.from('crypto_tron_orders')
   .select('id,receiver_id,amount_usdt,created_at,expires_at,status')
   .in('status',['awaiting_payment','expired'])

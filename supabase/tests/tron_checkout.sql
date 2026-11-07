@@ -96,4 +96,34 @@ BEGIN
  IF current_setting('bullion.tron_second_receiver')::uuid = current_setting('bullion.tron_receiver')::uuid
  THEN RAISE EXCEPTION 'Another order reused a busy TRON receiver';END IF;
 END $$;
+-- Regression: expiration must not permanently block the 3-address pool.
+SELECT set_config('bullion.tron_second_order',:'second_order',true);
+UPDATE public.crypto_tron_orders
+  SET expires_at=now()-interval '1 minute'
+  WHERE id=current_setting('bullion.tron_second_order')::uuid;
+SELECT public.checkout_expire_tron_orders() AS expired_count \gset
+SELECT set_config('bullion.tron_expired_count',:'expired_count',true);
+DO $
+BEGIN
+ IF current_setting('bullion.tron_expired_count')::integer<1 THEN
+  RAISE EXCEPTION 'Expired TRON pending order was never cleaned'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.crypto_tron_orders
+  WHERE id=current_setting('bullion.tron_second_order')::uuid
+   AND status='expired') THEN
+  RAISE EXCEPTION 'Stale order status was not updated'; END IF;
+ IF has_function_privilege('authenticated','public.checkout_expire_tron_orders()','EXECUTE') THEN
+  RAISE EXCEPTION 'Expired-order cleanup RPC was exposed to customers'; END IF;
+END $;
+SELECT o.id next_order,o.receiver_id next_receiver
+ FROM public.checkout_create_tron_order(
+  current_setting('bullion.test_tron_user2')::uuid,
+  ARRAY['ETH'],ARRAY[]::integer[],49,99,'test-welcome-v2-welcome') o
+\gset
+SELECT set_config('bullion.tron_next_receiver',:'next_receiver',true);
+DO $
+BEGIN
+ IF current_setting('bullion.tron_next_receiver')::uuid =
+    current_setting('bullion.tron_second_receiver')::uuid THEN
+  RAISE EXCEPTION 'Reallocated a TRON address inside the 72-hour late-payment hold'; END IF;
+END $;
 ROLLBACK;

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { scanCryptoOrders } from '@/lib/crypto/scan-orders'
 import { scanTronOrders } from '@/lib/crypto/scan-tron-orders'
+import { probeTronRealTransfer } from '@/lib/crypto/tron-server'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
@@ -22,6 +23,21 @@ export async function GET(request: Request) {
   if(bep20.status==='rejected'||tron.status==='rejected')
     return NextResponse.json({error:'monitor_partial_failure',bep20:bep20.status,tron:tron.status},
       {status:503,headers:{'Cache-Control':'no-store'}})
+  // One-shot, secret-authenticated read-only proof against a real confirmed
+  // USDT transfer. Does not create orders, debit wallets or credit licenses.
+  if(new URL(request.url).searchParams.get('tron_canary')==='1'){
+    try{
+      const proof=await probeTronRealTransfer()
+      return NextResponse.json({...bep20.value,tron:tron.value,tronCanary:proof},
+        {status:proof.verified?200:503,headers:{'Cache-Control':'no-store'}})
+    }catch(e){
+      console.error('BULLION TRON canary could not verify public transfer',
+        e instanceof Error?e.message:'unknown')
+      return NextResponse.json({...bep20.value,tron:tron.value,
+        tronCanary:{verified:false,reason:'provider_or_indexer_error'}},
+        {status:503,headers:{'Cache-Control':'no-store'}})
+    }
+  }
   return NextResponse.json({...bep20.value,tron:tron.value},
     {headers:{'Cache-Control':'no-store'}})
 }
