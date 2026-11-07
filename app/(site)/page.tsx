@@ -3,6 +3,7 @@ import { HomeMoreDetails } from '@/components/home-more-details'
 import { Configurator } from '@/components/configurator'
 import { DashboardPreview } from '@/components/dashboard-preview'
 import { FinalCta } from '@/components/final-cta'
+import { TelegramCommunity } from '@/components/telegram-community'
 import { Hero } from '@/components/hero'
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function Page() {
       <Configurator location="home-configurator" />
       <DashboardPreview />
       <HomeMoreDetails />
+      <TelegramCommunity />
       <FinalCta />
     </>
   )

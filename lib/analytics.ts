@@ -3,6 +3,7 @@ import { track } from '@vercel/analytics'
 export type CtaEvent =
   | 'cta_create_account'
   | 'cta_login'
+  | 'cta_telegram_channel'
   | 'cta_telegram'
   | 'cta_whatsapp'
   | 'cta_configurator_whatsapp'
