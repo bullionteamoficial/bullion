@@ -69,4 +69,7 @@ docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres
   -v crypto_4="${CRYPTO_ID_4}" \
   < supabase/tests/crypto_checkout.sql
 
-echo "Administrative RPC, checkout, and security regression tests passed against local Supabase."
+docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  < supabase/tests/multichain_method_catalog.sql
+
+echo "Administrative RPC, checkout, payment-method catalog, and security regression tests passed against local Supabase."

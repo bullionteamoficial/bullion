@@ -35,17 +35,36 @@ export function CryptoPaymentGuide() {
    <Link href="/plans#configurator" className="inline-flex items-center gap-2 text-xs font-medium text-gold hover:underline"><ArrowLeft className="size-4" aria-hidden="true"/>{es?'Volver a las licencias':'Back to licenses'}</Link>
    <header className="mt-8 max-w-3xl">
     <p className="eyebrow flex items-center gap-2"><BookOpen className="size-4" aria-hidden="true"/>{es?'GUÍA PARA PRINCIPIANTES':'BEGINNER GUIDE'}</p>
-    <h1 className="font-display mt-4 text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">{es?'Cómo comprar USDT y pagar tu licencia BULLION':'How to buy USDT and pay for your BULLION license'}</h1>
-    <p className="mt-4 text-base leading-relaxed text-muted-foreground">{es?'No importa si nunca usaste criptomonedas. Seguí estos pasos para entender el proceso y pedinos ayuda por WhatsApp o Telegram cuando lo necesites.':'Never used crypto before? Follow these steps and contact our team through WhatsApp or Telegram at any time.'}</p>
+    <h1 className="font-display mt-4 text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">{es?'Pagá tu licencia con USDT en 3 pasos':'Pay for your license with USDT in 3 steps'}</h1>
+    <p className="mt-4 text-base leading-relaxed text-muted-foreground">{es?'¿Nunca usaste cripto? Empezá mirando el video. Si necesitás ayuda, te acompañamos por WhatsApp o Telegram.':'New to crypto? Start with the video. Our team can help over WhatsApp or Telegram.'}</p>
    </header>
    <div className="mt-7"><CryptoPaymentHelp location="crypto-guide-intro" /></div>
    <div className="mt-8 grid gap-3 sm:grid-cols-3">
      {[
-       {n:'01',label:es?'Elegí la licencia':'Choose license'},
+       {n:'01',label:es?'Creá tu orden':'Create order'},
        {n:'02',label:es?'Conseguí USDT':'Get USDT'},
        {n:'03',label:es?'Pagá por BEP20':'Pay on BEP20'},
      ].map(s=><div key={s.n} className="rounded-xl border border-gold/20 bg-gold/[0.05] p-4"><span className="font-mono text-xs font-bold text-gold">{s.n}</span><p className="mt-1 font-semibold text-foreground">{s.label}</p></div>)}
    </div>
+   <section className="mt-8 overflow-hidden rounded-2xl border border-gold/25 bg-[linear-gradient(130deg,rgba(214,175,98,0.10),rgba(255,255,255,0.01))] p-4 sm:p-6">
+     <p className="font-mono text-xs uppercase tracking-[0.15em] text-gold">{es ? 'VIDEO PARA PRINCIPIANTES' : 'BEGINNER VIDEO'}</p>
+     <h2 className="font-display mt-2 text-xl font-semibold text-foreground">{es ? 'Primero mirá cómo se compra USDT' : 'First, see how to buy USDT'}</h2>
+     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{es ? 'Un tutorial en español de YouTube. Muestra una opción de compra en Binance; los pasos y métodos pueden variar según tu país. Después seguí los pasos de BULLION para enviar por la red correcta.' : 'An external Spanish-language YouTube tutorial showing one way to buy USDT on Binance. Steps and available methods vary by country. Follow BULLION’s instructions for the correct payment network.'}</p>
+     <details className="mt-4 rounded-xl border border-gold/25 bg-black/30 p-3 sm:p-4">
+       <summary className="flex min-h-12 cursor-pointer items-center gap-3 text-sm font-semibold text-gold"><span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-lg">▶</span>{es ? 'Ver tutorial: comprar USDT desde cero' : 'Watch tutorial: buying USDT from scratch'}</summary>
+       <div className="mt-4 aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
+         <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/aFUTHk4621c?rel=0" title="Cómo comprar USDT en Binance: tutorial para principiantes" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+       </div>
+       <a href="https://www.youtube.com/watch?v=aFUTHk4621c" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-medium text-gold hover:underline">{es ? 'Abrir video en YouTube' : 'Open video on YouTube'}</a>
+     </details>
+     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+       <a href="https://www.youtube.com/watch?v=C4ImY4BG420" target="_blank" rel="noopener noreferrer" className="text-gold underline-offset-4 hover:underline">{es ? 'Ver también: cómo enviar USDT' : 'Also watch: how to send USDT (Spanish)'}</a>
+       <span className="text-muted-foreground">{es ? 'Al pagar BULLION, la red y el importe exactos son los de tu orden, no los del video.' : 'Always follow your BULLION order’s exact network and amount, not the video examples.'}</span>
+     </div>
+   </section>
+   <details className="mt-8 rounded-2xl border border-white/10 bg-white/[0.015] p-4 sm:p-6">
+     <summary className="cursor-pointer text-base font-semibold text-foreground">{es ? '¿Necesitás más detalles? Abrí la guía completa' : 'Need more detail? Open the complete guide'}</summary>
+     <div className="mt-5 space-y-4">
    <ol className="mt-9 space-y-4">
      {steps.map((step,i)=><li key={step.title} className="flex gap-4 rounded-2xl border border-white/10 bg-surface/50 p-5 sm:p-6">
        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-gold/30 bg-gold/[0.08] font-mono text-xs font-semibold text-gold">{String(i+1).padStart(2,'0')}</span>
@@ -158,6 +177,8 @@ export function CryptoPaymentGuide() {
        ]).map(([q,a])=><details key={q} className="group rounded-xl border border-white/10 p-4"><summary className="cursor-pointer text-sm font-semibold text-foreground">{q}</summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p></details>)}
      </div>
    </section>
+     </div>
+   </details>
    <div className="mt-8"><CryptoPaymentHelp location="crypto-guide-end" /></div>
    <Link href="/plans#configurator" className="btn-gold mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold">{es?'Elegir mi licencia':'Choose my license'}<ArrowRight className="size-4" aria-hidden="true"/></Link>
   </div>
