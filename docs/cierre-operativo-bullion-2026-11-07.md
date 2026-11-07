@@ -24,7 +24,7 @@ La aplicación BULLION se encuentra desplegada en producción en `https://bullio
 | Diagnóstico comercial autorizado, de solo lectura | HTTP 200; `dryRun=true`; `sent=0`; `configured=true`; `sendingEnabled=true` |
 | Solicitudes pendientes | 3 |
 | Correos de solicitud aceptados por proveedor | 3 |
-| Correos de bienvenida/seguimiento aceptados por proveedor | 6 |
+| Correos de bienvenida/seguimiento aceptados por proveedor | 6; los 5 de bienvenida fueron aceptados el 7/nov a las 14:00 UTC y el recordatorio 72h el 6/nov a las 14:00 UTC |
 | Programador BEP20 | Activo cada 2 minutos; 125 de 125 ejecuciones de la tarea exitosas en la ventana observada de 24 h |
 | Monitor BEP20 HTTP | Respuesta 200, `enabled=true`, orden pendiente consultada, sin liquidaciones nuevas |
 | BEP20 direcciones habilitadas | 3 |
@@ -77,4 +77,4 @@ Consulta de eventos Vercel Analytics del **28/oct/2026 al 7/nov/2026**:
 - Solicitudes: https://bullionmining.app/admin/requests
 - Canal de Telegram: https://t.me/+uJCeckOI9SMzOWYx
 
-**Dictamen:** los cambios y validaciones gratuitas verificables quedaron publicados; las únicas comprobaciones no acreditadas requieren una transferencia real, un evento programado futuro, una configuración bajo autoridad de la cuenta GitHub o el uso de una función de plan pago. BULLION BEP20 sigue habilitado y TRC20 deshabilitado.
+**Dictamen:** los cambios y validaciones gratuitas verificables quedaron publicados; las únicas comprobaciones no acreditadas requieren una transferencia real, una configuración bajo autoridad de la cuenta GitHub o el uso de una función de plan pago. BULLION BEP20 sigue habilitado y TRC20 deshabilitado.
