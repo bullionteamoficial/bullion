@@ -29,6 +29,7 @@ export function updateMeasurementConsent(choice: Exclude<MeasurementConsent, nul
   try {
     window.localStorage.setItem(CONSENT_KEY, choice)
     if (choice === 'declined') window.localStorage.removeItem(ID_KEY)
+    window.dispatchEvent(new Event('bullion:measurement-consent'))
   } catch { /* Fail closed when consent cannot be persisted. */ }
 }
 
