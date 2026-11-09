@@ -53,7 +53,7 @@ export function DeferredDashboardPreview() {
   }, [])
 
   return (
-    <div ref={anchorRef} id="dashboard-demo">
+    <div ref={anchorRef} id={nearby ? undefined : "dashboard-demo"}>
       {nearby ? <DashboardPreview /> : <DemoPlaceholder />}
     </div>
   )
