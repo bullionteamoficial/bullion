@@ -1,5 +1,5 @@
 /**
- * Server-rendered transition skeleton; no balance, license, or HIT data is
+ * Server-rendered transition skeleton; no individual or licensed values are
  * inferred or cached. This appears while the authorized dashboard loads.
  */
 export default function Loading() {
