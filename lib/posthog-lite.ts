@@ -63,7 +63,7 @@ export function captureBullionEvent(event: string, fields: Record<string, string
     keepalive: true,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      token: TOKEN,
+      api_key: TOKEN,
       event,
       distinct_id: distinctId,
       properties: { ...properties, $process_person_profile: false },
