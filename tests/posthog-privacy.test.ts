@@ -22,6 +22,8 @@ describe('optional PostHog privacy boundaries', () => {
     assert.match(consent, /captureBullionEvent\('client_error', \{ area: safeArea, kind: 'browser' \}\)/)
     assert.match(bridge, /\['location', 'area', 'kind'\]/)
     assert.match(bridge, /\$process_person_profile: false/)
+    assert.match(bridge, /api_key: TOKEN/)
+    assert.doesNotMatch(bridge, /\btoken: TOKEN/)
     assert.match(bridge, /window\.localStorage\.removeItem\(ID_KEY\)/)
   })
   it('does not add external JavaScript source; only enables exact regional ingestion in CSP', () => {
