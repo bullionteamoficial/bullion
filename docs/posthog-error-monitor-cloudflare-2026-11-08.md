@@ -39,3 +39,7 @@
 - Sin cuenta de Cloudflare conectada, **no se modifican nameservers**.
 - No hay gastos ni pagos, no cambia checkout BEP20/TRC20, no se envían correos.
 - La medición real en PostHog **no puede validarse** antes de que el usuario conecte su cuenta Free.
+
+## Integridad del despliegue
+- Revisión y cambios integrados mediante [PR #105](https://github.com/bullionteamoficial/bullion/pull/105).
+- La compilación preview del commit revisado pasó las pruebas de aplicación, de seguridad y TypeScript en Vercel; la activación de PostHog permanece bloqueada por bandera y ausencia de token.
