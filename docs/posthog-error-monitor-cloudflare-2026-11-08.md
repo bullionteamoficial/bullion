@@ -43,3 +43,17 @@
 ## Integridad del despliegue
 - Revisión y cambios integrados mediante [PR #105](https://github.com/bullionteamoficial/bullion/pull/105).
 - La compilación preview del commit revisado pasó las pruebas de aplicación, de seguridad y TypeScript en Vercel; la activación de PostHog permanece bloqueada por bandera y ausencia de token.
+
+## Verificación final de activación (9 de noviembre de 2026, 02:40 UTC)
+- La cuenta PostHog fue conectada y se verificó que el proyecto alojado en US Cloud admite el endpoint HTTPS de captura.
+- En DEV se envió **un evento sintético de prueba** (sin información personal), con `api_key`, `distinct_id` de prueba y `$process_person_profile=false`. El endpoint devolvió `HTTP 200 {"status":"Ok"}` y el evento `bullion_dev_integration_probe` apareció en el esquema de eventos consultado desde PostHog.
+- El payload del cliente se corrigió para usar el campo documentado `api_key` (PR #106). El aviso de privacidad ahora distingue datos expresamente enviados de la IP técnica visible durante una solicitud HTTPS (PR #107).
+- Se configuraron `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_REGION=us` y `NEXT_PUBLIC_BULLION_POSTHOG_ENABLED=true` para Preview **y Production** en Vercel. El token del proyecto es público, pero no se incorpora al repositorio.
+- Último despliegue validado: commit `748fd9d021e5750e0398a5df72e92e7ae7cb2db8`, Vercel Production **READY**. `/medicion`, `/` y `/register` respondieron HTTP 200, con el host HTTPS de PostHog incluido solo en `connect-src` de CSP.
+- Se verificaron dominios principales y `www` con `verified=true`; `www` redirige a apex con HTTP 308. No hubo nuevos errores de runtime en la ventana consultada de una hora.
+- **Aviso de privacidad:** la ingesta de PostHog continúa bloqueada por persona hasta el consentimiento explícito. La bandera global habilitada **no equivale** a consentimiento universal. Replays, SDK de autocaptura y captura de formularios siguen deshabilitados.
+- El proyecto PostHog tenía `anonymize_ips=false` cuando se consultó. No se alteraron sus opciones administrativas sin autorización específica; el aviso informa sobre posible procesamiento de IP técnica en las conexiones. Para anonimizar IPs en el propio proyecto se requiere revisar y aprobar esa opción por separado.
+- **Límite de prueba:** la captura sintética en DEV confirma el contrato HTTP, pero no constituye un test de interacción real de una persona en navegador tras aceptar o rechazar. La comprobación visual/interactiva puede realizarse con DevTools en el navegador cuando se necesite.
+- **Cloudflare:** no se creó cuenta, no se alteraron DNS ni nameservers, y no se instaló un segundo proxy. Se mantiene DNS y WAF de Vercel; Cloudflare queda como opción futura, no como impedimento para el lanzamiento.
+- **Coste:** USD 0 de cargos o pagos realizados. PostHog Free ofrece un millón de eventos mensuales y, sin tarjeta/pago habilitado, detiene la ingesta sobre los límites en vez de cobrar automáticamente.
+- Referencias: https://posthog.com/docs/api/capture#single-event · https://posthog.com/pricing · https://vercel.com/kb/guide/vercel-waf-vs-cloudflare-waf
