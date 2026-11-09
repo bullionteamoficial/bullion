@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
 import { UtmCapture } from '@/components/utm-capture'
+import { PostHogConsent, ClientErrorMonitor } from '@/components/posthog-consent'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -53,6 +54,8 @@ export default function RootLayout({
         <LanguageProvider>{children}</LanguageProvider>
         <PwaProvider />
         <UtmCapture />
+        <ClientErrorMonitor />
+        <PostHogConsent />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
