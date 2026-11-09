@@ -41,8 +41,8 @@ export function PostHogConsent() {
       <p className="font-semibold">{lang === 'es' ? 'Ayudanos a mejorar BULLION' : 'Help us improve BULLION'}</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {lang === 'es'
-          ? '¿Nos permitís medir clics y errores anónimos con PostHog? No grabamos pantallas ni formularios. Podés cambiar tu elección acá mismo.'
-          : 'Allow anonymous click and error analytics with PostHog? We do not record screens or forms. You can change your choice here.'}
+          ? '¿Nos permitís medir clics y categorías de errores con un ID seudónimo mediante PostHog? No grabamos pantallas ni formularios. Podés cambiar tu elección acá mismo.'
+          : 'Allow pseudonymous click and error-category analytics with PostHog? We do not record screens or forms. You can change your choice here.'}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => decide('accepted')}
