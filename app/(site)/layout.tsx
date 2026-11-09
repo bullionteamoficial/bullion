@@ -1,13 +1,14 @@
-import { createClient } from '@/lib/supabase/server'
+import { headers } from 'next/headers'
+import { PublicAuthProvider } from '@/components/public-auth-provider'
 import { Footer } from '@/components/footer'
 import { MobileCtaBar } from '@/components/mobile-cta-bar'
 import { Navbar } from '@/components/navbar'
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const email = user?.email ?? null
+  // Keep a request-bound render for per-request CSP nonces. No auth query on public routes.
+  await headers()
   return (
+    <PublicAuthProvider>
     <div className="pub min-h-screen">
       <a
         href="#main"
@@ -15,10 +16,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <Navbar initialEmail={email} />
+      <Navbar />
       <main id="main">{children}</main>
       <Footer />
-      <MobileCtaBar authenticated={Boolean(user)} />
+      <MobileCtaBar />
     </div>
+    </PublicAuthProvider>
   )
 }

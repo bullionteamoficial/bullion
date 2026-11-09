@@ -17,16 +17,21 @@ export type AdminClient = {
 
 export async function getAdminOverview(search: string, status: LicenseStatus, page: number) {
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('admin_license_overview', {
-    p_search: search || null,
-    p_status: status,
-    p_page: page,
-    p_page_size: ADMIN_PAGE_SIZE,
-  })
+  // Both read-only RPCs are independent; avoid a second network waterfall.
+  const [
+    { data, error },
+    { data: metricData, error: metricError },
+  ] = await Promise.all([
+    supabase.rpc('admin_license_overview', {
+      p_search: search || null,
+      p_status: status,
+      p_page: page,
+      p_page_size: ADMIN_PAGE_SIZE,
+    }),
+    supabase.rpc('admin_license_metrics'),
+  ])
 
   if (error) throw new Error('Unable to load administrative overview')
-
-  const { data: metricData, error: metricError } = await supabase.rpc('admin_license_metrics')
   if (metricError) throw new Error('Unable to load administrative metrics')
 
   const rows = (data ?? []) as AdminClient[]
