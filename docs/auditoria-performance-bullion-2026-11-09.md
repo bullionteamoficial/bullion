@@ -49,3 +49,12 @@ Datos verificados ANTES de los cambios:
 - Código: https://github.com/bullionteamoficial/bullion
 - Sitio: https://bullionmining.app
 - Guía de Next.js: https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy
+
+## Comprobaciones después de publicar
+- Versión de producción `931c6f5df8334ccca60770a921657ac681e0f152` (Vercel `READY`).
+- Mismas rutas, de nuevo sin compresión de cuerpo HTTP: `/` **119.285 bytes** frente a 144.870 antes; reducción de **25.585 bytes (17,66%)** de HTML bruto. No equivale automáticamente a una mejora de 17,66% en TTFB/LCP.
+- `/plans`: **89.793 bytes** frente a 89.815 antes; `/how-it-works`: **79.625 bytes** frente a 79.647; ambos sin cambios materiales.
+- Home/planes/how-it-works: HTTP **200**. `/dashboard` sin sesión conserva redirección a `/login?next=%2Fdashboard`; `/api/checkout` sin sesión responde **401**.
+- Se conserva `Cache-Control: private, no-cache, no-store` para HTML público por CSP nonce y `private, no-store` en dashboard.
+- Vercel Runtime Errors: ningún error nuevo en ventana consultada de una hora.
+- No se hicieron cambios de datos ni de métodos de pago durante el release.
