@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
+import { usePublicAuth } from '@/components/public-auth-provider'
 import { useLanguage } from '@/components/language-provider'
 import { InstallApp } from '@/components/install-app'
 import { trackCta } from '@/lib/analytics'
@@ -50,22 +51,12 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
   )
 }
 
-export function Navbar({ initialEmail }: { initialEmail: string | null }) {
+export function Navbar() {
   const router = useRouter()
-  const [email, setEmail] = useState(initialEmail)
-  useEffect(() => {
-    setEmail(initialEmail)
-  }, [initialEmail])
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setEmail(session?.user?.email ?? null)
-    })
-    return () => subscription.unsubscribe()
-  }, [])
+  const { email, ready: sessionReady } = usePublicAuth()
   async function signOut() {
     const { error } = await supabase.auth.signOut()
     if (error) return
-    setEmail(null)
     setOpen(false)
     router.replace('/')
     router.refresh()
@@ -126,7 +117,7 @@ export function Navbar({ initialEmail }: { initialEmail: string | null }) {
 
         <div className="hidden items-center gap-6 lg:flex">
           <LanguageToggle />
-          {email ? (
+          {!sessionReady ? <span aria-hidden="true" className="h-10 w-36 rounded-full bg-white/[0.04]" /> : email ? (
             <div className="flex items-center gap-3">
               <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-sm text-foreground hover:border-gold/60" title={email}>
                 <span className="flex size-7 items-center justify-center rounded-full bg-gold/20 text-gold"><UserRound className="size-4" /></span>
@@ -177,7 +168,7 @@ export function Navbar({ initialEmail }: { initialEmail: string | null }) {
           </ul>
           <div className="flex flex-col gap-3 border-t border-white/[0.06] px-5 pb-6 pt-5 sm:px-8">
             <LanguageToggle className="mb-2" />
-            {email ? (
+            {!sessionReady ? <span aria-hidden="true" className="h-12 w-full rounded-full bg-white/[0.04]" /> : email ? (
               <>
                 <Link href="/dashboard" tabIndex={open ? 0 : -1} className="btn-gold flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold"><UserRound className="size-4" />{accountLabel} · Dashboard</Link>
                 <button type="button" tabIndex={open ? 0 : -1} onClick={signOut} className="btn-ghost flex items-center justify-center gap-2 rounded-full py-3 text-sm font-medium"><LogOut className="size-4" />Cerrar sesión</button>
