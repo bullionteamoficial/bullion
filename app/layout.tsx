@@ -51,11 +51,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${inter.variable} ${manrope.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <PostHogConsent />
+          <ClientErrorMonitor />
+        </LanguageProvider>
         <PwaProvider />
         <UtmCapture />
-        <ClientErrorMonitor />
-        <PostHogConsent />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
