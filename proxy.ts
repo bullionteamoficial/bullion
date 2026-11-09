@@ -7,13 +7,17 @@ export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID())
   const supabaseOrigin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin
   const isDev = process.env.NODE_ENV !== 'production'
+  const posthogEnabled = process.env.NEXT_PUBLIC_BULLION_POSTHOG_ENABLED === 'true' &&
+    /^phc_[A-Za-z0-9_-]+$/.test(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? '')
+  const posthogRegion = process.env.NEXT_PUBLIC_POSTHOG_REGION === 'eu' ? 'eu' : 'us'
+  const posthogConnect = posthogEnabled ? ` https://${posthogRegion}.i.posthog.com` : ''
   const csp = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com${posthogConnect}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
