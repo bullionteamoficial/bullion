@@ -17,6 +17,9 @@ export function PostHogConsent() {
   useEffect(() => {
     setChoice(measurementConsent())
     setReady(true)
+    const sync = () => setChoice(measurementConsent())
+    window.addEventListener('bullion:measurement-consent', sync)
+    return () => window.removeEventListener('bullion:measurement-consent', sync)
   }, [])
 
   if (!posthogAvailable() || !ready) return null
