@@ -12,6 +12,8 @@ const dashboard = read('app/dashboard/page.tsx')
 const loading = read('app/dashboard/loading.tsx')
 const admin = read('lib/supabase/admin-overview.ts')
 const checkout = read('app/api/checkout/route.ts')
+const home = read('app/(site)/page.tsx')
+const deferred = read('components/deferred-dashboard-preview.tsx')
 
 describe('public-navigation performance boundaries', () => {
   it('does not make authenticated server calls from public layout', () => {
@@ -35,6 +37,14 @@ describe('public-navigation performance boundaries', () => {
   it('shows a data-free loading state, not stale credentials or licensed values', () => {
     assert.match(loading, /aria-busy="true"/)
     assert.doesNotMatch(loading, /crypto_|getMyAccess|balance|email|hit_target_usd/)
+  })
+  it('defers the interactive marketing demo until it is near the viewport', () => {
+    assert.match(home, /<DeferredDashboardPreview \/>/)
+    assert.doesNotMatch(home, /import \{ DashboardPreview \}/)
+    assert.match(deferred, /IntersectionObserver/)
+    assert.match(deferred, /rootMargin: '700px 0px'/)
+    assert.match(deferred, /ssr: false/)
+    assert.match(deferred, /hashchange/)
   })
   it('loads independent admin metrics concurrently', () => {
     assert.match(admin, /await Promise\.all\(\[/)
