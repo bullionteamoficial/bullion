@@ -4,7 +4,7 @@ import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
 import { UtmCapture } from '@/components/utm-capture'
-import { PostHogConsent, ClientErrorMonitor } from '@/components/posthog-consent'
+import { ClientErrorMonitor } from '@/components/posthog-consent'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -53,7 +53,6 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <LanguageProvider>
           {children}
-          <PostHogConsent />
           <ClientErrorMonitor />
         </LanguageProvider>
         <PwaProvider />
