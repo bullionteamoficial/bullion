@@ -15,11 +15,9 @@ interface UpgradeRequestModalProps {
   item: LockedItem | null
   owned: { networks: string[]; powers: number[] }
   bep20Available: boolean
-  tronAvailable: boolean
   onClose: () => void
 }
 
-type PaymentMethod = 'bep20' | 'tron'
 type UpgradeOrder = {
   id: string
   networks: string[]
@@ -31,7 +29,7 @@ type UpgradeOrder = {
   address: string | null
   txHash: string | null
   expiresAt: string
-  method: 'usdt-bep20' | 'usdt-trc20'
+  method: 'usdt-bep20'
   createdAt?: string
 }
 
@@ -69,12 +67,10 @@ export function UpgradeRequestModal({
   item,
   owned,
   bep20Available,
-  tronAvailable,
   onClose,
 }: UpgradeRequestModalProps) {
   const { lang } = useLanguage()
   const router = useRouter()
-  const [method, setMethod] = useState<PaymentMethod>(bep20Available ? 'bep20' : 'tron')
   const [order, setOrder] = useState<UpgradeOrder | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -84,34 +80,24 @@ export function UpgradeRequestModal({
     [item, owned.networks, owned.powers],
   )
   const text = itemCopy(item, lang)
-  const available = bep20Available || tronAvailable
+  const available = bep20Available
   const expired = Boolean(order && (order.status === 'expired' || Date.parse(order.expiresAt) < Date.now()))
   const activated = order?.status === 'activated'
 
   const refresh = useCallback(async () => {
-    if (!item) return
-    const paths = [
-      ...(bep20Available ? ['/api/checkout?purpose=upgrade'] : []),
-      ...(tronAvailable ? ['/api/checkout/tron?purpose=upgrade'] : []),
-    ]
-    if (paths.length === 0) return
+    if (!item || !bep20Available) return
     try {
-      const responses = await Promise.all(paths.map((path) => fetch(path, { cache: 'no-store' })))
-      const payloads = await Promise.all(responses.map(async (response) => response.ok ? response.json() : { order: null }))
-      const sameSelection = (order: UpgradeOrder) => quote?.available &&
-        order.networks.join() === quote.networks.join() &&
-        order.powers.join() === quote.powers.join()
-      const orders = (payloads.map((payload) => payload.order).filter(Boolean) as UpgradeOrder[])
-        .filter(sameSelection)
-      const newest = orders.sort(
-        (a, b) => Date.parse(b.createdAt ?? '1970-01-01') - Date.parse(a.createdAt ?? '1970-01-01'),
-      )[0] ?? null
-      setOrder(newest)
-      if (newest) setMethod(newest.method === 'usdt-trc20' ? 'tron' : 'bep20')
+      const response = await fetch('/api/checkout?purpose=upgrade', { cache: 'no-store' })
+      const payload = response.ok ? await response.json() : { order: null }
+      const candidate = payload.order as UpgradeOrder | null
+      const sameSelection = candidate && quote?.available &&
+        candidate.networks.join() === quote.networks.join() &&
+        candidate.powers.join() === quote.powers.join()
+      setOrder(sameSelection ? candidate : null)
     } catch {
       // Keep the current payment instructions visible during temporary network interruptions.
     }
-  }, [bep20Available, item, quote, tronAvailable])
+  }, [bep20Available, item, quote])
 
   useEffect(() => {
     if (!item) return
@@ -130,7 +116,7 @@ export function UpgradeRequestModal({
     setBusy(true)
     setError('')
     try {
-      const response = await fetch(method === 'tron' ? '/api/checkout/tron' : '/api/checkout', {
+      const response = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ upgrade: item }),
@@ -216,25 +202,11 @@ export function UpgradeRequestModal({
           )}
         </section>
 
-        {!order && available && bep20Available && tronAvailable ? (
-          <fieldset>
-            <legend className="text-[10px] font-semibold uppercase tracking-widest text-dim">{lang === 'es' ? 'Red de pago' : 'Payment network'}</legend>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {(['bep20', 'tron'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={method === value}
-                  onClick={() => setMethod(value)}
-                  className={`min-h-11 rounded-lg border px-3 text-left text-xs transition ${method === value ? 'border-gold/60 bg-gold/10 text-gold' : 'border-white/10 bg-black/20 text-dim hover:border-white/25'}`}
-                >
-                  <span className="block font-semibold">USDT · {value === 'tron' ? 'TRC20' : 'BEP20'}</span>
-                  <span className="mt-0.5 block text-[10px] opacity-75">{value === 'tron' ? 'TRON' : 'BNB Smart Chain'}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
+        <section className="rounded-xl border border-gold/25 bg-gold/[0.04] p-4" aria-label={lang === 'es' ? 'Método de pago' : 'Payment method'}>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-dim">{lang === 'es' ? 'Método de pago' : 'Payment method'}</p>
+          <p className="mt-1 text-sm font-semibold text-gold">USDT · BEP20</p>
+          <p className="mt-0.5 text-[10px] text-dim">BNB Smart Chain</p>
+        </section>
 
         {!available ? (
           <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-3 text-xs leading-relaxed text-amber-200">
@@ -258,7 +230,7 @@ export function UpgradeRequestModal({
                         ? (lang === 'es' ? 'La orden venció' : 'The order expired')
                         : (lang === 'es' ? 'Esperando confirmación de blockchain' : 'Waiting for blockchain confirmation')}
                 </p>
-                <p className="mt-1 text-xs text-dim">USDT · {order.method === 'usdt-trc20' ? 'TRC20' : 'BEP20'}</p>
+                <p className="mt-1 text-xs text-dim">USDT · BEP20</p>
               </div>
             </div>
 

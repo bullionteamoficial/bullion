@@ -31,34 +31,42 @@ test('upgrade pricing adds exactly one server-priced entitlement', () => {
   assert.equal(quoteUpgrade(['BTC'], [], { kind: 'power', id: 4 }).available, false)
 })
 
-test('checkout routes derive upgrades from authenticated access instead of browser totals', () => {
-  for (const path of ['app/api/checkout/route.ts', 'app/api/checkout/tron/route.ts']) {
-    const route = read(path)
-    assert.match(route, /get_my_access/)
-    assert.match(route, /quoteUpgrade/)
-    assert.match(route, /upgrade_not_available/)
-    assert.match(route, /p_pricing_version:\s*pricingVersion/)
-  }
+test('BEP20 checkout derives upgrades from authenticated access instead of browser totals', () => {
+  const route = read('app/api/checkout/route.ts')
+  assert.match(route, /get_my_access/)
+  assert.match(route, /quoteUpgrade/)
+  assert.match(route, /upgrade_not_available/)
+  assert.match(route, /p_pricing_version:\s*pricingVersion/)
+
+  const tronRoute = read('app/api/checkout/tron/route.ts')
+  assert.doesNotMatch(tronRoute, /quoteUpgrade|upgrade_not_available|purpose=upgrade/)
 })
 
-test('atomic settlement preserves the active license and adds one paid entitlement', () => {
+test('BEP20 settlement preserves the active license and adds one paid entitlement', () => {
   const migration = read('supabase/migrations/20261116000100_paid_license_upgrades.sql')
   assert.match(migration, /upgrade must add exactly one entitlement/)
   assert.match(migration, /crypto_checkout_automatic_upgrade/)
-  assert.match(migration, /tron_checkout_automatic_upgrade/)
+  assert.doesNotMatch(migration, /tron_checkout_automatic_upgrade|checkout_create_tron_order/)
   assert.match(migration, /powers_expires_at=case/)
   assert.match(migration, /security definer set search_path\s*=\s*''/i)
 })
 
-test('every withdrawal entry point stays visible but disabled before the target', () => {
+test('withdrawal entry points stay clickable and the modal owns target gating', () => {
   const dashboard = read('components/dashboard.tsx')
   const card = read('components/event-card.tsx')
   const recent = read('components/recent-hits.tsx')
   const latest = read('components/latest-hit.tsx')
-  assert.match(dashboard, /withdrawalTargetReached/)
-  assert.match(dashboard, /withdrawalsAvailable/)
-  assert.match(dashboard, /Retiro permitido/)
-  assert.match(card, /disabled=\{!withdrawalsEnabled\}/)
-  assert.match(recent, /disabled=\{!withdrawalsEnabled\}/)
-  assert.match(latest, /disabled=\{!withdrawalsEnabled\}/)
+  assert.match(dashboard, /role="progressbar"/)
+  assert.match(dashboard, /withdrawalMissing/)
+  assert.match(dashboard, /disabled=\{!withdrawalsAvailable \|\| withdrawSuccess\}/)
+  assert.doesNotMatch(dashboard, /Estado retiro|Withdrawal status|Retiro permitido|Withdrawal allowed/)
+  assert.doesNotMatch(card, /disabled=\{!withdrawalsEnabled\}/)
+  assert.doesNotMatch(recent, /disabled=\{!withdrawalsEnabled\}/)
+  assert.doesNotMatch(latest, /disabled=\{!withdrawalsEnabled\}/)
+})
+
+test('dashboard upgrades expose USDT BEP20 as the only payment method', () => {
+  const modal = read('components/upgrade-request-modal.tsx')
+  assert.match(modal, /USDT · BEP20/)
+  assert.doesNotMatch(modal, /TRC20|tronAvailable|checkout\/tron/)
 })

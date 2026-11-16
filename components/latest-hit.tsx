@@ -11,8 +11,6 @@ import { STATUS_BADGE, STATUS_LABEL, cn, formatTime, formatUsd, shortId } from '
 
 interface LatestHitProps {
   event: SimEvent | null
-  withdrawalsEnabled: boolean
-  withdrawalsNote?: string | null
   withdrawBusyId: string | null
   onView: (id: string) => void
   onWithdraw: (id: string) => void
@@ -26,7 +24,7 @@ interface Notice {
 }
 
 /** Mobile spotlight for the most recent HIT, with a brief in-flow notice when a new one is validated. */
-export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdrawBusyId, onView, onWithdraw }: LatestHitProps) {
+export function LatestHit({ event, withdrawBusyId, onView, onWithdraw }: LatestHitProps) {
   const { lang } = useLanguage()
   const [notice, setNotice] = useState<Notice | null>(null)
   // Seeded with the HIT already present on mount so a reload never replays its notice.
@@ -137,9 +135,7 @@ export function LatestHit({ event, withdrawalsEnabled, withdrawalsNote, withdraw
               <WithdrawButton
                 className="flex-1"
                 onClick={() => onWithdraw(event.id)}
-                disabled={!withdrawalsEnabled}
                 loading={withdrawBusyId === event.id}
-                disabledReason={withdrawalsNote ?? (lang === 'es' ? 'Retiros no disponibles por ahora.' : 'Withdrawals are currently unavailable.')}
               />
             ) : null}
           </div>

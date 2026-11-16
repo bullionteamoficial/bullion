@@ -14,8 +14,6 @@ interface EventCardProps {
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
   onWithdraw: (id: string) => void
-  withdrawalsEnabled: boolean
-  withdrawalDisabledReason: string
 }
 
 export const EventCard = memo(function EventCard({
@@ -23,8 +21,6 @@ export const EventCard = memo(function EventCard({
   onView,
   onToggleReviewed,
   onWithdraw,
-  withdrawalsEnabled,
-  withdrawalDisabledReason,
 }: EventCardProps) {
   const { lang } = useLanguage()
   const statusLabels = lang === 'es'
@@ -86,8 +82,6 @@ export const EventCard = memo(function EventCard({
             tone="green"
             size="sm"
             onClick={() => onWithdraw(event.id)}
-            disabled={!withdrawalsEnabled}
-            title={!withdrawalsEnabled ? withdrawalDisabledReason : undefined}
           >
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
             {lang === 'es' ? 'RETIRAR' : 'WITHDRAW'}

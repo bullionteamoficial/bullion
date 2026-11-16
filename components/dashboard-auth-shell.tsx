@@ -15,7 +15,6 @@ interface DashboardAuthShellProps {
   requestNotice?: string
   recordingUserId?: string | null
   cryptoCheckoutEnabled?: boolean
-  tronAvailable?: boolean
 }
 
 export function DashboardAuthShell({
@@ -26,7 +25,6 @@ export function DashboardAuthShell({
   requestNotice,
   recordingUserId = null,
   cryptoCheckoutEnabled = false,
-  tronAvailable = false,
 }: DashboardAuthShellProps) {
   const router = useRouter()
 
@@ -59,7 +57,6 @@ export function DashboardAuthShell({
       access={access}
       requestNotice={requestNotice}
       cryptoCheckoutEnabled={cryptoCheckoutEnabled}
-      tronAvailable={tronAvailable}
       onLogout={logout}
       onClearData={() => undefined}
     />

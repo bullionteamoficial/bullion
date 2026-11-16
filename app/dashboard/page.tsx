@@ -47,7 +47,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       }}
       requestNotice={request}
       cryptoCheckoutEnabled={checkoutEnabled()}
-      tronAvailable={tronCheckoutEnabled()}
     />
   )
 }
