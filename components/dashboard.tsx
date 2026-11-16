@@ -30,7 +30,7 @@ import { useSimulation } from '@/hooks/use-simulation'
 import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
 import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
 import { MAX_EVENTS_PERSISTED } from '@/lib/simulation'
-import { cn, formatClock, formatCount } from '@/lib/utils'
+import { cn, formatClock, formatCount, formatUsd } from '@/lib/utils'
 
 export interface DashboardAccess {
   networks: string[]
@@ -51,6 +51,8 @@ interface DashboardProps {
   isAdmin?: boolean
   access?: DashboardAccess
   requestNotice?: string
+  cryptoCheckoutEnabled?: boolean
+  tronAvailable?: boolean
   /** Id del usuario cuando tiene activo el Modo Grabación DEMO; null en modo normal. */
   recordingUserId?: string | null
   onLogout: () => void
@@ -70,6 +72,8 @@ export function Dashboard({
   isAdmin = false,
   access,
   requestNotice,
+  cryptoCheckoutEnabled = false,
+  tronAvailable = false,
   recordingUserId = null,
   onLogout,
   onClearData,
@@ -82,8 +86,15 @@ export function Dashboard({
     () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
     [access],
   )
+  const ownedUpgradeEntitlements = useMemo(
+    () => ({ networks: permissions.categories, powers: permissions.speeds.filter((speed) => speed !== 1) }),
+    [permissions],
+  )
   const sim = useSimulation(permissions, userId, recordingUserId)
   const { state } = sim
+  const withdrawalTarget = access?.hit_target_usd ?? 0
+  const withdrawalTargetReached = state.totalSimulatedValue >= withdrawalTarget
+  const withdrawalsAvailable = withdrawalsEnabled && withdrawalTargetReached
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -124,6 +135,7 @@ export function Dashboard({
         warning: 'Verificá que la dirección corresponda a la red seleccionada. Los envíos a redes incorrectas pueden provocar pérdidas de fondos.',
         required: 'Seleccioná una red e introducí una dirección de wallet.', invalid: 'La dirección no coincide con el formato esperado para la red seleccionada.',
         success: 'Solicitud de retiro registrada correctamente.',
+        target: `Alcanza el objetivo de ${formatUsd(withdrawalTarget)} para habilitar retiros. Acumulado válido: ${formatUsd(state.totalSimulatedValue)}.`,
       }
     : {
         title: 'Withdraw funds', cancel: 'Cancel', continue: 'Continue', network: 'Withdrawal network',
@@ -131,7 +143,11 @@ export function Dashboard({
         warning: 'Verify that the address matches the selected network. Sending to the wrong network may result in loss of funds.',
         required: 'Select a network and enter a wallet address.', invalid: 'The address does not match the expected format for the selected network.',
         success: 'Withdrawal request registered successfully.',
+        target: `Reach the ${formatUsd(withdrawalTarget)} target to enable withdrawals. Valid accumulated value: ${formatUsd(state.totalSimulatedValue)}.`,
       }
+  const withdrawalDisabledReason = !withdrawalsEnabled
+    ? access?.withdrawals_note ?? copy.withdrawalsUnavailable
+    : withdrawalCopy.target
 
   function isValidWithdrawalAddress(network: string, address: string) {
     const value = address.trim()
@@ -143,6 +159,10 @@ export function Dashboard({
   }
 
   function submitWithdrawal() {
+    if (!withdrawalsAvailable) {
+      setWithdrawError(withdrawalDisabledReason)
+      return
+    }
     if (!withdrawNetwork || !withdrawAddress.trim()) {
       setWithdrawError(withdrawalCopy.required)
       return
@@ -168,14 +188,14 @@ export function Dashboard({
 
   const requestWithdrawal = useCallback(
     (id: string) => {
-      if (!withdrawalsEnabled) return
+      if (!withdrawalsAvailable) return
       setWithdrawId(id)
       setWithdrawNetwork('')
       setWithdrawAddress('')
       setWithdrawError('')
       setWithdrawSuccess(false)
     },
-    [withdrawalsEnabled],
+    [withdrawalsAvailable],
   )
 
   const latestHit = useMemo(
@@ -329,8 +349,8 @@ export function Dashboard({
           <div className="dashboard-latest min-w-0">
             <LatestHit
               event={latestHit}
-              withdrawalsEnabled={withdrawalsEnabled}
-              withdrawalsNote={access?.withdrawals_note}
+              withdrawalsEnabled={withdrawalsAvailable}
+              withdrawalsNote={withdrawalDisabledReason}
               withdrawBusyId={withdrawBusyId}
               onView={setDetailId}
               onWithdraw={requestWithdrawal}
@@ -349,8 +369,8 @@ export function Dashboard({
         {showHistory ? (
           <RecentHits
             events={recentHits}
-            withdrawalsEnabled={withdrawalsEnabled}
-            withdrawalsNote={access?.withdrawals_note}
+            withdrawalsEnabled={withdrawalsAvailable}
+            withdrawalsNote={withdrawalDisabledReason}
             withdrawBusyId={withdrawBusyId}
             onView={setDetailId}
             onWithdraw={requestWithdrawal}
@@ -391,6 +411,18 @@ export function Dashboard({
                 <span className="col-span-2 sm:col-auto">{copy.networks}: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : copy.none}</span></span>
                 <span className="col-span-2 sm:col-auto">{lang === 'es' ? 'Potencias' : 'Powers'}: <span className="text-ink">{permissions.speeds.map((power) => 'x' + power).join(' · ')}</span></span>
                 <span>{copy.target}: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
+                <span className="col-span-2 sm:col-auto">
+                  {lang === 'es' ? 'Estado retiro' : 'Withdrawal status'}:{' '}
+                  <span className={withdrawalsAvailable ? 'text-neon-green' : 'text-amber-300'}>
+                    {withdrawalsAvailable
+                      ? (lang === 'es' ? 'Retiro permitido' : 'Withdrawal allowed')
+                      : !withdrawalsEnabled
+                        ? (lang === 'es' ? 'Bloqueado por licencia' : 'Blocked by license')
+                        : (lang === 'es'
+                            ? `Faltan ${formatUsd(Math.max(0, withdrawalTarget - state.totalSimulatedValue))}`
+                            : `${formatUsd(Math.max(0, withdrawalTarget - state.totalSimulatedValue))} remaining`)}
+                  </span>
+                </span>
                 {expiry ? <span>{copy.expires}: <span className="text-ink">{expiry}</span></span> : null}
                 {!withdrawalsEnabled ? (
                   <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
@@ -422,6 +454,8 @@ export function Dashboard({
                   onView={setDetailId}
                   onToggleReviewed={sim.toggleReviewed}
                   onWithdraw={requestWithdrawal}
+                  withdrawalsEnabled={withdrawalsAvailable}
+                  withdrawalDisabledReason={withdrawalDisabledReason}
                   onExportJson={() => allowExport && exportJson()}
                   onExportCsv={() => allowExport && exportCsv()}
                 />
@@ -502,7 +536,9 @@ export function Dashboard({
 
       <UpgradeRequestModal
         item={lockedItem}
-        owned={{ networks: permissions.categories, powers: permissions.speeds.filter((s) => s !== 1) }}
+        owned={ownedUpgradeEntitlements}
+        bep20Available={cryptoCheckoutEnabled}
+        tronAvailable={tronAvailable}
         onClose={() => setLockedItem(null)}
       />
 

@@ -15,6 +15,8 @@ interface EventHistoryProps {
   onView: (id: string) => void
   onToggleReviewed: (id: string) => void
   onWithdraw: (id: string) => void
+  withdrawalsEnabled: boolean
+  withdrawalDisabledReason: string
   onExportJson: () => void
   onExportCsv: () => void
 }
@@ -26,6 +28,8 @@ export function EventHistory({
   onView,
   onToggleReviewed,
   onWithdraw,
+  withdrawalsEnabled,
+  withdrawalDisabledReason,
   onExportJson,
   onExportCsv,
 }: EventHistoryProps) {
@@ -87,6 +91,8 @@ export function EventHistory({
               onView={onView}
               onToggleReviewed={onToggleReviewed}
               onWithdraw={onWithdraw}
+              withdrawalsEnabled={withdrawalsEnabled}
+              withdrawalDisabledReason={withdrawalDisabledReason}
             />
           ))}
         </div>
