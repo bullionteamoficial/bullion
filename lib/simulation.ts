@@ -85,6 +85,13 @@ export const SPEEDS: Record<
 
 export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4, 8, 12]
 
+export const BASIC_X1_PROFILE = {
+  timezone: 'America/Argentina/Buenos_Aires',
+  dailyReferenceUsd: { min: 1, max: 5 },
+  hitValueUsd: { min: 0.03, max: 0.22 },
+  intervalMs: { min: 12 * 60_000, max: 95 * 60_000 },
+} as const
+
 export const MAX_EVENTS_IN_MEMORY = 100
 export const MAX_EVENTS_PERSISTED = 60
 export const MAX_TERMINAL_LINES = 200
@@ -137,6 +144,77 @@ export function createSimId(): string {
 function round(value: number, decimals: number): number {
   const factor = 10 ** decimals
   return Math.round(value * factor) / factor
+}
+
+const argentinaDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BASIC_X1_PROFILE.timezone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+export function argentinaDayKey(timestamp: number): string {
+  const parts = argentinaDayFormatter.formatToParts(new Date(timestamp))
+  const year = parts.find((part) => part.type === 'year')?.value
+  const month = parts.find((part) => part.type === 'month')?.value
+  const day = parts.find((part) => part.type === 'day')?.value
+  return `${year}-${month}-${day}`
+}
+
+function stableHash(value: string): number {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+export function basicProfileDailyReferenceUsd(timestamp: number, category: CategoryId): number {
+  const { min, max } = BASIC_X1_PROFILE.dailyReferenceUsd
+  const cents = Math.round((max - min) * 100)
+  return min + (stableHash(`${argentinaDayKey(timestamp)}:${category}`) % (cents + 1)) / 100
+}
+
+export function basicProfileDailyValue(events: SimEvent[], timestamp: number): number {
+  const day = argentinaDayKey(timestamp)
+  return round(
+    events
+      .filter((event) => event.status === 'VERIFIED' && argentinaDayKey(event.timestamp) === day)
+      .reduce((total, event) => total + event.value, 0),
+    2,
+  )
+}
+
+export function nextBasicProfileIntervalMs(roll: number = Math.random()): number {
+  const { min, max } = BASIC_X1_PROFILE.intervalMs
+  const normalized = Math.min(1, Math.max(0, roll))
+  return Math.round(min + normalized * normalized * (max - min))
+}
+
+export function buildBasicProfileEvent(
+  seed: EventSeed,
+  category: CategoryId,
+  now: number,
+  remainingDailyUsd: number,
+): SimEvent | null {
+  if (remainingDailyUsd < 0.01) return null
+  const def = CATEGORIES[category]
+  const { min, max } = BASIC_X1_PROFILE.hitValueUsd
+  const naturalValue = round(min + seed.amountRoll * seed.amountRoll * (max - min), 2)
+  const value = Math.min(naturalValue, round(remainingDailyUsd, 2))
+  if (value < 0.01) return null
+  return {
+    id: `EVT-${seed.hex}`,
+    timestamp: now,
+    category,
+    amount: round(value / def.unitValue, Math.max(def.decimals, 8)),
+    value,
+    status: 'VERIFIED',
+    reviewed: false,
+    important: seed.importantRoll < 0.08,
+    willFail: false,
+  }
 }
 
 export function buildEvent(
@@ -207,7 +285,9 @@ export function buildDemoEvent(
 }
 
 export function formatAmount(amount: number, category: CategoryId): string {
-  return `+${amount.toFixed(CATEGORIES[category].decimals)} ${category}`
+  const configuredDecimals = CATEGORIES[category].decimals
+  const decimals = amount > 0 && amount < 10 ** -configuredDecimals ? 8 : configuredDecimals
+  return `+${amount.toFixed(decimals)} ${category}`
 }
 
 export function computeProcessRate(speed: SpeedMultiplier, roll: number): number {

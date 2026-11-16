@@ -46,6 +46,7 @@ export interface DashboardAccess {
 }
 
 interface DashboardProps {
+  userId: string
   username: string
   isAdmin?: boolean
   access?: DashboardAccess
@@ -64,6 +65,7 @@ function formatExpiry(value: string | null | undefined) {
 }
 
 export function Dashboard({
+  userId,
   username,
   isAdmin = false,
   access,
@@ -80,7 +82,7 @@ export function Dashboard({
     () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
     [access],
   )
-  const sim = useSimulation(permissions, recordingUserId)
+  const sim = useSimulation(permissions, userId, recordingUserId)
   const { state } = sim
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
