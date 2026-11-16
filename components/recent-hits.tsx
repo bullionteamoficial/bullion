@@ -10,8 +10,6 @@ import { STATUS_BADGE, STATUS_LABEL, cn, formatTime, formatUsd, shortId } from '
 
 interface RecentHitsProps {
   events: SimEvent[]
-  withdrawalsEnabled: boolean
-  withdrawalsNote?: string | null
   withdrawBusyId: string | null
   onView: (id: string) => void
   onWithdraw: (id: string) => void
@@ -21,8 +19,6 @@ interface RecentHitsProps {
 /** Condensed mobile preview of the latest HITS; the full history stays in its disclosure. */
 export function RecentHits({
   events,
-  withdrawalsEnabled,
-  withdrawalsNote,
   withdrawBusyId,
   onView,
   onWithdraw,
@@ -95,9 +91,7 @@ export function RecentHits({
                     <WithdrawButton
                       className="px-3 tracking-[0.1em]"
                       onClick={() => onWithdraw(event.id)}
-                      disabled={!withdrawalsEnabled}
                       loading={withdrawBusyId === event.id}
-                      disabledReason={withdrawalsNote ?? (lang === 'es' ? 'Retiros no disponibles por ahora.' : 'Withdrawals are currently unavailable.')}
                     />
                   ) : null}
                 </div>

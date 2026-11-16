@@ -46,6 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         show_terminal: access.show_terminal,
       }}
       requestNotice={request}
+      cryptoCheckoutEnabled={checkoutEnabled()}
     />
   )
 }

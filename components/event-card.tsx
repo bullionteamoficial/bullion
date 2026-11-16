@@ -78,7 +78,11 @@ export const EventCard = memo(function EventCard({
           {lang === 'es' ? 'Ver detalles' : 'View details'}
         </NeonButton>
         {event.status === 'VERIFIED' ? (
-          <NeonButton tone="green" size="sm" onClick={() => onWithdraw(event.id)}>
+          <NeonButton
+            tone="green"
+            size="sm"
+            onClick={() => onWithdraw(event.id)}
+          >
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
             {lang === 'es' ? 'RETIRAR' : 'WITHDRAW'}
           </NeonButton>
