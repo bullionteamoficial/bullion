@@ -91,8 +91,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-xs text-muted-foreground">{a.success.spam}</p>
-            <EmailConfirmationHelp email={sentTo} lang={lang} />
+            <EmailConfirmationHelp email={sentTo} lang={lang} initialCooldownSeconds={60} />
             <button type="button" onClick={() => setSentTo('')} className="mt-3 text-sm text-gold hover:underline">
               {lang === 'es' ? 'Corregir correo' : 'Correct email'}
             </button>

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { HomeMoreDetails } from '@/components/home-more-details'
 import { Configurator } from '@/components/configurator'
-import { DashboardPreview } from '@/components/dashboard-preview'
+import { DeferredDashboardPreview } from '@/components/deferred-dashboard-preview'
 import { FinalCta } from '@/components/final-cta'
+import { TelegramCommunity } from '@/components/telegram-community'
 import { Hero } from '@/components/hero'
 
 export const metadata: Metadata = {
@@ -14,8 +15,9 @@ export default function Page() {
     <>
       <Hero />
       <Configurator location="home-configurator" />
-      <DashboardPreview />
+      <DeferredDashboardPreview />
       <HomeMoreDetails />
+      <TelegramCommunity />
       <FinalCta />
     </>
   )

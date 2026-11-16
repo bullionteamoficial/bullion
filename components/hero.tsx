@@ -5,6 +5,7 @@ import { ArrowRight, Check, Cpu, Network, ShieldCheck } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
 import { useLanguage } from '@/components/language-provider'
 import { pricingCopy } from '@/lib/pricing-copy'
+import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 
 export function Hero() {
   const { t, lang } = useLanguage()
@@ -37,14 +38,16 @@ export function Hero() {
           </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <CtaLink href="/plans#configurator" event="cta_welcome_offer" location="hero" className="sm:px-8">
-              {lang === 'es' ? 'Comprar licencia' : 'Buy license'}
+            <CtaLink href="/plans#configurator" event="cta_buy_license" location="hero" className="sm:px-8">
+              {offer.buyLicense}
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
-            <CtaLink href="/#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
+            <CtaLink href="/how-it-works#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
               {lang === 'es' ? 'Ver demo del dashboard' : 'View dashboard demo'}
             </CtaLink>
           </div>
+
+          <div className="mt-5 max-w-xl"><CryptoPaymentHelp location="hero" compact /></div>
 
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
             {h.micro.map((item) => (

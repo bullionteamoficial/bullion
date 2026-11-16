@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
 import { UtmCapture } from '@/components/utm-capture'
+import { ClientErrorMonitor } from '@/components/posthog-consent'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -50,7 +51,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${inter.variable} ${manrope.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <ClientErrorMonitor />
+        </LanguageProvider>
         <PwaProvider />
         <UtmCapture />
         {process.env.NODE_ENV === 'production' && <Analytics />}

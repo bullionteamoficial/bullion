@@ -16,14 +16,15 @@ const NETWORKS: Network[] = ['BTC', 'ETH', 'LTC', 'DOGE', 'SOL', 'XMR']
 const POWERS: Power[] = [1, 2, 4, 8, 12]
 const INITIAL_NETWORKS: Network[] = ['BTC', 'ETH']
 const NETWORK_PHASE: Record<Network, number> = { BTC: 0.2, ETH: 1.1, LTC: 2.3, DOGE: 3.4, SOL: 4.2, XMR: 5.1 }
+// Conservative sample amounts: the power selector must not imply proportional earnings.
 const HIT_RANGES: Record<Power, readonly [number, number]> = {
-  1: [18, 75],
-  2: [55, 160],
-  4: [130, 330],
-  8: [300, 650],
-  12: [520, 900],
+  1: [5, 12],
+  2: [6, 15],
+  4: [8, 19],
+  8: [10, 24],
+  12: [12, 30],
 }
-const BASE_BALANCE = 12_784.72
+const BASE_BALANCE = 184.72
 const formatAmount = (amount: number) => amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 const DEMO_CSS = `
@@ -61,8 +62,8 @@ function buildHit(sequence: number, active: Network[], power: Power): Hit {
   const network = active[sequence % active.length]
   const [minimum, maximum] = HIT_RANGES[power]
   const seededValue = ((sequence * 47 + Math.round(NETWORK_PHASE[network] * 31)) % 101) / 100
-  const networkBoost = 1 + Math.min(0.25, (active.length - 1) * 0.05)
-  const amount = Math.min(1_199, (minimum + (maximum - minimum) * seededValue) * networkBoost)
+  const networkBoost = 1 + Math.min(0.10, (active.length - 1) * 0.02)
+  const amount = Math.min(35, (minimum + (maximum - minimum) * seededValue) * networkBoost)
   return { id: sequence, network, amount: Number(amount.toFixed(2)), time: simulatedTime(sequence) }
 }
 
@@ -139,14 +140,33 @@ function MiningDemo({ es }: { es: boolean }) {
   const [hits, setHits] = useState<Hit[]>(() => [buildHit(23, INITIAL_NETWORKS, 2), buildHit(22, INITIAL_NETWORKS, 2), buildHit(21, INITIAL_NETWORKS, 2)])
   const [balance, setBalance] = useState(BASE_BALANCE)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sequenceRef = useRef(23)
+  const demoRootRef = useRef<HTMLDivElement>(null)
+  const [isVisible, setIsVisible] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
-  const baseDelay: Record<Power, number> = { 1: 4200, 2: 3200, 4: 2200, 8: 1100, 12: 620 }
-  const delay = Math.max(460, baseDelay[power] - (active.length - 1) * 45)
+  // Visitors see the first new HIT quickly, followed by a restrained power-based pace.
+  const baseDelay: Record<Power, number> = { 1: 4200, 2: 3400, 4: 2700, 8: 2100, 12: 1700 }
+  const steadyDelay = Math.max(1350, baseDelay[power] - (active.length - 1) * 70)
+  const delay = sequence === 23 ? 850 : steadyDelay
 
   useEffect(() => {
-    if (!running || active.length === 0) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotion = () => setReducedMotion(motion.matches)
+    syncMotion()
+    motion.addEventListener('change', syncMotion)
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.06 })
+    if (demoRootRef.current) observer.observe(demoRootRef.current)
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', syncMotion)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!running || active.length === 0 || !isVisible || reducedMotion || document.hidden) return
     timerRef.current = setTimeout(() => {
-      const next = sequence + 1
+      const next = ++sequenceRef.current
       const hit = buildHit(next, active, power)
       setSequence(next)
       setHits(previous => [hit, ...previous].slice(0, Math.min(9, 4 + Math.ceil(power / 2))))
@@ -155,7 +175,7 @@ function MiningDemo({ es }: { es: boolean }) {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [active, delay, power, running, sequence])
+  }, [active, delay, power, running, sequence, isVisible, reducedMotion])
 
   const confirmed = Math.max(0, sequence - 3)
   const latest = hits[0]
@@ -168,6 +188,7 @@ function MiningDemo({ es }: { es: boolean }) {
   }
 
   function reset() {
+    sequenceRef.current = 23
     setRunning(false)
     setActive(INITIAL_NETWORKS)
     setPower(2)
@@ -179,7 +200,7 @@ function MiningDemo({ es }: { es: boolean }) {
   const intensity = useMemo(() => es ? (power >= 8 ? 'Actividad intensa' : power >= 2 ? 'Actividad media' : 'Actividad gradual') : (power >= 8 ? 'High activity' : power >= 2 ? 'Medium activity' : 'Gradual activity'), [es, power])
 
   return (
-    <div className="overflow-hidden rounded-[1.35rem] border border-white/10 bg-[linear-gradient(160deg,#121214_0%,#070708_65%)] shadow-[0_35px_100px_-35px_rgba(214,175,98,.38)]">
+    <div ref={demoRootRef} className="min-w-0 overflow-hidden rounded-[1.35rem] border border-white/10 bg-[linear-gradient(160deg,#121214_0%,#070708_65%)] shadow-[0_35px_100px_-35px_rgba(214,175,98,.38)]">
       <style>{DEMO_CSS}</style>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-3">
@@ -193,7 +214,7 @@ function MiningDemo({ es }: { es: boolean }) {
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen simulado' : 'Simulated summary'}>
           <div className="col-span-2 rounded-xl border border-gold/20 bg-[radial-gradient(circle_at_10%_0%,rgba(214,175,98,.13),transparent_55%)] px-4 py-3 sm:col-span-1 sm:px-5">
             <p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.accumulated}</p>
-            <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="font-display text-3xl font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${formatAmount(balance)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>
+            <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="min-w-0 break-words font-display text-[clamp(1.65rem,6vw,1.875rem)] font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${formatAmount(balance)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>
           </div>
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.total}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-foreground">{sequence}</p></div>
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-muted-foreground">{copy.confirmed}</p><p className="mt-1 font-display text-2xl font-black tabular-nums text-emerald-300">{confirmed}</p></div>
@@ -223,7 +244,7 @@ function MiningDemo({ es }: { es: boolean }) {
         <section className="grid gap-3 lg:grid-cols-[.82fr_1.18fr]">
           <article key={latest.id} className="bullion-hit-in relative overflow-hidden rounded-xl border border-gold/55 bg-[radial-gradient(circle_at_85%_10%,rgba(243,215,138,.23),transparent_48%),rgba(214,175,98,.07)] px-4 py-3 shadow-[inset_0_0_30px_rgba(227,189,98,.05)]">
             <div className="flex items-start justify-between gap-3"><div><p className="text-[0.6rem] uppercase tracking-[0.22em] text-gold/70">{copy.latest}</p><p className="bullion-hit-badge mt-2 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[0.62rem] font-bold uppercase tracking-[0.18em] text-gold"><Sparkles className="size-3.5" aria-hidden="true" />{copy.newHit}</p></div><span className="rounded-full border border-gold/30 bg-black/25 px-2.5 py-1 font-mono text-xs font-bold text-gold">{latest.network}</span></div>
-            <p className="mt-2 font-display text-[2.75rem] font-black leading-none tabular-nums text-gold drop-shadow-[0_0_26px_rgba(214,175,98,.58)] sm:text-6xl">+${formatAmount(latest.amount)}</p>
+            <p className="mt-2 font-display text-[2.75rem] font-black leading-none tabular-nums text-gold drop-shadow-[0_0_26px_rgba(214,175,98,.58)] sm:text-5xl">+${formatAmount(latest.amount)}</p>
             <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">{latest.time} · HIT #{String(latest.id).padStart(5, '0')}</p>
           </article>
 

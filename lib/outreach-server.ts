@@ -2,11 +2,12 @@ import 'server-only'
 import { SITE_URL } from '@/lib/site'
 export { SITE_URL } from '@/lib/site'
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 
 export function getOutreachAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return null
   return createSupabaseClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
 }
@@ -28,7 +29,7 @@ export function verifyUnsubscribeSignature(userId: string, signature: string) {
   return timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'))
 }
 
-export async function sendBullionEmail(recipient: string, subject: string, body: string, idempotencyKey?: string) {
+export async function sendBullionEmail(recipient: string, subject: string, body: string, idempotencyKey?: string, html?: string) {
   const key = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM_EMAIL
   if (!key || !from) return false
@@ -39,9 +40,13 @@ export async function sendBullionEmail(recipient: string, subject: string, body:
       'Content-Type': 'application/json',
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
-    body: JSON.stringify({ from, to: [recipient], subject, text: body }),
+    body: JSON.stringify({ from, to: [recipient], subject, text: body,
+      ...(html ? { html } : {}),
+      ...(process.env.BULLION_SALES_ALERT_EMAIL?.includes('@') ? { reply_to: process.env.BULLION_SALES_ALERT_EMAIL } : {}),
+    }),
     cache: 'no-store',
   })
+  if (!response.ok) console.error('BULLION email provider rejected message', { status: response.status })
   return response.ok
 }
 
@@ -53,13 +58,45 @@ export function emailSendingEnabled() {
 
 /** Names only: never expose values. Used by the admin CRM to show what is missing. */
 export function getOutreachStatus() {
-  const missing = ['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'OUTREACH_SIGNING_SECRET', 'CRON_SECRET', 'SUPABASE_SERVICE_ROLE_KEY']
+  const missing = ['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'OUTREACH_SIGNING_SECRET', 'CRON_SECRET']
     .filter(name => !process.env[name])
+  if (!process.env.SUPABASE_SECRET_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    missing.push('SUPABASE_SECRET_KEY o SUPABASE_SERVICE_ROLE_KEY')
+  }
   return {
     missing,
     alertInbox: Boolean(process.env.BULLION_SALES_ALERT_EMAIL),
     sendingEnabled: emailSendingEnabled(),
     ready: missing.length === 0 && emailSendingEnabled(),
+  }
+}
+
+/** Transactional acknowledgement for a newly submitted request.
+ * The customer-facing sender is gated separately from administrator alerts.
+ */
+export async function acknowledgeAccessRequest(input: { requestId: string; email: string; networks: string[] }) {
+  if (!emailSendingEnabled() || !input.email) return false
+  try {
+    return await sendBullionEmail(
+      input.email,
+      'BULLION | Recibimos tu solicitud',
+      'Recibimos correctamente tu solicitud de licencia BULLION.\n\n' +
+        'Redes solicitadas: ' + input.networks.join(', ') + '\n' +
+        'Nuestro equipo revisará la solicitud y te contactará para continuar.\n\n' +
+        'Podés consultar tu cuenta en: ' + SITE_URL + '/dashboard\n\n' +
+        'Si necesitás ayuda, respondé a este correo.\n\n' +
+        'BULLION | Soporte comercial',
+      'bullion-request-ack-' + input.requestId,
+      renderBullionEmail({
+        eyebrow: 'Solicitud recibida',
+        title: 'Ya recibimos tu solicitud',
+        intro: 'Registramos tu interés en BULLION. Podés consultar la solicitud en tu panel o responder a este correo para recibir ayuda.',
+        details: [{ label: 'Redes', value: input.networks.join(', ') }],
+        actionLabel: 'Ver mi solicitud',
+      }),
+    )
+  } catch {
+    return false
   }
 }
 

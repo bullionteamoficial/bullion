@@ -6,6 +6,7 @@ import { commercialSnapshot, normalizeTelegramHandle, sanitizeUtm, type ContactC
 import { toE164 } from '@/lib/contact'
 import { createClient } from '@/lib/supabase/server'
 import { notifyTeamOfRequest } from '@/lib/outreach-server'
+import { sendRequestSalesEmail } from '@/lib/request-sales-mail'
 
 function failureCode(error: { code?: string; message?: string }) {
   const message = error.message ?? ''
@@ -112,6 +113,11 @@ export async function requestAccessAction(formData: FormData) {
     contact: channel === 'telegram' ? telegram : channel === 'whatsapp' ? whatsapp.e164 : user.email ?? null,
     campaign: utm.utm_campaign ?? null,
   })
+  // Transactional request receipt, enabled only after controlled provider testing.
+  // A failure here must never roll back an already-saved commercial request.
+  if (user.email) {
+    await sendRequestSalesEmail(saved.id, 'initial')
+  }
   // The request is already saved; the stored status lets the admin see when the alert did not go out.
   await supabase.rpc('record_request_notification', { p_request_id: saved.id, p_status: status })
   redirect(`/dashboard?request=sent&welcome=${snapshot.welcome ? '1' : '0'}`)

@@ -125,7 +125,7 @@ export function quoteSelection(selection: Selection): Quote {
     networkCount,
     multi,
     powers: selection.powers,
-    welcome: !multi && networkCount === 1,
+    welcome: !multi && selection.networks.length === 1,
   })
 }
 

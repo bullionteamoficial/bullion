@@ -6,6 +6,7 @@ import { useLanguage } from '@/components/language-provider'
 import { AccountStatusBanner, type BannerState } from '@/components/license-welcome'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { RequestAccessPanel } from '@/components/request-access-panel'
+import { CryptoCheckoutPanel } from '@/components/crypto-checkout-panel'
 import { NETWORKS, POWER_MULTIPLIERS, PLAN_PRICE, MULTI_CHAIN_PRICE, POWER_X2_PRICE } from '@/lib/content'
 import { quoteSelection, useSelection } from '@/lib/selection'
 import { money } from '@/lib/pricing'
@@ -21,11 +22,15 @@ export function LicenseRequired({
   access,
   notice,
   contactPrefs,
+  cryptoCheckoutEnabled = false,
+  tronAvailable = false,
 }: {
   email?: string
   access?: MyAccess | null
   notice?: string
   contactPrefs?: ContactPrefs | null
+  cryptoCheckoutEnabled?: boolean
+  tronAvailable?: boolean
 }) {
   const { lang } = useLanguage()
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
@@ -86,6 +91,7 @@ export function LicenseRequired({
     all: 'All Networks',
   }
   const target = pending ? '#solicitud' : chosen ? '#solicitud' : '#configurar'
+  const actionLabel = cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Comprar licencia' : 'Buy license') : c.request
 
   return (
     <div className="min-h-screen bg-background">
@@ -99,10 +105,10 @@ export function LicenseRequired({
         <section className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[radial-gradient(ellipse_at_85%_0%,rgb(214_175_98_/_0.16),transparent_65%)] px-6 py-8 sm:px-10 sm:py-10">
           <p className="eyebrow">{c.eyebrow}</p>
           <h1 className="font-display mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-tight text-foreground sm:text-5xl">{c.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{c.description}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Configurá tu licencia, pagá con USDT por BEP20 y recibí acceso después de verificar tu transferencia.' : 'Configure your license, pay with USDT via BEP20, and get access once your transfer is verified.') : c.description}</p>
           {email ? <p className="mt-4 break-all text-xs text-gold/80">{email}</p> : null}
           <a className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" href={target}>
-            {pending ? c.pending : chosen ? c.request : c.start}<ArrowRight className="size-4" aria-hidden="true" />
+            {pending ? c.pending : chosen ? actionLabel : c.start}<ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </section>
 
@@ -171,21 +177,23 @@ export function LicenseRequired({
                     {q.welcomeApplied ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{pc.renewalNote}</p> : null}
                     {q.pending ? <p className="mt-2 text-xs text-gold">+ {c.quote} ({[...(q.x2Pending ? ['x2'] : []), ...q.quotedPowers].join(' / ')})</p> : null}
                     <a href="#solicitud" className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
-                      {c.request}<ArrowRight className="size-4" />
+                      {actionLabel}<ArrowRight className="size-4" />
                     </a>
                     <button type="button" onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">{c.clear}</button>
                   </>
                 ) : <p className="mt-5 text-sm text-muted-foreground">{c.choose}</p>}
-                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{c.note}</p>
+                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Solo se aceptan compras con precio definido. Las potencias sin precio público requieren asistencia. La oferta Welcome se aplica a tu primera Network si cumplís las condiciones.' : 'Only fixed-price purchases are eligible. Unpriced power options require assistance. Welcome can be purchased for your first Network if eligible.') : c.note}</p>
               </aside>
             </div>
           </section>
         ) : null}
 
         <section id="solicitud" className="mt-8 scroll-mt-24">
-          <h2 className="mb-5 font-display text-2xl font-bold">{c.ready}</h2>
+          <h2 className="mb-5 font-display text-2xl font-bold">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? '03 — Comprá tu licencia' : '03 — Buy your license') : c.ready}</h2>
           <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_0.65fr]">
-            <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />
+            {cryptoCheckoutEnabled && !pending
+              ? <CryptoCheckoutPanel tronAvailable={tronAvailable} />
+              : <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />}
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>
               <ContactButtons location="license-required" whatsappHref={whatsapp} telegramHref={telegram} telegramMessage={telegramMessage} className="mt-5 !flex-col" />
@@ -199,7 +207,7 @@ export function LicenseRequired({
       </main>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-background/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm sm:hidden">
         <a href={target} className="btn-gold flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
-          {pending ? c.pending : chosen ? c.request : c.start}<ArrowRight className="size-4"/>
+          {pending ? c.pending : chosen ? actionLabel : c.start}<ArrowRight className="size-4"/>
         </a>
       </div>
     </div>

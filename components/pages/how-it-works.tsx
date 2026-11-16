@@ -7,6 +7,7 @@ import { Reveal } from '@/components/reveal'
 import { Container, PageHeader, SectionHeading } from '@/components/section-heading'
 import { ActivationNote, StepList } from '@/components/start-steps'
 import { FinalCta } from '@/components/final-cta'
+import { DashboardPreview } from '@/components/dashboard-preview'
 
 const dashIcons = [Play, Activity, Coins, Settings]
 
@@ -69,6 +70,7 @@ export function HowItWorksPage() {
         </Container>
       </section>
 
+      <DashboardPreview />
       <FinalCta location="how-it-works" />
     </>
   )

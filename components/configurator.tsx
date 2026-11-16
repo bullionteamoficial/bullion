@@ -1,18 +1,19 @@
 'use client'
 
-import { OfficialText } from '@/components/official-badge'
 import { useState } from 'react'
-import { Check, ChevronDown, Copy } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Copy, CreditCard, MessageCircle } from 'lucide-react'
 import { CtaLink } from '@/components/cta-link'
-import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
+import { WhatsAppButton } from '@/components/contact-buttons'
+import { trackCta } from '@/lib/analytics'
 import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, SectionHeading } from '@/components/section-heading'
 import { SelectionSummary } from '@/components/selection-summary'
 import { WelcomeOffer } from '@/components/welcome-offer'
+import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
 import { MULTI_CHAIN_PRICE, NETWORKS, PLAN_PRICE, POWER_MULTIPLIERS, POWER_X2_PRICE } from '@/lib/content'
-import { hasSelection, useSelection } from '@/lib/selection'
+import { hasSelection, quoteSelection, useSelection } from '@/lib/selection'
 
 function Checkmark({ active }: { active: boolean }) {
   return (
@@ -36,6 +37,9 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
   const isMulti = selection.networks.includes('MULTI')
   const individualCount = isMulti ? 0 : selection.networks.length
   const hasNetwork = selection.networks.length > 0
+  const price = quoteSelection(selection)
+  const needsAdvisor = price.pending
+  const readyToPay = hasNetwork && !needsAdvisor
   const messageInput = { lang, selection: hasNetwork ? selection : null }
   const contactMessage = buildContactMessage(messageInput)
 
@@ -57,6 +61,13 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
           <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} as={headingAs} />
         </div>
 
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-3">
+          <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-gold">01 · {lang === 'es' ? 'Elegí' : 'Choose'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">02 · {lang === 'es' ? 'Revisá' : 'Review'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">03 · {lang === 'es' ? 'Pagá en USDT' : 'Pay in USDT'}</span>
+        </div>
         <div className="mt-7 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <div className="space-y-7 sm:space-y-10">
             <fieldset>
@@ -211,36 +222,57 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                 )}
               </div>
 
-              <div className="mt-6 flex flex-col gap-3">
-                <CtaLink href="/register" event="cta_configurator_register" location={location}>
-                  {c.register}
-                </CtaLink>
-                <WhatsAppButton
-                  href={whatsAppFor(messageInput)}
-                  event="cta_configurator_whatsapp"
-                  location={location}
-                  label={lang === 'es' ? 'Continuar por WhatsApp' : 'Continue on WhatsApp'}
-                />
-                <TelegramButton
-                  href={telegramFor(messageInput)}
-                  message={contactMessage}
-                  event="cta_configurator_telegram"
-                  location={location}
-                  label={c.telegram}
-                />
-                <button
-                  type="button"
-                  onClick={copySummary}
-                  disabled={!hasNetwork}
-                  className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  {copied ? (lang === 'es' ? 'Resumen copiado' : 'Summary copied') : (lang === 'es' ? 'Copiar resumen' : 'Copy summary')}
-                </button>
+              <div className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="flex items-center gap-2 text-muted-foreground"><CreditCard className="size-4 text-gold" aria-hidden="true" />{lang === 'es' ? 'Método de pago' : 'Payment method'}</span>
+                  <strong className="text-foreground">USDT · BEP20</strong>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {needsAdvisor
+                    ? (lang === 'es' ? 'Esta selección necesita revisión comercial. No generes un pago todavía.' : 'This selection needs an advisor review. Do not send payment yet.')
+                    : (lang === 'es' ? 'Sin cargo por registrarte. Recibirás el importe exacto y la dirección al crear la orden.' : 'Registration is free. The exact amount and payment address appear when you create an order.')}
+                </p>
               </div>
 
-              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{c.saved}</p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground"><OfficialText>{c.disclaimer}</OfficialText></p>
+              <div className="mt-4"><CryptoPaymentHelp location="configurator" compact /></div>
+
+              <div className="mt-5 flex flex-col gap-3">
+                {readyToPay ? (
+                  <CtaLink href="/register" event="cta_buy_license" location={location} className="min-h-12 w-full text-center">
+                    {lang === 'es' ? 'Continuar al pago' : 'Continue to payment'}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </CtaLink>
+                ) : needsAdvisor && hasNetwork ? (
+                  <WhatsAppButton
+                    href={whatsAppFor(messageInput)}
+                    event="cta_configurator_whatsapp"
+                    location={location}
+                    label={lang === 'es' ? 'Consultar esta selección' : 'Ask about this selection'}
+                  />
+                ) : (
+                  <a href="#configurator" aria-disabled="true" onClick={(event) => event.preventDefault()} className="btn-gold flex min-h-12 cursor-not-allowed items-center justify-center gap-2 rounded-full px-5 py-3 text-center text-sm font-semibold opacity-55">
+                    {lang === 'es' ? 'Elegí una red para continuar' : 'Choose a network to continue'}
+                  </a>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs">
+                  <a href={whatsAppFor(messageInput)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-muted-foreground hover:text-gold"><MessageCircle className="size-4" aria-hidden="true" />{lang === 'es' ? 'Ayuda por WhatsApp' : 'WhatsApp support'}</a>
+                  <a href={telegramFor(messageInput)} target="_blank" rel="noopener noreferrer" onClick={() => trackCta('cta_configurator_telegram', location)} className="inline-flex min-h-10 items-center text-muted-foreground hover:text-gold">Telegram</a>
+                  <button
+                    type="button"
+                    onClick={copySummary}
+                    disabled={!hasNetwork}
+                    className="inline-flex min-h-10 items-center gap-1.5 text-muted-foreground transition hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                    {copied ? (lang === 'es' ? 'Copiado' : 'Copied') : (lang === 'es' ? 'Copiar resumen' : 'Copy summary')}
+                  </button>
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {lang === 'es'
+                  ? 'La selección se conserva cuando creás tu cuenta. La licencia se activa una vez confirmado el pago.'
+                  : 'Your selection is saved when you create an account. The license activates once payment is confirmed.'}
+              </p>
             </aside>
           </Reveal>
         </div>

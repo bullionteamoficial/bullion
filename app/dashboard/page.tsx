@@ -2,6 +2,8 @@
 import { redirect } from 'next/navigation'
 import { DashboardAuthShell } from '@/components/dashboard-auth-shell'
 import { LicenseRequired } from '@/components/license-required'
+import { checkoutEnabled } from '@/lib/crypto/server'
+import { tronCheckoutEnabled } from '@/lib/crypto/tron-server'
 import { createClient } from '@/lib/supabase/server'
 import { getMyContactPrefs } from '@/lib/supabase/contact-prefs'
 import { getMyAccess, getMyDemoRecordingMode } from '@/lib/supabase/my-access'
@@ -20,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
 
   if (access?.access_state !== 'active') {
     const contactPrefs = await getMyContactPrefs()
-    return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} contactPrefs={contactPrefs} />
+    return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} contactPrefs={contactPrefs} cryptoCheckoutEnabled={checkoutEnabled()} tronAvailable={tronCheckoutEnabled()} />
   }
 
   const recordingMode = await getMyDemoRecordingMode()

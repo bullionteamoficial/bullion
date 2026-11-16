@@ -35,7 +35,7 @@ export function buildContactMessage({ lang, selection, email, requestId, intent 
     lines.push('Networks: ' + names)
     lines.push('Powers: ' + (powers.length ? 'x1 + ' + powers.join(', ') : es ? 'x1 incluido' : 'x1 included'))
     if (q.welcomeApplied) {
-      lines.push(es ? 'Oferta Welcome solicitada (sujeta a validación)' : 'Welcome offer requested (subject to validation)')
+      lines.push(es ? 'Oferta Welcome aplicada automáticamente' : 'Welcome introductory price applied automatically')
       lines.push((es ? 'Primer mes: ' : 'First month: ') + money(q.firstMonth, lang))
       lines.push((es ? 'Desde el 2.º mes: ' : 'From month 2: ') + money(q.renewal, lang) + (es ? '/mes' : '/month'))
     } else {

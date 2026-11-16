@@ -1,24 +1,66 @@
 import { NextResponse } from 'next/server'
-import { getOutreachAdminClient, getUnsubscribeSignature, outreachIsConfigured, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
+import { timingSafeEqual } from 'node:crypto'
+import { renderBullionEmail } from '@/lib/bullion-email-template'
+import { sendAccountWelcomeEmails } from '@/lib/account-welcome'
+import { runPendingRequestFollowups } from '@/lib/request-followups'
+import { getOutreachAdminClient, getOutreachStatus, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 const DAY = 86_400_000
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== 'Bearer ' + secret) {
+  const header = request.headers.get('authorization') ?? ''
+  const supplied = header.startsWith('Bearer ') ? header.slice(7) : ''
+  const hasSecret = (secret: string | undefined) => Boolean(
+    secret && supplied && Buffer.byteLength(secret) === Buffer.byteLength(supplied) &&
+    timingSafeEqual(Buffer.from(secret), Buffer.from(supplied))
+  )
+  // Existing commercial cron secret authorizes scheduled delivery.
+  // The separately stored crypto cron secret authorizes ONLY ?dry_run=1,
+  // allowing a safe, read-only production test from Supabase Vault.
+  const isCommercialCron = hasSecret(process.env.CRON_SECRET)
+  const isReadOnly = new URL(request.url).searchParams.get('dry_run') === '1'
+  if (!isCommercialCron && !(isReadOnly && hasSecret(process.env.BULLION_CRYPTO_CRON_SECRET))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const supabase = getOutreachAdminClient()
-  if (!supabase || !outreachIsConfigured()) {
+  // Authenticated, read-only diagnostics: never reserve emails, write to the
+  // database, or call Resend. Safe to run against production for release checks.
+  if (new URL(request.url).searchParams.get('dry_run') === '1') {
+    const configuration = getOutreachStatus()
+    if (!supabase) {
+      return NextResponse.json({ dryRun: true, sent: 0, configured: false,
+        missing: configuration.missing }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    const [pending, requestMail, followupMail] = await Promise.all([
+      supabase.from('access_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('commercial_request_email_delivery').select('request_id', { count: 'exact', head: true }).not('sent_at', 'is', null),
+      supabase.from('lead_outreach_delivery').select('user_id', { count: 'exact', head: true }).not('sent_at', 'is', null),
+    ])
+    if (pending.error || requestMail.error || followupMail.error) {
+      return NextResponse.json({ dryRun: true, sent: 0, error: 'diagnostics_unavailable' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    return NextResponse.json({
+      dryRun: true,
+      sent: 0,
+      configured: configuration.ready,
+      sendingEnabled: configuration.sendingEnabled,
+      pendingRequests: pending.count ?? 0,
+      acceptedRequestEmails: requestMail.count ?? 0,
+      acceptedWelcomeOrFollowupEmails: followupMail.count ?? 0,
+    }, { headers: { 'Cache-Control': 'no-store' } })
+  }
+  if (!supabase || !outreachIsConfigured() || !emailSendingEnabled()) {
     return NextResponse.json({ error: 'Email automation not configured' }, { status: 503 })
   }
   const now = Date.now()
   let checked = 0
   let sent = 0
-  const limit = 30 // Hard cap per scheduled run to prevent accidental mass mail.
-  for (let page = 1; page <= 5 && sent < limit; page++) {
+  const limit = 5 // Shared daily cap across account welcomes and commercial follow-ups.
+  const accountWelcomes = await sendAccountWelcomeEmails(limit)
+  for (let page = 1; page <= 5 && sent + accountWelcomes.sent < limit; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
     if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
     const users = data.users
@@ -31,13 +73,14 @@ export async function GET(request: Request) {
     checked += candidates.length
     if (!candidates.length) continue
     const ids = candidates.map(user => user.id)
-    const [licenses, requests, unsubscribes, deliveries] = await Promise.all([
+    const [licenses, requests, unsubscribes, deliveries, pipeline] = await Promise.all([
       supabase.from('licenses').select('user_id,starts_at,expires_at').eq('status','active').in('user_id', ids),
       supabase.from('access_requests').select('user_id').in('status', ['pending', 'approved']).in('user_id', ids),
       supabase.from('lead_outreach_unsubscribed').select('user_id').in('user_id', ids),
       supabase.from('lead_outreach_delivery').select('user_id,stage').in('user_id', ids),
+      supabase.from('sales_lead_pipeline').select('user_id,stage,last_contact_at').in('user_id', ids),
     ])
-    if (licenses.error || requests.error || unsubscribes.error || deliveries.error) {
+    if (licenses.error || requests.error || unsubscribes.error || deliveries.error || pipeline.error) {
       return NextResponse.json({ error: 'Outreach database migration is missing or query failed' }, { status: 503 })
     }
     const active = new Set((licenses.data ?? []).filter(row =>
@@ -46,11 +89,12 @@ export async function GET(request: Request) {
     ).map(row => row.user_id))
     const inProgress = new Set((requests.data ?? []).map(row => row.user_id))
     const unsubscribed = new Set((unsubscribes.data ?? []).map(row => row.user_id))
+    const contacted = new Set((pipeline.data ?? []).filter(row => row.last_contact_at || row.stage !== 'nuevo').map(row => row.user_id))
     const delivered = new Set((deliveries.data ?? []).map(row => row.user_id + ':' + row.stage))
 
     for (const user of candidates) {
-      if (sent >= limit) break
-      if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id)) continue
+      if (sent + accountWelcomes.sent >= limit) break
+      if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id) || contacted.has(user.id)) continue
       const age = now - new Date(user.created_at).getTime()
       const stage = age >= 3 * DAY ? '72h' : '24h'
       if (delivered.has(user.id + ':' + stage)) continue
@@ -70,7 +114,18 @@ export async function GET(request: Request) {
           body + 'Ver mis opciones: ' + SITE_URL + '/dashboard\n\n' +
           'Tu licencia se activa únicamente cuando se confirma la compra. No garantizamos ganancias ni resultados de minería.\n\n' +
           'Para dejar de recibir recordatorios comerciales: ' + unsubscribe,
-          'bullion-onboarding-' + user.id + '-' + stage)
+          'bullion-onboarding-' + user.id + '-' + stage,
+          renderBullionEmail({
+            eyebrow: 'Tu experiencia BULLION',
+            title: stage === '24h' ? 'Tu cuenta está lista' : '¿Necesitás ayuda para comenzar?',
+            intro: stage === '24h'
+              ? 'Ya podés explorar tu dashboard, elegir las redes y potencias disponibles y solicitar una licencia.'
+              : 'Si todavía no elegiste una licencia, podés ver las opciones en tu panel. Nuestro equipo puede ayudarte con cualquier duda.',
+            actionLabel: 'Ver mis opciones',
+            note: 'Una vez que selecciones una licencia, te ayudaremos con los pasos para continuar.',
+            unsubscribeUrl: unsubscribe,
+            footerNote: 'La licencia se activa después de confirmar la compra.',
+          }))
       } catch {
         ok = false
       }
@@ -84,5 +139,6 @@ export async function GET(request: Request) {
     }
     if (users.length < 200) break
   }
-  return NextResponse.json({ checked, sent })
+  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent - accountWelcomes.sent))
+  return NextResponse.json({ accountWelcomes, registrationFollowups: { checked, sent }, requestFollowups })
 }

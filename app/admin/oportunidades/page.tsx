@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, ExternalLink, Mail, MessageCircle, Search, X } from 'lucide-react'
-import { getControlMetrics, getHistory } from '@/lib/supabase/control-center'
+import { getHistory } from '@/lib/supabase/control-center'
+import { getOutreachStatus } from '@/lib/outreach-server'
+import { getCommercialActivity } from '@/lib/supabase/commercial-activity'
 import { getSalesOpportunities, SALES_PAGE_SIZE } from '@/lib/supabase/sales-leads'
 import { buildCustomerWhatsAppLink } from '@/lib/contact'
-import { formatDate } from '@/lib/control-center-shared'
-import { saveLeadAction, recordLeadContactAction } from './actions'
+import { argentinaCalendarDate, formatDate, formatDateTime } from '@/lib/control-center-shared'
+import { saveLeadAction, recordLeadContactAction, sendOutreachTestAction } from './actions'
 
 export const metadata = { title: 'BULLION · Oportunidades comerciales' }
 
@@ -39,6 +41,7 @@ type Params = {
   selected?: string
   ok?: string
   error?: string
+  testmail?: string
 }
 
 function safePage(value?: string) {
@@ -48,7 +51,7 @@ function safePage(value?: string) {
 
 function localDate(value: string | null) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value + (value.length === 10 ? 'T12:00:00' : '')))
+  return formatDate(value)
 }
 
 function buildQuery(params: Params, changes: Partial<Params>) {
@@ -63,18 +66,6 @@ function stageLabel(stage: string) {
   return STAGES.find(item => item.value === stage)?.label ?? 'Nuevo'
 }
 
-function Metric({ label, value, detail }: { label: string; value: number; detail?: string }) {
-  return (
-    <div className="border-r border-white/[0.07] px-4 py-3 last:border-r-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{value}</span>
-        {detail ? <span className="text-[10px] text-muted-foreground">{detail}</span> : null}
-      </div>
-    </div>
-  )
-}
-
 export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
   const page = safePage(params.page)
@@ -83,12 +74,11 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const requestFilter = ['pending', 'approved', 'rejected', 'none'].includes(params.request ?? '') ? params.request! : 'all'
   const order = params.order === 'oldest' || params.order === 'followup' ? params.order : 'newest'
 
-  const [opportunities, controlMetrics] = await Promise.all([
-    getSalesOpportunities({ search, stage: stageFilter, request: requestFilter, order, page }),
-    getControlMetrics(),
-  ])
+  const opportunities = await getSalesOpportunities({ search, stage: stageFilter, request: requestFilter, order, page })
   const rows = opportunities.rows
-  const today = new Date().toISOString().slice(0, 10)
+  const activity = await getCommercialActivity(rows.map(row => row.user_id))
+  const outreach = getOutreachStatus()
+  const today = argentinaCalendarDate()
 
   const selectedRow = params.selected ? rows.find(row => row.user_id === params.selected) : undefined
   const history = selectedRow ? (await getHistory(selectedRow.user_id, 30)).filter(item => item.action === 'lead_contact_logged') : []
@@ -104,24 +94,56 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         <div>
           <p className="eyebrow">Seguimiento comercial</p>
           <h1 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">Oportunidades</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Gestión de usuarios registrados sin licencia y solicitudes de activación.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Registros, solicitudes y la próxima acción de cada interesado. Horarios de Argentina.</p>
         </div>
         <Link href="/admin/requests" className="btn-ghost inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">
           Ver solicitudes <ExternalLink className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
 
+      <section aria-label="Ventas y seguimiento" className="mt-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Seguimiento automático</h2>
+            <p className="mt-1 text-xs text-muted-foreground">BULLION escribe por email después del registro y de una solicitud pendiente, según corresponda.</p>
+          </div>
+          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${outreach.ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-400/10 text-amber-200'}`}>
+            {outreach.ready ? 'Activado' : 'Revisar configuración'}
+          </span>
+        </div>
+        {activity.dataError ? <p role="alert" className="rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">No se pudieron cargar los indicadores automáticos. Revisá la conexión de Supabase.</p> : (
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            {[
+              { label: 'Registrados', value: activity.registrations },
+              { label: 'Solicitudes pendientes', value: activity.pendingRequests },
+              { label: 'Correos de solicitudes', value: activity.requestEmailsAccepted },
+              { label: 'Recordatorios enviados', value: activity.remindersAccepted },
+            ].map(item => <div key={item.label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+              <p className="text-[11px] text-muted-foreground">{item.label}</p>
+              <p className="mt-2 font-display text-2xl font-bold tabular-nums">{item.value}</p>
+            </div>)}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/20 bg-gold/[0.035] p-4">
+          <p className="text-sm text-foreground">¿Hay solicitudes pendientes? Enviá instrucciones por email o gestioná el pago desde Solicitudes.</p>
+          <Link href="/admin/requests" className="btn-gold inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold">Ver solicitudes <ExternalLink className="size-3.5" /></Link>
+        </div>
+        <details className="rounded-lg border border-white/[0.07] px-4 py-3">
+          <summary className="cursor-pointer text-xs text-muted-foreground">Información técnica (opcional)</summary>
+          <p className="mt-3 text-xs text-muted-foreground">Los correos contabilizados fueron aceptados por Resend; su entrega final se consulta en Resend. Revisión automática diaria: 11:00 hora de Argentina.</p>
+          {!outreach.ready && outreach.missing.length > 0 ? <p className="mt-2 text-xs text-amber-200">Variables pendientes: {outreach.missing.join(', ')}</p> : null}
+          <form action={sendOutreachTestAction} className="mt-3"><button type="submit" className="btn-ghost rounded-lg px-3 py-2 text-xs">Enviar correo de prueba</button></form>
+        </details>
+      </section>
+
+      {params.testmail === 'accepted' ? <p role="status" className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">Resend aceptó el correo de prueba para bullionteamoficial@gmail.com. Comprobá que haya llegado (incluida la carpeta Spam); la aceptación no confirma por sí sola la entrega.</p> : null}
+      {params.testmail === 'failed' ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">Resend no aceptó el envío de prueba. Revisá la configuración y los registros de Vercel/Resend.</p> : null}
+      {params.testmail === 'not_configured' ? <p role="alert" className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Faltan las credenciales necesarias para hacer el envío de prueba.</p> : null}
+
+
       {params.ok === 'contacted' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Contacto registrado manualmente.</p> : null}
       {params.ok === 'saved' ? <p role="status" className="mt-4 rounded-lg border border-gold/30 bg-gold/10 p-3 text-sm">Seguimiento guardado correctamente.</p> : null}
       {params.error ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">No se pudo completar la acción. Revisá los datos.</p> : null}
-
-      <section aria-label="Indicadores comerciales" className="mt-6 grid grid-cols-1 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] min-[360px]:grid-cols-2 md:grid-cols-5">
-        <Metric label="Sin licencia" value={opportunities.totalFiltered} />
-        <Metric label="Nuevas" value={opportunities.metrics.newCount} />
-        <Metric label="En seguimiento" value={opportunities.metrics.followingCount} />
-        <Metric label="Solicitudes pendientes" value={controlMetrics.pendingRequests} />
-        <Metric label="Seguimientos hoy/vencidos" value={opportunities.metrics.dueCount} />
-      </section>
 
       <form className="mt-5 grid gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3 md:grid-cols-[minmax(220px,1fr)_160px_160px_150px_auto]" role="search">
         <label className="relative min-w-0">
@@ -145,16 +167,21 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
       <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08]">
         <div className="hidden grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] items-center gap-3 border-b border-white/[0.08] bg-white/[0.035] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground lg:grid">
-          <span>Usuario</span><span>Estado</span><span>Solicitud</span><span>Último contacto</span><span>Seguimiento</span><span />
+          <span>Usuario</span><span>Estado</span><span>Solicitud</span><span>Último contacto</span><span>Próxima acción</span><span />
         </div>
         {rows.map(row => {
           const stage = row.stage
           const request = row.request_status
+          const lastEmail = activity.recentEmailByUser[row.user_id]
+          const requestEmail = activity.recentRequestEmailByUser[row.user_id]
+          const nextAction = activity.nextByUser[row.user_id]
           return (
             <Link key={row.user_id} href={buildQuery(preserved, { selected: row.user_id })} className="group grid gap-3 border-b border-white/[0.06] px-4 py-4 transition-colors last:border-b-0 hover:bg-white/[0.035] lg:grid-cols-[minmax(220px,1.4fr)_120px_150px_160px_150px_40px] lg:items-center">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{row.email ?? 'Sin correo'}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Registro {formatDate(row.registered_at)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Registro: {formatDateTime(row.registered_at)}</p>
+                {requestEmail ? <p className="mt-1 text-[11px] text-emerald-200">Correo de solicitud enviado · {formatDateTime(requestEmail.sentAt)}</p> : null}
+                {lastEmail ? <p className="mt-1 text-[11px] text-emerald-200">Recordatorio {lastEmail.stage}: aceptado por Resend {formatDateTime(lastEmail.sentAt)}</p> : null}
                 <div className="mt-2 flex flex-wrap gap-1 lg:hidden">
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
                   <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-muted-foreground">{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</span>
@@ -163,10 +190,20 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               <span className={`hidden w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold lg:inline-flex ${STAGE_STYLE[stage]}`}>{stageLabel(stage)}</span>
               <div className="hidden text-xs text-muted-foreground lg:block">
                 <p>{request ? REQUEST_LABEL[request] : 'Sin solicitud'}</p>
+                {nextAction?.requestAt ? <p className="mt-1 text-[11px]">Enviada: {formatDateTime(nextAction.requestAt)}</p> : null}
                 {row.networks.length || row.powers.length ? <p className="mt-1 truncate text-[10px]">{row.networks.join(', ')} {row.powers.map(power => `x${power}`).join(', ')}</p> : null}
               </div>
-              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{row.last_contact_at ? formatDate(row.last_contact_at) : 'Sin contacto'}{row.last_contact_channel ? ` · ${row.last_contact_channel}` : ''}</div>
-              <div className={`text-xs ${row.follow_up_on && row.follow_up_on <= today ? 'font-semibold text-amber-200' : 'text-muted-foreground'}`}><span className="lg:hidden">Seguimiento: </span>{localDate(row.follow_up_on)}</div>
+              <div className="text-xs text-muted-foreground"><span className="lg:hidden">Último contacto: </span>{row.last_contact_at ? formatDateTime(row.last_contact_at) : requestEmail ? formatDateTime(requestEmail.sentAt) + ' · Email de solicitud' : lastEmail ? formatDateTime(lastEmail.sentAt) + ' · Recordatorio automático' : 'Sin contacto'}{row.last_contact_channel ? ` · ${row.last_contact_channel}` : ''}</div>
+              <div className="text-xs">
+                <span className="lg:hidden text-muted-foreground">Próxima acción: </span>
+                {activity.dataError ? <span className="text-amber-200">No se pudo verificar</span> : (
+                  <>
+                    <p className={nextAction?.tone === 'amber' ? 'font-semibold text-amber-200' : nextAction?.tone === 'green' ? 'text-emerald-200' : nextAction?.tone === 'blue' ? 'text-sky-200' : 'text-muted-foreground'}>{nextAction?.label ?? 'Revisar ficha'}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">{nextAction?.detail}</p>
+                  </>
+                )}
+                {row.follow_up_on ? <p className={`mt-1 text-[11px] ${row.follow_up_on <= today ? 'text-amber-200' : 'text-muted-foreground'}`}>Seguimiento manual: {localDate(row.follow_up_on)}</p> : null}
+              </div>
               <ChevronRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-gold lg:block" aria-hidden="true" />
             </Link>
           )
@@ -192,12 +229,19 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
             </div>
             <div className="space-y-6 p-5 sm:p-7">
               <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08]">
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Registro</p><p className="mt-1 text-sm text-foreground">{formatDate(selectedRow.registered_at)}</p></div>
-                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedRow.request_status ? REQUEST_LABEL[selectedRow.request_status] : 'Sin solicitud'}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Registro</p><p className="mt-1 text-sm text-foreground">{formatDateTime(selectedRow.registered_at)}</p></div>
+                <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Solicitud</p><p className="mt-1 text-sm text-foreground">{selectedRow.request_status ? REQUEST_LABEL[selectedRow.request_status] : 'Sin solicitud'}{activity.nextByUser[selectedRow.user_id]?.requestAt ? <span className="mt-1 block text-[11px] text-muted-foreground">{formatDateTime(activity.nextByUser[selectedRow.user_id].requestAt)}</span> : null}</p></div>
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Networks</p><p className="mt-1 text-sm text-foreground">{selectedRow.networks.join(', ') || '—'}</p></div>
                 <div className="bg-[#101014] p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Powers</p><p className="mt-1 text-sm text-foreground">{selectedRow.powers.map(power => `x${power}`).join(', ') || '—'}</p></div>
               </div>
 
+              {activity.nextByUser[selectedRow.user_id] ? (
+                <div className="rounded-lg border border-gold/20 bg-gold/[0.05] p-3">
+                  <p className="text-[10px] uppercase tracking-wider text-gold">Próxima acción</p>
+                  <p className="mt-1 text-sm font-semibold">{activity.nextByUser[selectedRow.user_id].label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{activity.nextByUser[selectedRow.user_id].detail}</p>
+                </div>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 {selectedWhatsApp ? <a href={selectedWhatsApp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#082413]"><MessageCircle className="size-4" />Abrir WhatsApp</a> : null}
                 {selectedRow.email ? <a href={`mailto:${selectedRow.email}?subject=${encodeURIComponent('BULLION — Ayuda con tu licencia')}`} className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs"><Mail className="size-4" />Redactar email</a> : null}

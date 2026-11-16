@@ -40,6 +40,10 @@ create_user() {
 ADMIN_ID="$(create_user admin)"
 NON_ADMIN_ID="$(create_user user)"
 CLIENT_ID="$(create_user client)"
+CRYPTO_ID_1="$(create_user crypto1)"
+CRYPTO_ID_2="$(create_user crypto2)"
+CRYPTO_ID_3="$(create_user crypto3)"
+CRYPTO_ID_4="$(create_user crypto4)"
 
 # Promote only the disposable local fixture. Production credentials are never read.
 docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
@@ -58,4 +62,18 @@ docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
   < supabase/tests/security_regression.sql
 
-echo "Administrative RPC and security regression tests passed against local Supabase."
+docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -v crypto_1="${CRYPTO_ID_1}" \
+  -v crypto_2="${CRYPTO_ID_2}" \
+  -v crypto_3="${CRYPTO_ID_3}" \
+  -v crypto_4="${CRYPTO_ID_4}" \
+  < supabase/tests/crypto_checkout.sql
+
+docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  < supabase/tests/multichain_method_catalog.sql
+docker exec -i "${DB_CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -v crypto_1="${CRYPTO_ID_1}" \
+  -v crypto_2="${CRYPTO_ID_2}" \
+  < supabase/tests/tron_checkout.sql
+
+echo "Administrative RPC, checkout, payment-method catalog, and security regression tests passed against local Supabase."
