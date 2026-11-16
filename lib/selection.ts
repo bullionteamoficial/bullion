@@ -120,8 +120,9 @@ export function hasSelection(selection: Selection) {
 
 export function quoteSelection(selection: Selection): Quote {
   const multi = selection.networks.includes('MULTI')
+  const networkCount = multi ? 0 : selection.networks.length
   return quote({
-    networkCount: multi ? 0 : selection.networks.length,
+    networkCount,
     multi,
     powers: selection.powers,
     welcome: !multi && selection.networks.length === 1,

@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 const REFRESH_INTERVAL_MS = 60_000
 
 interface DashboardAuthShellProps {
+  userId: string
   email: string
   isAdmin?: boolean
   access: DashboardAccess
@@ -16,6 +17,7 @@ interface DashboardAuthShellProps {
 }
 
 export function DashboardAuthShell({
+  userId,
   email,
   isAdmin = false,
   access,
@@ -45,7 +47,8 @@ export function DashboardAuthShell({
 
   return (
     <Dashboard
-      key={recordingUserId ?? 'standard'}
+      key={recordingUserId ?? userId}
+      userId={userId}
       recordingUserId={recordingUserId}
       username={email}
       isAdmin={isAdmin}

@@ -73,15 +73,15 @@ function parseEvent(raw: unknown): SimEvent | null {
 }
 
 /** El Modo Grabación DEMO usa una clave propia por usuario; el resto conserva la clave original. */
-function stateKey(scopeUserId?: string | null): string {
-  return scopeUserId ? `${STATE_KEY}.recording.${scopeUserId}` : STATE_KEY
+function stateKey(scope?: string | null): string {
+  return scope ? `${STATE_KEY}.${scope}` : STATE_KEY
 }
 
 /** Lee y valida el estado DEMO. Devuelve null si no existe o es inválido. */
-export function loadDemoState(scopeUserId?: string | null): DemoState | null {
+export function loadDemoState(scope?: string | null): DemoState | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(stateKey(scopeUserId))
+    const raw = window.localStorage.getItem(stateKey(scope))
     if (!raw) return null
     const data: unknown = JSON.parse(raw)
     if (typeof data !== 'object' || data === null) return null
@@ -127,11 +127,11 @@ export function loadDemoState(scopeUserId?: string | null): DemoState | null {
   }
 }
 
-export function saveDemoState(state: DemoState, scopeUserId?: string | null): void {
+export function saveDemoState(state: DemoState, scope?: string | null): void {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(
-      stateKey(scopeUserId),
+      stateKey(scope),
       JSON.stringify({
         ...state,
         eventHistory: state.eventHistory.slice(0, MAX_EVENTS_PERSISTED),

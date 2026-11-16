@@ -19,6 +19,10 @@ export function permissionsFromAccess(access: { networks: string[]; powers: numb
   }
 }
 
+export function isBasicX1Profile(permissions: Permissions): boolean {
+  return permissions.categories.length === 1 && permissions.speeds.length === 1 && permissions.speeds[0] === 1
+}
+
 export function samePermissions(a: Permissions, b: Permissions) {
   return a.categories.join() === b.categories.join() && a.speeds.join() === b.speeds.join()
 }

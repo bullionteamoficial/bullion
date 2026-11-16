@@ -64,6 +64,7 @@ export function DemoApp() {
 
   return (
     <Dashboard
+      userId={`demo.${session.username}`}
       username={session.username}
       onLogout={handleLogout}
       onClearData={handleClearData}
