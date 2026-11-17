@@ -210,7 +210,7 @@ export function UpgradeRequestModal({
 
         {!available ? (
           <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-3 text-xs leading-relaxed text-amber-200">
-            {lang === 'es' ? 'Las compras automáticas no están disponibles en este momento.' : 'Automatic purchases are currently unavailable.'}
+            {lang === 'es' ? 'No pudimos abrir esta compra. Inténtalo nuevamente o contacta a soporte si el problema continúa.' : 'Unable to open this purchase. Try again or contact support if the problem continues.'}
           </p>
         ) : null}
 

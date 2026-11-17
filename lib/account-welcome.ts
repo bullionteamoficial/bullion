@@ -36,14 +36,14 @@ export async function sendAccountWelcomeEmails(maxEmails: number) {
         accepted = await sendBullionEmail(
           user.email,
           'BULLION | Tu cuenta está lista',
-          'Tu cuenta BULLION está confirmada.\n\nPara comenzar:\n1. Ingresá a tu panel.\n2. Explorá las redes, potencias y condiciones de las licencias.\n3. Si querés activar una licencia, enviá tu solicitud desde el panel.\n\nAccedé a tu cuenta: ' + SITE_URL + '/dashboard\n\nSi necesitás ayuda, respondé a este correo.\n\nBULLION | Soporte',
+          'Tu cuenta BULLION está confirmada.\n\nPara comenzar:\n1. Ingresá a tu panel.\n2. Elegí una licencia con precio público.\n3. Creá la orden y pagá el importe exacto en USDT por BEP20.\n4. Tu licencia se activará automáticamente después de verificar válidamente el pago.\n\nLas configuraciones sin precio público requieren cotización.\n\nAccedé a tu cuenta: ' + SITE_URL + '/dashboard\n\nSi necesitás ayuda, respondé a este correo.\n\nBULLION | Soporte',
           'bullion-account-welcome-' + user.id,
           renderBullionEmail({
             eyebrow: 'Bienvenido a BULLION',
             title: 'Tu cuenta está lista',
-            intro: 'Ya confirmaste tu correo. Desde tu panel podés explorar las redes y potencias, consultar las opciones de licencia y enviar una solicitud de activación cuando lo decidas.',
+            intro: 'Ya confirmaste tu correo. Desde tu panel podés elegir una licencia con precio público, crear la orden y pagar con USDT por BEP20. La activación ocurre automáticamente después de verificar válidamente el pago.',
             actionLabel: 'Entrar a mi panel',
-            note: '¿Necesitás ayuda para elegir una licencia? Respondé a este correo y te orientamos.',
+            note: 'Las configuraciones sin precio público requieren cotización. Si necesitás ayuda, respondé a este correo.',
             footerNote: 'Este mensaje es una guía de uso de tu cuenta, no un recordatorio comercial.',
           }),
         )
