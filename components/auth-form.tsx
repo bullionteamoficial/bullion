@@ -8,6 +8,7 @@ import { FormEvent, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, MailCheck } from 'lucide-react'
 import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
+import { captureBullionEvent } from '@/lib/posthog-lite'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
 import { SelectionSummary } from '@/components/selection-summary'
 import { buildContactMessage, telegramFor, whatsAppFor } from '@/lib/contact-message'
@@ -52,6 +53,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       if (result.error.code === 'email_not_confirmed') setNeedsConfirmation(true)
       return setError(getAuthError(result.error, a.errors.generic))
     }
+    if (mode === 'register') captureBullionEvent('signup_submitted', { area: 'register' })
     if (mode === 'register' && !result.data.session) {
       setSentTo(email)
       return
