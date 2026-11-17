@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { renderBullionEmail } from '@/lib/bullion-email-template'
 import { sendAccountWelcomeEmails } from '@/lib/account-welcome'
+import { sendPendingVerificationReminders } from '@/lib/email-verification-reminders'
 import { runPendingRequestFollowups } from '@/lib/request-followups'
 import { getOutreachAdminClient, getOutreachStatus, getUnsubscribeSignature, outreachIsConfigured, emailSendingEnabled, sendBullionEmail, SITE_URL } from '@/lib/outreach-server'
 
@@ -59,8 +60,10 @@ export async function GET(request: Request) {
   let checked = 0
   let sent = 0
   const limit = 5 // Shared daily cap across account welcomes and commercial follow-ups.
+  // Recover unconfirmed registrations before marketing follow-ups, within the same cap.
   const accountWelcomes = await sendAccountWelcomeEmails(limit)
-  for (let page = 1; page <= 5 && sent + accountWelcomes.sent < limit; page++) {
+  const verificationReminders = await sendPendingVerificationReminders(Math.max(0, limit - accountWelcomes.sent))
+  for (let page = 1; page <= 5 && sent + accountWelcomes.sent + verificationReminders.accepted < limit; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
     if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
     const users = data.users
@@ -93,7 +96,7 @@ export async function GET(request: Request) {
     const delivered = new Set((deliveries.data ?? []).map(row => row.user_id + ':' + row.stage))
 
     for (const user of candidates) {
-      if (sent + accountWelcomes.sent >= limit) break
+      if (sent + accountWelcomes.sent + verificationReminders.accepted >= limit) break
       if (active.has(user.id) || inProgress.has(user.id) || unsubscribed.has(user.id) || contacted.has(user.id)) continue
       const age = now - new Date(user.created_at).getTime()
       const stage = age >= 3 * DAY ? '72h' : '24h'
@@ -139,6 +142,6 @@ export async function GET(request: Request) {
     }
     if (users.length < 200) break
   }
-  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent - accountWelcomes.sent))
-  return NextResponse.json({ accountWelcomes, registrationFollowups: { checked, sent }, requestFollowups })
+  const requestFollowups = await runPendingRequestFollowups(Math.max(0, limit - sent - accountWelcomes.sent - verificationReminders.accepted))
+  return NextResponse.json({ verificationReminders, accountWelcomes, registrationFollowups: { checked, sent }, requestFollowups })
 }
