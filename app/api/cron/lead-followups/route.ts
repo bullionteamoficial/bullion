@@ -61,8 +61,8 @@ export async function GET(request: Request) {
   let sent = 0
   const limit = 5 // Shared daily cap across account welcomes and commercial follow-ups.
   // Recover unconfirmed registrations before marketing follow-ups, within the same cap.
-  const verificationReminders = await sendPendingVerificationReminders(limit)
-  const accountWelcomes = await sendAccountWelcomeEmails(Math.max(0, limit - verificationReminders.accepted))
+  const accountWelcomes = await sendAccountWelcomeEmails(limit)
+  const verificationReminders = await sendPendingVerificationReminders(Math.max(0, limit - accountWelcomes.sent))
   for (let page = 1; page <= 5 && sent + accountWelcomes.sent + verificationReminders.accepted < limit; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 })
     if (error) return NextResponse.json({ error: 'Unable to load registrations' }, { status: 502 })
