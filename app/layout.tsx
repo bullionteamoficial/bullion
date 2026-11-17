@@ -4,7 +4,7 @@ import { Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { PwaProvider } from '@/components/pwa-provider'
 import { UtmCapture } from '@/components/utm-capture'
-import { ClientErrorMonitor } from '@/components/posthog-consent'
+import { ClientErrorMonitor, ConsentedPageAnalytics } from '@/components/posthog-consent'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -54,6 +54,7 @@ export default function RootLayout({
         <LanguageProvider>
           {children}
           <ClientErrorMonitor />
+          <ConsentedPageAnalytics />
         </LanguageProvider>
         <PwaProvider />
         <UtmCapture />
