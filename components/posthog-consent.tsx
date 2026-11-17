@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/language-provider'
 import {
   measurementConsent, posthogAvailable, updateMeasurementConsent,
@@ -77,5 +78,26 @@ export function ClientErrorMonitor() {
       window.removeEventListener('unhandledrejection', report)
     }
   }, [])
+  return null
+}
+
+/** Captures only coarse page categories, once measurement permission has been granted.
+ * No screen recording, raw paths, query parameters or personal details are sent.
+ */
+export function ConsentedPageAnalytics() {
+  const pathname = usePathname()
+  useEffect(() => {
+    if (!posthogAvailable()) return
+    const capture = () => {
+      if (measurementConsent() !== 'accepted') return
+      const segment = pathname.split('/').filter(Boolean)[0] || 'home'
+      const area = /^(home|dashboard|plans|login|register|checkout|help|contact|medicion|how-it-works)$/.test(segment)
+        ? segment : 'other'
+      captureBullionEvent('page_view', { area })
+    }
+    capture()
+    window.addEventListener('bullion:measurement-consent', capture)
+    return () => window.removeEventListener('bullion:measurement-consent', capture)
+  }, [pathname])
   return null
 }
