@@ -14,7 +14,7 @@ export function pricingCopy(lang: Lang) {
       welcomeMulti: 'La oferta Welcome no aplica a Multi-Chain.',
       welcomePickNetwork: 'Seleccioná una Network y aplicaremos el precio promocional automáticamente.',
       welcomeAppliedRow: `Welcome (primer mes)`,
-      welcomeRequested: 'Welcome solicitada · sujeta a validación',
+      welcomeRequested: 'Welcome seleccionada · se aplica automáticamente si corresponde',
       firstMonth: 'Primer mes',
       renewal: 'Desde el 2.º mes',
       knownFirstMonth: 'Primer mes (importe conocido)',
@@ -31,8 +31,8 @@ export function pricingCopy(lang: Lang) {
       heroOfferSub: `Tu primera Network durante un mes. Renovación opcional a ${m(PRICING.network)}/mes.`,
       learnMore: 'Conocer BULLION',
       chooseFirst: 'Elegir mi primera Network',
-      consultNetwork: 'Consultar Network',
-      consultMulti: 'Consultar Multi-Chain',
+      consultNetwork: 'Elegir Network',
+      consultMulti: 'Elegir Multi-Chain',
       welcomeCardTitle: 'Network Welcome',
       welcomeCardPrice: `${m(PRICING.welcomeFirstMonth)} / primer mes`,
       welcomeCardThen: `Después ${m(PRICING.network)}/mes · Renovación opcional`,
@@ -44,7 +44,7 @@ export function pricingCopy(lang: Lang) {
       telegramLabel: 'Tu usuario de Telegram',
       telegramHint: 'Lo usamos solo para coordinar tu licencia. Ej.: @usuario',
       contactNeeded: 'Dejanos al menos un medio para contactarte: tu WhatsApp o tu usuario de Telegram.',
-      welcomeNotEligible: 'No pudimos aplicar Welcome a tu solicitud: BullionTeam la revisará con el precio estándar.',
+      welcomeNotEligible: 'La oferta Welcome no está disponible para esta compra. Podés continuar con el precio estándar.'
     }
   }
   return {
@@ -56,7 +56,7 @@ export function pricingCopy(lang: Lang) {
     welcomeMulti: 'The Welcome offer does not apply to Multi-Chain.',
     welcomePickNetwork: 'Choose one Network and the introductory price is applied automatically.',
     welcomeAppliedRow: 'Welcome (first month)',
-    welcomeRequested: 'Welcome requested · subject to validation',
+    welcomeRequested: 'Welcome selected · applied automatically when eligible',
     firstMonth: 'First month',
     renewal: 'From month 2',
     knownFirstMonth: 'First month (known amount)',
@@ -73,8 +73,8 @@ export function pricingCopy(lang: Lang) {
     heroOfferSub: `Your first Network for one month. Optional renewal at ${m(PRICING.network)}/month.`,
     learnMore: 'Discover BULLION',
     chooseFirst: 'Choose my first Network',
-    consultNetwork: 'Ask about Network',
-    consultMulti: 'Ask about Multi-Chain',
+    consultNetwork: 'Choose Network',
+    consultMulti: 'Choose Multi-Chain',
     welcomeCardTitle: 'Network Welcome',
     welcomeCardPrice: `${m(PRICING.welcomeFirstMonth)} / first month`,
     welcomeCardThen: `Then ${m(PRICING.network)}/month · Optional renewal`,
@@ -86,6 +86,6 @@ export function pricingCopy(lang: Lang) {
     telegramLabel: 'Your Telegram username',
     telegramHint: 'Used only to coordinate your license. E.g. @username',
     contactNeeded: 'Leave us at least one way to reach you: your WhatsApp or your Telegram username.',
-    welcomeNotEligible: 'We could not apply Welcome to your request: BullionTeam will review it at the standard price.',
+    welcomeNotEligible: 'The Welcome offer is not available for this purchase. You can continue at the standard price.'
   }
 }

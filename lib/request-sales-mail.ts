@@ -50,21 +50,25 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
 
   const networks = (req.requested_networks ?? []).join(', ') || 'a confirmar'
   const powers = (req.requested_powers ?? []).map((p: number) => 'x'+p).join(', ') || 'x1'
-  const quote = req.price_pending || req.initial_price_usd == null
-    ? 'Tu solicitud requiere una cotización personalizada. Respondé a este correo para que confirmemos el importe y los pasos de pago.'
-    : 'Importe de referencia del primer mes: USD ' + req.initial_price_usd +
-      (req.renewal_price_usd != null ? '\nRenovación mensual prevista: USD ' + req.renewal_price_usd : '') +
-      '\nRespondé para confirmar el importe final y recibir las instrucciones de pago.'
+  const requiresQuote = req.price_pending || req.initial_price_usd == null
+  const purchaseGuidance = requiresQuote
+    ? 'Tu configuración requiere una cotización personalizada. Respondé a este correo si querés recibir el importe y los pasos correspondientes antes de pagar.'
+    : 'Primer mes: USD ' + req.initial_price_usd +
+      (req.renewal_price_usd != null ? '\nRenovación mensual: USD ' + req.renewal_price_usd : '') +
+      '\nPodés ingresar a tu Dashboard, crear la orden y pagar el importe exacto en USDT por BEP20.'
   const subject = stage === '24h' ? 'BULLION | ¿Seguimos con tu licencia?' :
     stage === '72h' ? 'BULLION | Tu solicitud sigue pendiente' :
     'BULLION | Continuemos con tu solicitud de licencia'
   const intro = stage === '24h' ? 'Te escribimos por tu solicitud de BULLION. Todavía está pendiente.\n\n' :
     stage === '72h' ? 'Tu solicitud de BULLION sigue pendiente. Si querés continuar, podemos ayudarte a completarla.\n\n' :
     'Gracias por solicitar tu licencia de BULLION. Ya recibimos tus preferencias.\n\n'
-  const body = intro + 'Redes: ' + networks + '\nPotencias: ' + powers + '\n\n' + quote +
-    '\n\nPara avanzar, respondé directamente a este email con tus dudas o confirmación. Un integrante del equipo te ayudará a completar la compra.\n' +
-    'También podés revisar tu solicitud en ' + SITE_URL + '/dashboard\n\n' +
-    'Si ya concretaste el pago o no querés continuar, respondé a este correo para actualizar el estado.\n\nBULLION | Equipo comercial'
+  const nextStep = requiresQuote
+    ? 'Si querés continuar con la cotización, respondé directamente a este email. También podés usar WhatsApp o Telegram como canales opcionales de soporte.'
+    : 'Para comprar, ingresá a tu Dashboard y creá la orden de pago. No necesitás aprobación manual ni enviar comprobantes: el sistema verifica la blockchain.'
+  const body = intro + 'Redes: ' + networks + '\nPotencias: ' + powers + '\n\n' + purchaseGuidance +
+    '\n\n' + nextStep + '\n' +
+    'Revisá tu cuenta en ' + SITE_URL + '/dashboard\n\n' +
+    'Una licencia disponible se activa automáticamente después de verificar válidamente el pago.\n\nBULLION | Equipo comercial'
   const unsubscribeUrl = unsubscribeSig
     ? SITE_URL + '/api/outreach/unsubscribe?u=' + encodeURIComponent(req.user_id) + '&s=' + unsubscribeSig
     : undefined
@@ -73,23 +77,23 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
   const html = renderBullionEmail({
     eyebrow: 'Licencia BULLION',
     title,
-    intro: stage === 'initial' || stage === 'manual'
-      ? 'Recibimos tu solicitud. Estos son los datos que seleccionaste. Nuestro equipo puede ayudarte a avanzar con la compra.'
-      : 'Tu solicitud de BULLION sigue abierta. Si querés continuar, estamos para ayudarte.',
+    intro: requiresQuote
+      ? 'Recibimos tu solicitud para una configuración a cotizar. Nuestro equipo puede confirmar el importe y los pasos correspondientes.'
+      : 'Tu configuración tiene precio público y podés comprarla directamente desde tu Dashboard con USDT BEP20.',
     details: [
       { label: 'Redes', value: networks },
       { label: 'Potencias', value: powers },
-      { label: 'Precio', value: req.price_pending || req.initial_price_usd == null
-        ? 'A confirmar con el equipo'
+      { label: 'Precio', value: requiresQuote
+        ? 'A cotizar'
         : 'Primer mes: USD ' + req.initial_price_usd +
           (req.renewal_price_usd == null ? '' : ' · Renovación: USD ' + req.renewal_price_usd + '/mes') },
     ],
-    note: req.price_pending || req.initial_price_usd == null
-      ? 'Para conocer el importe final y los pasos de pago, respondé a este correo. Te atenderemos personalmente.'
-      : 'Respondé a este correo para confirmar el importe final y recibir las instrucciones de pago.',
-    actionLabel: 'Continuar mi solicitud',
+    note: requiresQuote
+      ? 'Respondé a este correo si querés recibir la cotización. No envíes fondos antes de recibir las instrucciones correspondientes.'
+      : 'Ingresá a tu Dashboard, creá la orden y pagá el importe exacto en USDT por BEP20. No necesitás aprobación manual.',
+    actionLabel: requiresQuote ? 'Consultar mi cotización' : 'Comprar desde mi panel',
     unsubscribeUrl,
-    footerNote: 'Tu licencia se activará después de que el equipo confirme el pago. No es necesario enviar comprobantes a sitios externos.',
+    footerNote: 'Las licencias disponibles se activan automáticamente después de verificar válidamente el pago en la blockchain.',
   })
   let accepted = false
   try {
