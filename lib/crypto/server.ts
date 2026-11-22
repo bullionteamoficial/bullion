@@ -23,20 +23,53 @@ export function checkoutContract(): string {
   return contract.toLowerCase()
 }
 
+/** Read-only RPC calls may be retried once on transient provider throttling. */
 export async function rpc<T>(method: string, params: unknown[], explicitUrl?: string): Promise<T> {
   const url = explicitUrl ?? process.env.BULLION_BEP20_RPC_URL
   if (!url || !url.startsWith('https://')) throw Error('Invalid blockchain RPC configuration')
-  const result = await fetch(url, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({jsonrpc:'2.0',id:1,method,params}),
-    cache:'no-store',
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!result.ok) throw Error('Blockchain RPC unavailable')
-  const response: {result?:T;error?:{message?:string}} = await result.json()
-  if (response.error || response.result === undefined || response.result === null) throw Error('Blockchain RPC returned error')
-  return response.result
+  const payload = JSON.stringify({jsonrpc:'2.0',id:1,method,params})
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let response: Response
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: payload,
+        cache:'no-store',
+        signal: AbortSignal.timeout(10000),
+      })
+    } catch (error) {
+      if (attempt === 0 && (error instanceof TypeError ||
+          (error instanceof Error && error.name === 'TimeoutError'))) {
+        await new Promise(resolve => setTimeout(resolve, 350))
+        continue
+      }
+      throw error
+    }
+    if (!response.ok) {
+      if (attempt === 0 && [429, 502, 503, 504].includes(response.status)) {
+        await new Promise(resolve => setTimeout(resolve, 350))
+        continue
+      }
+      throw Error(`Blockchain RPC unavailable (${method}, HTTP ${response.status})`)
+    }
+    const body: {result?:T;error?:{code?:number;message?:string}} = await response.json()
+    if (body.error) {
+      // Only numeric codes are logged; provider messages and credentialed URLs
+      // must never be printed to application logs.
+      const code = typeof body.error.code === 'number' ? body.error.code : null
+      if (attempt === 0 && code === -32005) {
+        await new Promise(resolve => setTimeout(resolve, 350))
+        continue
+      }
+      throw Error(`Blockchain RPC returned error (${method}${code === null ? '' : ', code ' + code})`)
+    }
+    if (body.result === undefined || body.result === null) {
+      throw Error(`Blockchain RPC returned error (${method}, missing result)`)
+    }
+    return body.result
+  }
+  throw Error(`Blockchain RPC unavailable (${method})`)
 }
 
 export async function assertBscMainnet(explicitUrl?: string): Promise<bigint> {
