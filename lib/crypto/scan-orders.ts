@@ -1,6 +1,6 @@
 import 'server-only'
 import { getOutreachAdminClient } from '@/lib/outreach-server'
-import { assertBscMainnet, checkoutContract, checkoutEnabled, PAYMENT_CONFIRMATIONS, rpc } from './server'
+import { assertBscMainnet, assertPaymentRpcReady, checkoutContract, checkoutEnabled, PAYMENT_CONFIRMATIONS, rpc } from './server'
 import { ERC20_TRANSFER_TOPIC, tokenUnits, verifyBep20Transfer, type TxReceipt } from './verify-bep20'
 
 type TransferEvent = { transactionHash: string; logIndex: string; blockNumber: string }
@@ -8,6 +8,7 @@ type Pending = {
   id: string; receive_address_id: string; amount_usdt: number | string;
   start_block: number; scan_cursor: number | null; expires_at: string; created_at: string; status: string;
 }
+const SCAN_BATCH_BLOCKS = 100n // Small log queries reduce provider range-limit errors.
 const blockHex = (value:bigint)=>'0x'+value.toString(16)
 const recipientTopic = (address:string)=>'0x'+'0'.repeat(24)+address.slice(2).toLowerCase()
 
@@ -16,14 +17,21 @@ export async function scanCryptoOrders() {
   if (!checkoutEnabled()) return { enabled:false, checked:0, settled:0 }
   const admin = getOutreachAdminClient()
   if (!admin) throw Error('Checkout backend database unavailable')
-  const head = await assertBscMainnet()
-  if (head < BigInt(PAYMENT_CONFIRMATIONS)) return { enabled:true, checked:0, settled:0 }
-  const finalizedHead = head - BigInt(PAYMENT_CONFIRMATIONS - 1)
+  // Fetch work before contacting the RPC. Most runs have no payable orders.
   const {data:orders,error} = await admin.from('crypto_checkout_orders')
     .select('id,receive_address_id,amount_usdt,start_block,scan_cursor,expires_at,created_at,status')
     .in('status',['awaiting_payment','expired']).gte('expires_at',new Date(Date.now()-72*60*60*1000).toISOString())
     .order('created_at',{ascending:true}).limit(5)
   if (error) throw Error('Unable to load pending checkout orders')
+  if (!orders?.length) {
+    // Keep a low-frequency payment-readiness canary so provider outages are
+    // still detected before new purchases, without probing every two minutes.
+    if (Math.floor(Date.now() / 60_000) % 30 === 0) await assertPaymentRpcReady()
+    return { enabled:true, checked:0, settled:0 }
+  }
+  const head = await assertBscMainnet()
+  if (head < BigInt(PAYMENT_CONFIRMATIONS)) return { enabled:true, checked:0, settled:0 }
+  const finalizedHead = head - BigInt(PAYMENT_CONFIRMATIONS - 1)
   let checked=0,settled=0
   for (const order of (orders ?? []) as Pending[]) {
     if (!order.receive_address_id) continue
@@ -34,7 +42,8 @@ export async function scanCryptoOrders() {
     const start=BigInt(order.scan_cursor ?? order.start_block)
     if (start > finalizedHead) continue
     // Bounded scan protects RPC quotas and cron duration. A later run resumes.
-    const end = start+499n > finalizedHead ? finalizedHead : start+499n
+    const end = start + SCAN_BATCH_BLOCKS - 1n > finalizedHead
+      ? finalizedHead : start + SCAN_BATCH_BLOCKS - 1n
     const events = await rpc<TransferEvent[]>('eth_getLogs',[{
       address:checkoutContract(),
       fromBlock:blockHex(start),
