@@ -17,20 +17,33 @@ export async function scanCryptoOrders() {
   if (!checkoutEnabled()) return { enabled:false, checked:0, settled:0 }
   const admin = getOutreachAdminClient()
   if (!admin) throw Error('Checkout backend database unavailable')
+  // Orders beyond the 72-hour monitoring grace period must not remain
+  // indefinitely in awaiting_payment. Never touch orders with payment evidence.
+  // Expiration does not activate a license or settle a payment.
+  const graceCutoff = new Date(Date.now()-72*60*60*1000).toISOString()
+  const {data:staleOrders,error:staleError} = await admin.from('crypto_checkout_orders')
+    .update({status:'expired'})
+    .eq('status','awaiting_payment')
+    .lt('expires_at',graceCutoff)
+    .is('tx_hash',null)
+    .is('paid_at',null)
+    .select('id')
+  if (staleError) throw Error('Unable to reconcile stale checkout orders')
+  const staleExpired = staleOrders?.length ?? 0
   // Fetch work before contacting the RPC. Most runs have no payable orders.
   const {data:orders,error} = await admin.from('crypto_checkout_orders')
     .select('id,receive_address_id,amount_usdt,start_block,scan_cursor,expires_at,created_at,status')
-    .in('status',['awaiting_payment','expired']).gte('expires_at',new Date(Date.now()-72*60*60*1000).toISOString())
+    .in('status',['awaiting_payment','expired']).gte('expires_at',graceCutoff)
     .order('created_at',{ascending:true}).limit(5)
   if (error) throw Error('Unable to load pending checkout orders')
   if (!orders?.length) {
     // Keep a low-frequency payment-readiness canary so provider outages are
     // still detected before new purchases, without probing every two minutes.
     if (Math.floor(Date.now() / 60_000) % 30 === 0) await assertPaymentRpcReady()
-    return { enabled:true, checked:0, settled:0 }
+    return { enabled:true, checked:0, settled:0, staleExpired }
   }
   const head = await assertBscMainnet()
-  if (head < BigInt(PAYMENT_CONFIRMATIONS)) return { enabled:true, checked:0, settled:0 }
+  if (head < BigInt(PAYMENT_CONFIRMATIONS)) return { enabled:true, checked:0, settled:0, staleExpired }
   const finalizedHead = head - BigInt(PAYMENT_CONFIRMATIONS - 1)
   let checked=0,settled=0
   for (const order of (orders ?? []) as Pending[]) {
@@ -103,5 +116,5 @@ export async function scanCryptoOrders() {
       if (updateError) throw Error('Unable to advance crypto scanning cursor')
     }
   }
-  return {enabled:true,checked,settled}
+  return {enabled:true,checked,settled,staleExpired}
 }
