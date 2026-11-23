@@ -24,3 +24,17 @@ test('RPC fails closed and reports sanitized method and numeric provider errors'
   assert.match(source, /Blockchain RPC unavailable/)
   assert.doesNotMatch(source, /console\.(?:log|error)\(.*(?:url|body\.error\.message)/)
 })
+
+test('BEP20 cron reconciles only very stale unpaid orders without disrupting payment scans', () => {
+  const source = read('lib/crypto/scan-orders.ts')
+  const reconciliation = source.indexOf(".update({status:'expired'})")
+  const orderRead = source.indexOf(".select('id,receive_address_id,amount_usdt")
+  assert.ok(reconciliation > -1 && orderRead > reconciliation)
+  assert.match(source, /const graceCutoff = new Date\(Date\.now\(\)-72\*60\*60\*1000\)/)
+  assert.match(source, /\.eq\('status','awaiting_payment'\)/)
+  assert.match(source, /\.lt\('expires_at',graceCutoff\)/)
+  assert.match(source, /\.is\('tx_hash',null\)/)
+  assert.match(source, /\.is\('paid_at',null\)/)
+  assert.match(source, /\.gte\('expires_at',graceCutoff\)/)
+  assert.match(source, /staleExpired = staleOrders\?\.length \?\? 0/)
+})
