@@ -21,7 +21,7 @@ export async function sendAccountWelcomeEmails(maxEmails: number) {
       if (sent >= maxEmails) break
       const age = now - new Date(user.created_at).getTime()
       if (!user.email || !user.email_confirmed_at || user.banned_until ||
-          age < 0 || age > 8 * DAY) continue
+          age < 0 || age > 60 * DAY) continue
       checked++
       // Do not send a welcome after an earlier successful onboarding follow-up.
       const { data: previous, error: previousError } = await db.from('lead_outreach_delivery')
