@@ -41,6 +41,7 @@ export function Footer() {
             <h2 className="eyebrow mb-4">{f.support}</h2>
             <ul>
               <li><Link className={linkClass} href="/help">{t.nav.help}</Link></li>
+              <li><Link className={linkClass} href={lang === 'es' ? '/academy/es' : '/academy/en'}>BULLION Academy</Link></li>
               <li><Link className={linkClass} href="/contact">{t.nav.contact}</Link></li>
               <li>
                 <a className={linkClass} href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
