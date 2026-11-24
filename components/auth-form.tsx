@@ -162,10 +162,18 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               </label>
             )}
             {!isLogin && (
-              <label className="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground">
-                <input type="checkbox" className="mt-0.5 accent-[#d6af62]" checked={marketingOptIn} onChange={e => setMarketingOptIn(e.target.checked)} />
-                <span>{lang === 'es' ? 'Quiero recibir por email recordatorios opcionales sobre mi licencia y asistencia comercial. Puedo darme de baja en cualquier momento.' : 'I want to receive optional license reminders and sales assistance by email. I can unsubscribe at any time.'}</span>
-              </label>
+              <div className="rounded-xl border border-gold/30 bg-gold/[0.05] p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display text-sm font-bold tracking-wide text-gold">BULLION INSIDER</span>
+                  <span className="text-xs text-muted-foreground">{lang === 'es' ? 'Gratis · Opcional' : 'Free · Optional'}</span>
+                </div>
+                <p className="mt-2 text-sm text-foreground">{lang === 'es' ? 'Enterate de las novedades, ofertas disponibles y consejos para usar BULLION.' : 'Stay informed about news, available offers and tips for using BULLION.'}</p>
+                <label className="mt-3 flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-foreground">
+                  <input type="checkbox" className="mt-0.5 shrink-0 accent-[#d6af62]" checked={marketingOptIn} onChange={e => setMarketingOptIn(e.target.checked)} />
+                  <span>{lang === 'es' ? 'Quiero unirme a BULLION INSIDER y recibir novedades, promociones y seguimiento comercial por email.' : 'I want to join BULLION INSIDER and receive news, promotions and commercial follow-ups by email.'}</span>
+                </label>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{lang === 'es' ? 'No afecta tu registro ni tu acceso. Podés darte de baja cuando quieras. Los correos necesarios para tu cuenta se envían igualmente.' : 'This does not affect registration or access. Unsubscribe anytime. Essential account emails are sent regardless.'}</p>
+              </div>
             )}
             {error && (
               <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
