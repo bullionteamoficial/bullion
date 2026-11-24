@@ -17,7 +17,7 @@ const articles = [
       'No todas las cadenas se minan. Ethereum pasó a prueba de participación en 2022, donde intervienen validadores en lugar de mineros. Que un panel muestre ETH u otro activo no demuestra que se esté minando ese activo.',
       'Antes de pagar por un servicio, preguntá cómo se realizan los cálculos reales, qué pruebas los verifican, qué costos existen y si las cifras representan actividad real verificable independientemente o una simulación. Una licencia de software o un saldo en pantalla no demuestra por sí solo propiedad de criptomonedas ni derecho a retirar fondos.'
     ] },
-    sources: [{url:'https://bitcoin.org/bitcoin.pdf',label:'Bitcoin whitepaper'},{url:'https://ethereum.org/developers/docs/consensus-mechanisms/pow/',label:'Ethereum — Proof of work'}]
+    sources: [{url:'https://bitcoin.org/bitcoin.pdf',label:'Bitcoin whitepaper'},{url:'https://ethereum.org/roadmap/merge/',label:'Ethereum — The Merge'}]
   },
   {
     slug: 'mining-software-checklist',
@@ -33,7 +33,7 @@ const articles = [
       'Distinguí recompensas estimadas, saldos pendientes en un pool y transacciones confirmadas en cadena. Verificá direcciones e identificadores de transacciones en un explorador independiente. Un explorador demuestra que ocurrió una transacción, pero no demuestra por sí solo su origen económico.',
       'No interpretes resultados proyectados o simulados como ingresos esperados. Revisá las condiciones de retiro, identidad del proveedor, devoluciones y pruebas independientes antes de enviar dinero. Ningún panel ni suscripción garantiza ganancias de minería.'
     ] },
-    sources: [{url:'https://bitcoin.org/bitcoin.pdf',label:'Bitcoin whitepaper'},{url:'https://www.investor.gov/protect-your-investments/fraud/how-avoid-fraud/what-you-can-do-avoid-investment-fraud',label:'Investor.gov — Fraud prevention'}]
+    sources: [{url:'https://bitcoin.org/bitcoin.pdf',label:'Bitcoin whitepaper'},{url:'https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-scams',label:'FTC — Cryptocurrency and scams'}]
   }
 ] as const
 
@@ -51,30 +51,55 @@ export async function generateMetadata({params}: {params: Params}): Promise<Meta
   const description = article ? article[lang].description : lang === 'es' ? 'Guías educativas sobre prueba de trabajo, tecnología blockchain y evaluación de herramientas de minería.' : 'Educational guides to proof of work, blockchain technology and evaluating mining tools.'
   return {title, description, alternates: {canonical: '/academy/' + lang + suffix, languages: {en:'/academy/en'+suffix,es:'/academy/es'+suffix,'x-default':'/academy/en'+suffix}},openGraph:{title,description,type:article?'article':'website',locale:lang==='es'?'es':'en',url:'/academy/'+lang+suffix}}
 }
+function Illustration({kind}: {kind: string}) {
+  const blocks = kind === 'proof-of-work'
+  return <svg viewBox="0 0 320 156" className="h-full w-full" aria-hidden="true" fill="none">
+    <g stroke="#d6af62" opacity=".13">{Array.from({length:9},(_,i)=><path key={'v'+i} d={'M '+(i*40)+' 0 V 156'}/>)}{Array.from({length:5},(_,i)=><path key={'h'+i} d={'M 0 '+(i*39)+' H 320'}/>)}</g>
+    {blocks ? <g stroke="#d6af62" strokeWidth="1.5"><path d="M 84 78 H 140 M 180 78 H 236" strokeDasharray="5 5"/>{[64,160,256].map((x,i)=><g key={x}><rect x={x-25} y="53" width="50" height="50" rx="9" fill="#1e1b16"/><path d={'M '+(x-12)+' 72 H '+(x+12)+' M '+(x-12)+' 81 H '+(x+12)+' M '+(x-12)+' 90 H '+(x+3)} opacity={i===1?1:.5}/></g>)}</g> : <g stroke="#d6af62" strokeWidth="1.5"><rect x="71" y="28" width="178" height="100" rx="12" fill="#171611"/><path d="M 71 48 H 249 M 90 111 H 230" opacity=".4"/>{[0,1,2].map((i)=><g key={i}><rect x="91" y={58+i*16} width="9" height="9" rx="2"/><path d={'M 94 '+(62+i*16)+' l 2 2 l 4 -5 M 110 '+(62+i*16)+' H '+(216-i*22)}/></g>)}</g>}
+  </svg>
+}
+
 export default async function Academy({params}: {params: Params}) {
-  const {lang, article} = getPage((await params).lang, (await params).slug)
+  const p = await params
+  const {lang, article} = getPage(p.lang, p.slug)
   const es = lang === 'es'
   const other = es ? 'en' : 'es'
   const base = '/academy/' + lang
-  return <main lang={lang} className="min-h-screen bg-[#0b0b0e] text-white px-5 py-12 md:py-20">
-    <div className="mx-auto max-w-3xl">
+  return <main lang={lang} className="min-h-screen bg-[#0b0b0e] text-white px-5 py-8 md:py-16">
+    <div className="mx-auto max-w-5xl">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d6af62]/30 pb-6">
-        <Link href={base} className="text-[#d6af62] tracking-widest font-bold">BULLION / ACADEMY</Link>
-        <Link href={'/academy/'+other+(article?'/'+article.slug:'')} hrefLang={other} className="text-sm underline">{es?'English':'Español'}</Link>
+        <Link href={base} className="text-[#d6af62] tracking-widest font-bold">BULLION <span className="text-gray-400">/</span> ACADEMY</Link>
+        <Link href={'/academy/'+other+(article?'/'+article.slug:'')} hrefLang={other} className="rounded-full border border-[#d6af62]/30 px-4 py-2 text-sm">{es?'English':'Español'}</Link>
       </header>
-      {article ? <article className="space-y-6 pt-10">
+      {article ? <article className="mx-auto max-w-3xl space-y-6 pt-10">
         <Link href={base} className="text-[#d6af62] text-sm">{es?'← Todas las guías':'← All guides'}</Link>
         <h1 className="text-3xl md:text-5xl font-bold leading-tight">{article[lang].title}</h1>
         <p className="text-lg text-[#d6af62]">{article[lang].description}</p>
+        <div className="h-44 rounded-2xl border border-[#d6af62]/20 bg-[#141316] overflow-hidden"><Illustration kind={article.slug}/></div>
         {article[lang].paragraphs.map(p=><p key={p} className="text-base leading-relaxed text-gray-200">{p}</p>)}
         <h2 className="text-xl font-semibold">{es?'Fuentes para consultar':'Further reading'}</h2>
         <ul className="space-y-2">{article.sources.map(s=><li key={s.url}><a className="underline text-[#d6af62]" href={s.url}>{s.label}</a></li>)}</ul>
-      </article> : <section className="pt-10 space-y-6">
-        <h1 className="text-4xl md:text-6xl font-bold">{es?'Aprendé sobre minería y blockchain':'Learn about mining and blockchain'}</h1>
-        <p className="text-gray-300">{es?'Guías educativas para comprender la tecnología, los costos y los riesgos.':'Educational guides to understand technology, costs and risks.'}</p>
-        {articles.map(a=><Link key={a.slug} href={base+'/'+a.slug} className="block rounded-xl border border-[#d6af62]/30 p-6 hover:border-[#d6af62]"><h2 className="text-xl font-bold text-[#d6af62]">{a[lang].title}</h2><p className="mt-3 text-gray-200">{a[lang].description}</p></Link>)}
+      </article> : <section className="pt-10 space-y-8">
+        <div className="rounded-3xl border border-[#d6af62]/25 bg-gradient-to-br from-[#201b12] via-[#101014] to-[#0b0b0e] p-7 md:p-12">
+          <p className="text-xs tracking-[.24em] text-[#d6af62] font-semibold">{es?'CENTRO DE CONOCIMIENTO':'KNOWLEDGE CENTER'}</p>
+          <h1 className="mt-5 text-4xl md:text-6xl font-bold leading-tight">{es?'El conocimiento':'Knowledge'} <span className="text-[#d6af62]">{es?'es poder.':'is power.'}</span></h1>
+          <p className="mt-5 max-w-2xl text-gray-300 leading-relaxed">{es?'Explorá cómo funciona la minería de criptomonedas, cómo se verifican las redes y qué considerar al evaluar herramientas digitales.':'Explore how cryptocurrency mining works, how networks are verified and what to consider when evaluating digital tools.'}</p>
+          <a href="#guides" className="mt-6 inline-block rounded-lg bg-[#d6af62] px-5 py-3 text-sm font-bold text-[#0b0b0e]">{es?'Explorar guías':'Explore guides'}</a>
+        </div>
+        <h2 id="guides" className="text-2xl font-semibold">{es?'Guías esenciales':'Essential guides'}</h2>
       </section>}
-      <footer className="mt-12 border-t border-[#d6af62]/30 pt-6 text-sm text-gray-300">{es?'Contenido educativo general; no constituye una promesa de rendimientos.':'General educational content; not a promise of returns.'}</footer>
+      <section className="mt-6 grid gap-5 md:grid-cols-2" aria-label={es?'Guías recomendadas':'Recommended guides'}>
+        {articles.filter(a=>a.slug!==article?.slug).map(a=><Link key={a.slug} href={base+'/'+a.slug} className="block overflow-hidden rounded-2xl border border-[#d6af62]/25 bg-[#101014] hover:border-[#d6af62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d6af62]">
+          <div className="h-40 border-b border-[#d6af62]/20"><Illustration kind={a.slug}/></div>
+          <div className="p-6"><p className="text-xs tracking-widest text-[#d6af62]">{a.slug==='proof-of-work'?(es?'FUNDAMENTOS':'FUNDAMENTALS'):(es?'GUÍA PRÁCTICA':'PRACTICAL GUIDE')}</p><h2 className="mt-3 text-xl font-bold">{a[lang].title}</h2><p className="mt-3 text-gray-300 leading-relaxed text-sm">{a[lang].description}</p><p className="mt-5 text-sm font-semibold text-[#d6af62]">{es?'Leer guía →':'Read guide →'}</p></div>
+        </Link>)}
+      </section>
+      <aside className="mt-10 rounded-2xl border border-[#d6af62]/30 bg-[#151311] p-6 md:p-8">
+        <h2 className="text-xl font-bold text-[#d6af62]">{es?'Antes de contratar un servicio de minería':'Before purchasing a mining service'}</h2>
+        <p className="mt-3 text-gray-200 leading-relaxed">{es?'La información de Academy no demuestra que BULLION realice minería real. No se ha verificado de forma independiente que sus cifras de actividad representen recompensas en cadena. Antes de pagar, solicitá documentación verificable sobre el funcionamiento, los costos, las simulaciones, las condiciones de retiro y los riesgos.':'Academy content does not establish that BULLION performs real mining. Its activity figures have not been independently verified as on-chain rewards. Before paying, request verifiable documentation of operations, costs, simulations, withdrawal terms and risks.'}</p>
+        <Link href={base+'/mining-software-checklist'} className="mt-4 inline-block text-[#d6af62] underline">{es?'Ver lista de comprobación':'View verification checklist'}</Link>
+      </aside>
+      <footer className="mt-12 flex flex-wrap justify-between gap-4 border-t border-[#d6af62]/30 pt-6 text-sm text-gray-300"><Link href={base} className="font-semibold text-[#d6af62]">BULLION / ACADEMY</Link><span>{es?'Contenido educativo general; no constituye una promesa de rendimientos.':'General educational content; not a promise of returns.'}</span></footer>
     </div>
   </main>
 }
