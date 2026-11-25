@@ -33,6 +33,7 @@ export function Footer() {
               <li><Link className={linkClass} href="/how-it-works">{t.nav.howItWorks}</Link></li>
               <li><Link className={linkClass} href="/plans">{t.nav.plans}</Link></li>
               <li><Link className={linkClass} href="/before-you-start">{t.nav.before}</Link></li>
+              <li><Link className={linkClass} href={`/academy/${lang}`}>BULLION Academy</Link></li>
               <li><Link className={linkClass} href="/medicion">{lang === 'es' ? 'Medición y privacidad' : 'Analytics & privacy'}</Link></li>
             </ul>
           </nav>
