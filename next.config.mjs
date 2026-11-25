@@ -16,6 +16,10 @@ const nextConfig = {
         ],
       },
       {
+        source: '/academy/:locale(es|en)/:slug*',
+        headers: [{ key: 'Content-Language', value: ':locale' }],
+      },
+      {
         source: '/sw.js',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' },
