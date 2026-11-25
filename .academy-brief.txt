@@ -1,0 +1,605 @@
+# PROMPT MAESTRO — BULLION ACADEMY
+
+Quiero desarrollar e integrar una nueva sección educativa denominada **BULLION Academy** dentro de mi plataforma oficial:
+
+https://bullionmining.app
+
+Trabajá sobre el proyecto existente de BULLION. No desarrolles una plataforma nueva ni reemplaces ninguna funcionalidad actual.
+
+## 1. Objetivo del proyecto
+
+Crear un centro de conocimiento profesional sobre criptomonedas, tecnología blockchain, minería digital y herramientas del ecosistema cripto.
+
+Los objetivos son:
+
+- Proporcionar información educativa de calidad.
+- Construir una biblioteca de contenidos.
+- Mejorar la estructura técnica de contenidos para buscadores.
+- Ofrecer una experiencia profesional en español e inglés.
+- Facilitar el descubrimiento de artículos relacionados.
+- Desarrollar una sección escalable para añadir nuevos artículos en el futuro.
+
+## 2. Ubicación dentro de la plataforma
+
+Añadir un enlace denominado **BULLION Academy** exclusivamente en el footer de la web.
+
+Debe respetar la estructura, tipografía y estética del footer existente.
+
+No modificar el menú principal, la portada ni las demás secciones.
+
+Direcciones principales:
+
+- Español: /academy/es
+- Inglés: /academy/en
+
+Cada artículo debe tener su propia URL.
+
+## 3. Diseño e identidad visual
+
+Mantener completamente la identidad visual de BULLION.
+
+- Fondo negro y oscuro.
+- Detalles dorados.
+- Tipografías actuales de la plataforma.
+- Estética tecnológica, elegante y premium.
+- Tarjetas con bordes sutiles.
+- Ilustraciones individuales relacionadas con cada temática.
+- Animaciones discretas y optimizadas.
+- Diseño responsive.
+- Excelente experiencia de lectura en celulares.
+- Evitar elementos visuales innecesarios.
+- No utilizar imágenes genéricas de baja calidad.
+
+La página principal debe mostrar siete tarjetas por idioma.
+
+Cada tarjeta debe contener una ilustración, el número del artículo, su título, descripción y un enlace para leerlo.
+
+## 4. Portada de Academy
+
+### Español
+
+Etiqueta superior: CENTRO DE CONOCIMIENTO
+
+Título: El conocimiento es poder.
+
+Descripción: Siete guías para comprender la tecnología blockchain, sus redes y las herramientas del ecosistema cripto.
+
+Título del catálogo: Guías esenciales.
+
+Botón educativo: Leer artículo.
+
+### Inglés
+
+Etiqueta superior: KNOWLEDGE CENTER
+
+Título: Knowledge is power.
+
+Descripción: Seven guides to understand blockchain technology, networks and the tools of the crypto ecosystem.
+
+Título del catálogo: Essential guides.
+
+Botón educativo: Read article.
+
+## 5. Contenido completo de los artículos
+
+Utilizar los siguientes textos, títulos y descripciones. No sustituirlos por contenido generado automáticamente ni modificar su contenido sin autorización.
+
+---
+
+# ARTÍCULO 01 — ESPAÑOL
+
+**URL:** /academy/es/mineria-criptomonedas
+
+**Título:** Minería de criptomonedas: qué es y cómo funciona
+
+**Descripción:** Aprende qué es la minería de criptomonedas, qué hacen los mineros y cómo se incorporan nuevos bloques a una blockchain.
+
+### ¿Qué es la minería?
+
+En una red de prueba de trabajo (Proof of Work), la minería es el proceso de competir para añadir un bloque válido. Los mineros usan equipos informáticos que realizan cálculos repetidos. No están extrayendo objetos físicos: están participando en un protocolo digital.
+
+### Del envío al bloque
+
+Una transacción se difunde a la red. Los mineros reúnen transacciones y prueban distintas entradas hasta encontrar un hash que cumpla el objetivo de dificultad. Otros nodos comprueban el bloque antes de aceptarlo. En Bitcoin, el bloque válido puede incluir una recompensa y comisiones.
+
+### Minería individual y pools
+
+Un pool agrupa la capacidad de varios participantes y distribuye recompensas según sus reglas. La producción de bloques es competitiva; no existe una cantidad fija de criptomonedas garantizada por tener un programa instalado.
+
+# ARTICLE 01 — ENGLISH
+
+**URL:** /academy/en/crypto-mining
+
+**Title:** Cryptocurrency mining: what it is and how it works
+
+**Description:** Learn what cryptocurrency mining is, what miners do and how new blocks are added to a blockchain.
+
+### What is mining?
+
+In a proof-of-work network, mining is the competition to add a valid block. Miners use computing equipment to perform repeated calculations. Rather than extracting physical objects, they participate in a digital protocol.
+
+### From transaction to block
+
+A transaction is broadcast to the network. Miners collect transactions and try different inputs until a hash meets the difficulty target. Other nodes verify the block before accepting it. In Bitcoin, a valid block can include a reward and transaction fees.
+
+### Solo mining and pools
+
+A pool combines participants’ computing power and distributes rewards according to its rules. Block production is competitive; installing software does not guarantee a fixed amount of cryptocurrency.
+
+Fuentes para ambas versiones:
+
+- https://bitcoin.org/en/how-it-works
+- https://developer.bitcoin.org/devguide/mining.html
+
+---
+
+# ARTÍCULO 02 — ESPAÑOL
+
+**URL:** /academy/es/como-funciona-bitcoin
+
+**Título:** ¿Cómo funciona Bitcoin? Guía para principiantes
+
+**Descripción:** Descubre cómo Bitcoin registra transacciones, utiliza firmas digitales y protege su historial mediante una red distribuida.
+
+### Una red sin administrador central
+
+Bitcoin comenzó a operar en 2009. Su protocolo permite transferir valor sin depender de una única base de datos central. Los nodos verifican las reglas y conservan o consultan el historial según su función.
+
+### ¿Cómo se realiza una transacción?
+
+La billetera construye una transacción y la autoriza mediante firmas digitales. La red verifica que los fondos puedan gastarse y que se respeten las reglas. Cuando la transacción se incluye en un bloque, obtiene su primera confirmación.
+
+### Por qué importa la blockchain
+
+Cada bloque referencia al anterior. Alterar el historial exige rehacer trabajo y competir con la cadena que sigue creciendo. Las confirmaciones adicionales reducen la probabilidad de una reorganización, aunque no constituyen una garantía absoluta.
+
+# ARTICLE 02 — ENGLISH
+
+**URL:** /academy/en/how-bitcoin-works
+
+**Title:** How does Bitcoin work? A beginner’s guide
+
+**Description:** Discover how Bitcoin records transactions, uses digital signatures and protects its history through a distributed network.
+
+### A network without a central administrator
+
+Bitcoin began operating in 2009. Its protocol allows value to be transferred without relying on a single central database. Nodes verify the rules and retain or consult the history depending on their role.
+
+### How is a transaction made?
+
+A wallet constructs a transaction and authorizes it with digital signatures. The network verifies that the funds can be spent and that the rules are followed. Once included in a block, the transaction receives its first confirmation.
+
+### Why the blockchain matters
+
+Each block references the previous one. Changing the history requires redoing work and competing with the growing chain. Additional confirmations reduce the chance of a reorganization, but are not an absolute guarantee.
+
+Fuentes para ambas versiones:
+
+- https://bitcoin.org/en/how-it-works
+- https://developer.bitcoin.org/devguide/mining.html
+
+---
+
+# ARTÍCULO 03 — ESPAÑOL
+
+**URL:** /academy/es/redes-blockchain
+
+**Título:** Seis redes blockchain: BTC, ETH, LTC, DOGE, SOL y XMR
+
+**Descripción:** Compara seis redes blockchain y conoce sus diferencias en consenso, aplicaciones y características.
+
+### Bitcoin y Litecoin
+
+Bitcoin (BTC) emplea prueba de trabajo con SHA-256. Litecoin (LTC) también usa prueba de trabajo, con Scrypt y un intervalo objetivo de bloque más corto.
+
+### Dogecoin y Monero
+
+Dogecoin (DOGE) usa Scrypt y admite minería combinada con Litecoin. Monero (XMR) emplea RandomX, diseñado para favorecer equipos de propósito general, y cuenta con mecanismos de privacidad en sus transacciones.
+
+### Ethereum y Solana
+
+Ethereum (ETH) utiliza prueba de participación desde septiembre de 2022; ya no se mina ETH en su red principal. Solana (SOL) combina participación con un mecanismo de orden temporal denominado Proof of History. Sus validadores no realizan minería de prueba de trabajo.
+
+### Un ecosistema tecnológico diverso
+
+Cada red blockchain cuenta con sus propias características, protocolos y aplicaciones. Conocer sus diferencias permite comprender mejor la diversidad y evolución del ecosistema de las criptomonedas.
+
+# ARTICLE 03 — ENGLISH
+
+**URL:** /academy/en/blockchain-networks
+
+**Title:** Six blockchain networks: BTC, ETH, LTC, DOGE, SOL and XMR
+
+**Description:** Compare six blockchain networks and learn their differences in consensus, uses and features.
+
+### Bitcoin and Litecoin
+
+Bitcoin (BTC) uses SHA-256 proof of work. Litecoin (LTC) also uses proof of work, with Scrypt and a shorter target block interval.
+
+### Dogecoin and Monero
+
+Dogecoin (DOGE) uses Scrypt and supports merged mining with Litecoin. Monero (XMR) uses RandomX, designed to favor general-purpose hardware, and provides transaction privacy mechanisms.
+
+### Ethereum and Solana
+
+Ethereum (ETH) has used proof of stake since September 2022; ETH is no longer mined on its mainnet. Solana (SOL) combines staking with a time-ordering mechanism called Proof of History. Its validators do not perform proof-of-work mining.
+
+### A diverse technological ecosystem
+
+Each blockchain network has its own features, protocols and applications. Understanding these differences helps explain the diversity and evolution of the cryptocurrency ecosystem.
+
+Fuentes para ambas versiones:
+
+- https://bitcoin.org/en/how-it-works
+- https://ethereum.org/roadmap/merge/
+- https://solana.com/news/proof-of-history
+- https://dogecoin.com/dogepedia/articles/what-is-a-miner/
+- https://web.getmonero.org/resources/moneropedia/randomx.html
+
+---
+
+# ARTÍCULO 04 — ESPAÑOL
+
+**URL:** /academy/es/hashrate-potencia
+
+**Título:** Hashrate: qué es el poder de procesamiento
+
+**Descripción:** Entiende qué es un hash, cómo se mide el hashrate y qué representa la dificultad de minería.
+
+### Hash y hashrate
+
+Un hash es el resultado de una función que transforma datos en una salida de longitud definida. El hashrate expresa cuántos intentos de hash se realizan por segundo. Por ejemplo, 1 TH/s equivale a un billón de hashes por segundo.
+
+### Potencia y dificultad
+
+En Bitcoin, la dificultad se ajusta periódicamente para mantener un ritmo objetivo de producción de bloques. A mayor capacidad de cálculo propia, aumenta la proporción de intentos que aporta un minero, pero también importa la capacidad total de la red.
+
+### Cómo interpretar las métricas
+
+El hashrate es una métrica fundamental para comprender la capacidad de procesamiento en las redes de prueba de trabajo. Se expresa en unidades como KH/s, MH/s, GH/s y TH/s, según la escala computacional y el algoritmo utilizado. Las cifras de algoritmos diferentes no son directamente comparables.
+
+# ARTICLE 04 — ENGLISH
+
+**URL:** /academy/en/hashrate-computing-power
+
+**Title:** Hashrate: what computing power means
+
+**Description:** Understand hashes, hashrate units and what mining difficulty represents.
+
+### Hash and hashrate
+
+A hash is the output of a function that transforms data into a fixed-length result. Hashrate measures hash attempts per second. For example, 1 TH/s equals one trillion hashes per second.
+
+### Power and difficulty
+
+In Bitcoin, difficulty adjusts periodically to maintain a target pace of block production. More computing capacity increases a miner’s share of attempts, but the network’s total capacity also matters.
+
+### How to interpret metrics
+
+Hashrate is a fundamental measure of computing capacity in proof-of-work networks. It is expressed in units such as KH/s, MH/s, GH/s and TH/s, depending on computing scale and the algorithm. Figures from different algorithms are not directly comparable.
+
+Fuentes para ambas versiones:
+
+- https://bitcoin.org/en/how-it-works
+- https://developer.bitcoin.org/devguide/mining.html
+- https://dogecoin.com/dogepedia/articles/what-is-a-miner/
+
+---
+
+# ARTÍCULO 05 — ESPAÑOL
+
+**URL:** /academy/es/software-mineria-digital
+
+**Título:** Software de minería digital: tipos y funciones
+
+**Descripción:** Conoce las diferencias entre programas de minería, herramientas de monitoreo, pools y simuladores.
+
+### Programas y equipos
+
+El software de minería coordina el trabajo de hardware compatible con un algoritmo. Puede conectarse a un pool, recibir tareas y devolver resultados. Un ASIC es un dispositivo especializado; algunas redes también admiten otros tipos de procesadores.
+
+### Monitoreo y administración
+
+Un panel puede mostrar temperatura, hasrate, conexiones y errores cuando recibe mediciones reales del equipo. Un panel de práctica o simulación permite explorar conceptos y controles mediante datos generados.
+
+### Dashboard y experiencia de usuario
+
+Los dashboards permiten organizar información, visualizar métricas y acceder a diferentes herramientas desde una interfaz centralizada. Su diseño facilita la navegación y la interpretación de los datos disponibles.
+
+# ARTICLE 05 — ENGLISH
+
+**URL:** /academy/en/crypto-mining-software
+
+**Title:** Crypto mining software: types and functions
+
+**Description:** Learn the differences between mining programs, monitoring tools, pools and simulators.
+
+### Software and equipment
+
+Mining software coordinates hardware compatible with an algorithm. It may connect to a pool, receive tasks and return results. An ASIC is a specialized device; some networks also support other types of processors.
+
+### Monitoring and management
+
+A dashboard may display temperature, hashrate, connections and errors when it receives real equipment measurements. A practice or simulation dashboard lets users explore concepts and controls using generated data.
+
+### Dashboards and user experience
+
+Dashboards organize information, visualize metrics and provide access to different tools through a central interface. Their design makes navigation and interpretation of the available data easier.
+
+Fuentes para ambas versiones:
+
+- https://developer.bitcoin.org/devguide/mining.html
+- https://dogecoin.com/dogepedia/articles/what-is-a-miner/
+
+---
+
+# ARTÍCULO 06 — ESPAÑOL
+
+**URL:** /academy/es/usdt-bep20
+
+**Título:** USDT y BEP20: conceptos esenciales
+
+**Descripción:** Aprende qué es USDT, qué significa BEP20 y cómo identificar la red correcta de una transferencia.
+
+### ¿Qué es USDT?
+
+USDT es un token que busca mantener un valor cercano al dólar estadounidense. Existen versiones en distintas redes. Su precio puede desviarse de ese objetivo y el token no es un depósito bancario.
+
+### Qué significa BEP20
+
+BEP20 es un estándar para tokens fungibles en BNB Smart Chain. La red permite transferir tokens y ejecutar aplicaciones mediante contratos inteligentes. Habitualmente, las comisiones de la red se pagan en BNB.
+
+### Antes de enviar tokens
+
+Comprueba que el remitente y el destinatario utilicen la misma red, que el token sea el correcto y que la dirección pertenezca al destinatario. Revisa la comisión y las condiciones del servicio. Una dirección de apariencia similar no garantiza compatibilidad; no envíes fondos si tienes dudas.
+
+# ARTICLE 06 — ENGLISH
+
+**URL:** /academy/en/usdt-bep20
+
+**Title:** USDT and BEP20: essential concepts
+
+**Description:** Learn what USDT is, what BEP20 means and how to identify the correct transfer network.
+
+### What is USDT?
+
+USDT is a token designed to stay close to the value of the US dollar. Versions exist across different networks. Its price may deviate from that target, and it is not a bank deposit.
+
+### What BEP20 means
+
+BEP20 is a standard for fungible tokens on BNB Smart Chain. The network supports token transfers and applications through smart contracts. Network fees are commonly paid in BNB.
+
+### Before sending tokens
+
+Check that sender and recipient use the same network, that the token is correct and that the address belongs to the recipient. Review fees and service terms. Similar-looking addresses do not guarantee compatibility; do not send funds if you are unsure.
+
+Fuentes para ambas versiones:
+
+- https://tether.to/en/supported-protocols/
+- https://docs.bnbchain.org/bnb-smart-chain/introduction/
+
+---
+
+# ARTÍCULO 07 — ESPAÑOL
+
+**URL:** /academy/es/wallet-criptomonedas
+
+**Título:** Wallets de criptomonedas: cómo funcionan
+
+**Descripción:** Descubre qué son las wallets, las direcciones públicas, las claves privadas y las frases de recuperación.
+
+### Qué hace una wallet
+
+Una billetera permite gestionar las credenciales necesarias para consultar activos y autorizar transacciones. Los activos se registran en la blockchain; la aplicación facilita la interacción con ella.
+
+### Custodia y autocustodia
+
+Una wallet de custodia delega la gestión de las claves a un proveedor. Una de autocustodia permite al titular controlarlas directamente. Las billeteras de hardware pueden mantener claves aisladas de un dispositivo conectado.
+
+### Direcciones y seguridad
+
+Una dirección de recepción puede compartirse para recibir activos. Una clave privada o frase de recuperación no debe compartirse: puede permitir que otra persona controle los fondos. Guarda copias seguras fuera de chats y correo, y comprueba siempre la red y el destinatario antes de firmar.
+
+# ARTICLE 07 — ENGLISH
+
+**URL:** /academy/en/crypto-wallets
+
+**Title:** Crypto wallets: how they work
+
+**Description:** Discover wallets, public addresses, private keys and recovery phrases.
+
+### What a wallet does
+
+A wallet manages the credentials needed to view assets and authorize transactions. Assets are recorded on a blockchain; the application makes interacting with that network easier.
+
+### Custody and self-custody
+
+A custodial wallet delegates key management to a provider. A self-custodial wallet lets the owner manage keys directly. Hardware wallets can isolate keys from an internet-connected device.
+
+### Addresses and security
+
+A receiving address can be shared to receive assets. Never share a private key or recovery phrase: it may let someone else control your funds. Keep secure backups outside chats and email, and verify the network and recipient before signing.
+
+Fuentes para ambas versiones:
+
+- https://bitcoin.org/en/how-it-works
+- https://bitcoin.org/en/faq
+
+---
+
+## 6. Ilustraciones
+
+Crear ilustraciones vectoriales ligeras, preferentemente SVG, utilizando el negro y dorado de BULLION.
+
+Conceptos visuales:
+
+1. Minería: bloques conectados.
+2. Bitcoin: símbolo BTC.
+3. Redes blockchain: nodos interconectados.
+4. Hashrate: gráfico de capacidad de procesamiento.
+5. Software: interfaz tecnológica.
+6. USDT BEP20: tokens y redes.
+7. Wallets: billetera digital.
+
+Mantener un estilo visual coherente entre todas las ilustraciones.
+
+## 7. Navegación y llamadas a la acción
+
+Cada artículo debe incluir:
+
+- Enlace para regresar al catálogo de Academy.
+- Selector de idioma.
+- Referencias técnicas.
+- Dos artículos relacionados.
+- Botones educativos para continuar leyendo.
+
+## 8. Arquitectura SEO
+
+Preparar los componentes técnicos de SEO utilizando las capacidades nativas de Next.js.
+
+- Metadata independiente por artículo.
+- Utilizar los títulos y descripciones proporcionados.
+- URLs legibles y permanentes.
+- Canonical individual por página.
+- Hreflang entre las traducciones correspondientes.
+- Open Graph.
+- Datos estructurados Article y BreadcrumbList, únicamente con información verificable.
+- Un solo H1 por página.
+- Jerarquía correcta de H2 y H3.
+- HTML renderizado desde el servidor o generado estáticamente.
+- Enlaces internos reales.
+- Páginas de error 404 para rutas inexistentes.
+- Preparar la incorporación al sitemap.xml.
+- Preparar la compatibilidad con Google Search Console y Bing Webmaster Tools.
+- Evitar páginas duplicadas.
+
+Mantener las versiones preliminares fuera de la indexación. La indexación pública queda condicionada a la revisión de exactitud y transparencia comercial.
+
+No utilizar técnicas artificiales de posicionamiento, contenido duplicado, enlaces ocultos ni palabras clave repetidas excesivamente.
+
+## 9. Idiomas
+
+Respetar el sistema de idiomas existente de BULLION.
+
+Cuando una persona cambie de idioma dentro de un artículo, debe acceder a la traducción correspondiente del mismo artículo, no regresar al inicio de Academy.
+
+Mantener los idiomas correctamente identificados en los documentos HTML.
+
+## 10. Rendimiento
+
+- Utilizar componentes reutilizables.
+- Evitar dependencias innecesarias.
+- No incorporar librerías pesadas.
+- Optimizar imágenes e ilustraciones.
+- Reducir JavaScript innecesario.
+- Priorizar tiempos de carga bajos.
+- Evitar consultas adicionales a Supabase.
+- No requerir registro para leer los artículos.
+- No contratar servicios externos.
+
+## 11. Analíticas
+
+Aprovechar exclusivamente las herramientas de medición ya disponibles y respetar la configuración de privacidad existente.
+
+Preparar la medición de:
+
+- Visitas a Academy.
+- Artículos más leídos.
+- Idiomas utilizados.
+- Navegación entre artículos.
+- Procedencia del tráfico, cuando esté disponible.
+
+No duplicar herramientas de analítica ni generar gastos adicionales.
+
+## 12. Restricciones obligatorias
+
+No modificar:
+
+- Homepage.
+- Menú principal.
+- Textos comerciales existentes.
+- Dashboard.
+- HITS.
+- POWERS.
+- NETWORKS.
+- MULTI-CHAIN.
+- Sistema de registro.
+- Inicio de sesión.
+- Sistema de licencias.
+- Precios.
+- Checkout.
+- Pagos.
+- Retiros.
+- Panel de administración.
+- Correos electrónicos.
+- Automatizaciones.
+- Base de datos.
+
+No añadir textos, secciones o funcionalidades fuera de lo solicitado sin autorización previa.
+
+Si detectás algún problema que requiera modificar otras áreas, informarlo antes de realizar los cambios.
+
+## 13. Implementación técnica
+
+Existe un PR previo relacionado con Academy:
+
+https://github.com/bullionteamoficial/bullion/pull/122
+
+Revisarlo antes de comenzar y aprovechar únicamente los componentes compatibles con este encargo.
+
+Trabajar en una rama independiente y evitar conflictos con otros desarrollos pendientes.
+
+Mantener el contenido de los artículos separado de los componentes visuales para facilitar futuras ampliaciones.
+
+## 14. Validación final
+
+Comprobar:
+
+- Las 14 versiones de los artículos.
+- Las 2 páginas principales de Academy.
+- Los enlaces entre idiomas.
+- La navegación desde el footer.
+- La adaptación a celulares y computadoras.
+- Los enlaces a referencias técnicas.
+- La metadata.
+- El rendimiento.
+- La ausencia de errores de TypeScript.
+- La compilación en Vercel.
+- Que ninguna funcionalidad existente haya sido alterada.
+
+Entregar una vista previa funcional para revisión antes de publicar en producción.
+
+El resultado debe ser una sección educativa profesional, completa, escalable y coherente con la identidad visual de BULLION.
+
+No generar gastos adicionales ni omitir las comprobaciones necesarias para la publicación.
+
+## COMPLEMENTO — CTA COMERCIALES DE BULLION ACADEMY
+
+Añadir un componente CTA reutilizable al finalizar cada uno de los 14 artículos de BULLION Academy, antes de los artículos relacionados.
+
+**Diseño:**
+
+- Identidad visual premium de BULLION.
+- Fondo oscuro con detalles dorados.
+- Botón dorado llamativo.
+- Animaciones sutiles.
+- Adaptación completa a celulares y computadoras.
+- Traducción automática según el idioma del artículo.
+
+**Textos propuestos para el botón:**
+
+- Empezá a minar/Start mining
+
+**Funcionamiento:**
+
+conectar el botón con el flujo de contratación existente, respetando el estado de autenticación del usuario y/o derivarlos a la compra y activacion de su licencia para bullion
+
+
+**Restricciones:**
+
+- No modificar los artículos aprobados.
+- No crear un nuevo checkout.
+- No modificar precios, licencias ni métodos de pago.
+- No alterar el dashboard ni las funcionalidades existentes.
+- No generar gastos adicionales.
+- Presentar una vista previa antes de publicar.
