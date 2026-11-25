@@ -73,15 +73,16 @@ function languageAlternates(guide?: AcademyGuide) {
   return { es: absolute(academyPath('es', guide)), en: absolute(academyPath('en', guide)) }
 }
 
-// Flip only after editorial and commercial transparency sign-off, never in a preview.
-const academyIndexingApproved = false
-const academyIndexable = academyIndexingApproved && process.env.VERCEL_ENV === 'production'
+function isAcademyIndexable() {
+  return process.env.VERCEL_ENV === 'production'
+}
 
 export function academyMetadata(lang: Lang, guide?: AcademyGuide): Metadata {
   const article = guide?.[lang]
   const title = article?.title ?? `BULLION Academy — ${academyCopy[lang].title}`
   const description = article?.description ?? academyCopy[lang].lead
   const url = absolute(academyPath(lang, guide))
+  const indexable = isAcademyIndexable()
   const sharedGraph = {
     title,
     description,
@@ -96,7 +97,7 @@ export function academyMetadata(lang: Lang, guide?: AcademyGuide): Metadata {
     title: { absolute: title },
     description,
     alternates: { canonical: url, languages: languageAlternates(guide) },
-    robots: { index: academyIndexable, follow: academyIndexable },
+    robots: { index: indexable, follow: indexable },
     openGraph: guide ? { ...sharedGraph, type: 'article' } : { ...sharedGraph, type: 'website' },
   }
 }
@@ -128,7 +129,7 @@ export function academyStructuredData(lang: Lang, guide: AcademyGuide) {
 }
 
 export function academySitemap(): MetadataRoute.Sitemap {
-  if (!academyIndexable) return []
+  if (!isAcademyIndexable()) return []
   return academyLanguages.flatMap((lang) => [undefined, ...guides].map((guide) => ({
     url: absolute(academyPath(lang, guide)),
     alternates: { languages: languageAlternates(guide) },
