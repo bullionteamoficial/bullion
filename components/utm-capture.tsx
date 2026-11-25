@@ -25,7 +25,24 @@ export function UtmCapture() {
       const value = params.get(key)
       if (value) found[key] = value.slice(0, 100)
     }
-    if (Object.keys(found).length === 0) return
+    if (Object.keys(found).length === 0) {
+      // Some Instagram promotions use a clean URL without UTM parameters.
+      // Classify only a verifiable external Instagram referrer; never call it
+      // paid traffic without an explicit UTM campaign.
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null
+        const host = ref?.hostname.toLowerCase() ?? ''
+        if (host === 'instagram.com' || host.endsWith('.instagram.com')) {
+          const existing = readStored()
+          if (!existing.utm_source) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              utm_source: 'instagram', utm_medium: 'referral',
+            }))
+          }
+        }
+      } catch { /* Attribution is best effort; do not affect visitors. */ }
+      return
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(found))
     } catch {
