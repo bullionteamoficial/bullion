@@ -8,8 +8,6 @@ import {
   MAX_EVENTS_IN_MEMORY,
   MAX_TERMINAL_LINES,
   SPEEDS,
-  basicProfileDailyReferenceUsd,
-  basicProfileDailyValue,
   buildBasicProfileEvent,
   buildDemoEvent,
   buildEvent,
@@ -20,12 +18,13 @@ import {
   nextDemoIntervalMs,
   type EventSeed,
 } from '@/lib/simulation'
-import { ALL_PERMISSIONS, isBasicX1Profile, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
+import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
 import {
   createDefaultDemoState,
   emptyCategoryCounts,
   loadDemoState,
   saveDemoState,
+  updateBasicProfileBudget,
 } from '@/lib/storage'
 import type {
   CategoryId,
@@ -69,7 +68,7 @@ type Action =
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
   | { type: 'reset' }
-  | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean; basicProfileRemainingUsd?: number }
+  | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean; basicHit?: SimEvent }
   | { type: 'second' }
   | { type: 'toggleCategory'; id: CategoryId; now: number }
   | { type: 'setSpeed'; speed: SpeedMultiplier; now: number }
@@ -270,6 +269,7 @@ function reducer(state: SimState, action: Action): SimState {
 
     case 'tick': {
       if (state.status !== 'running' || state.activeCategories.length === 0) return state
+      if (!action.recording && (state.speed === 1) !== Boolean(action.basicHit)) return state
       const { seed, now } = action
       const entries: Array<{ tone: TerminalTone; text: string }> = []
       let validAdd = 0
@@ -318,10 +318,7 @@ function reducer(state: SimState, action: Action): SimState {
 
       const created = action.recording
         ? buildDemoEvent(seed, state.activeCategories, now)
-        : action.basicProfileRemainingUsd !== undefined
-          ? buildBasicProfileEvent(seed, state.activeCategories[0], now, action.basicProfileRemainingUsd)
-          : buildEvent(seed, state.activeCategories, now)
-      if (!created) return state
+        : action.basicHit ?? buildEvent(seed, state.activeCategories, now)
       validAdd += 1
       valueAdd += created.value
       entries.push({
@@ -459,7 +456,7 @@ export function useSimulation(
   const [state, dispatch] = useReducer(reducer, { permissions, recordingUserId }, lazyInit)
   const [storageReady, setStorageReady] = useState(false)
   const recording = recordingUserId !== null
-  const basicProfile = !recording && isBasicX1Profile(permissions)
+  const basicProfile = !recording && state.speed === 1
   const storageScope = recordingUserId ? `recording.${recordingUserId}` : userId ? `user.${userId}` : null
   const { play } = useSound(state.soundEnabled)
 
@@ -471,8 +468,9 @@ export function useSimulation(
   useEffect(() => {
     const persisted = loadDemoState(storageScope)
     if (persisted) dispatch({ type: 'hydrate', persisted })
+    if (!recording) void updateBasicProfileBudget(storageScope)
     setStorageReady(true)
-  }, [storageScope])
+  }, [recording, storageScope])
 
   useEffect(() => {
     dispatch({ type: 'applyPermissions', permissions })
@@ -489,16 +487,15 @@ export function useSimulation(
     dispatch({ type: 'tick', seed: createEventSeed(), now: Date.now(), recording: true })
   }, [])
 
-  const generateBasicProfileEvent = useCallback(() => {
-    const now = Date.now()
-    const category = permissions.categories[0]
-    if (!category) return
-    const dailyReference = basicProfileDailyReferenceUsd(now, category)
-    const accumulatedToday = basicProfileDailyValue(stateRef.current.events, now)
-    const remainingDailyUsd = Math.round((dailyReference - accumulatedToday) * 100) / 100
-    if (remainingDailyUsd < 0.01) return
-    dispatch({ type: 'tick', seed: createEventSeed(), now, basicProfileRemainingUsd: remainingDailyUsd })
-  }, [permissions.categories])
+  const generateBasicProfileEvent = useCallback(async () => {
+    const seed = createEventSeed()
+    const hit = await updateBasicProfileBudget(storageScope, (now, spentCents) => {
+      const current = stateRef.current
+      if (current.status !== 'running' || current.speed !== 1) return null
+      return buildBasicProfileEvent(seed, current.activeCategories, now, spentCents)
+    })
+    if (hit) dispatch({ type: 'tick', seed, now: hit.timestamp, basicHit: hit })
+  }, [storageScope])
 
   const normalIntervalMs = recording || basicProfile ? null : SPEEDS[state.speed].intervalMs
 
@@ -538,10 +535,11 @@ export function useSimulation(
     }
   }, [storageScope, storageReady])
 
+  const latestBasicHitId = basicProfile ? state.events[0]?.id : undefined
   useEffect(() => {
     if (!storageReady) return
     saveDemoState(toPersisted(stateRef.current), storageScope)
-  }, [storageScope, state.status, state.speed, state.activeCategories, state.soundEnabled, storageReady])
+  }, [storageScope, state.status, state.speed, state.activeCategories, state.soundEnabled, latestBasicHitId, storageReady])
 
   const cueId = state.cue?.id
   const cueKind = state.cue?.kind

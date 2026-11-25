@@ -87,7 +87,7 @@ export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4, 8, 12]
 
 export const BASIC_X1_PROFILE = {
   timezone: 'America/Argentina/Buenos_Aires',
-  dailyReferenceUsd: { min: 1, max: 5 },
+  dailyMaxCents: 400,
   hitValueUsd: { min: 0.03, max: 0.22 },
   intervalMs: { min: 12 * 60_000, max: 95 * 60_000 },
 } as const
@@ -161,29 +161,16 @@ export function argentinaDayKey(timestamp: number): string {
   return `${year}-${month}-${day}`
 }
 
-function stableHash(value: string): number {
-  let hash = 2166136261
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 16777619)
-  }
-  return hash >>> 0
+export function basicProfileDailyCapCents(activeCategories: readonly CategoryId[]): number {
+  return Math.min(new Set(activeCategories).size * 100, BASIC_X1_PROFILE.dailyMaxCents)
 }
 
-export function basicProfileDailyReferenceUsd(timestamp: number, category: CategoryId): number {
-  const { min, max } = BASIC_X1_PROFILE.dailyReferenceUsd
-  const cents = Math.round((max - min) * 100)
-  return min + (stableHash(`${argentinaDayKey(timestamp)}:${category}`) % (cents + 1)) / 100
-}
-
-export function basicProfileDailyValue(events: SimEvent[], timestamp: number): number {
-  const day = argentinaDayKey(timestamp)
-  return round(
-    events
-      .filter((event) => event.status === 'VERIFIED' && argentinaDayKey(event.timestamp) === day)
-      .reduce((total, event) => total + event.value, 0),
-    2,
-  )
+export function legacyBasicProfileSpentCents(events: SimEvent[], day: string): number {
+  // El historial anterior no identifica la potencia del HIT: al migrar, no se vuelve a otorgar cupo ya consumido.
+  return Math.min(BASIC_X1_PROFILE.dailyMaxCents, events.reduce((total, event) => {
+    if (event.status !== 'VERIFIED' || event.value <= 0 || Math.abs(event.timestamp) > 8.64e15 || argentinaDayKey(event.timestamp) !== day) return total
+    return total + Math.round(event.value * 100)
+  }, 0))
 }
 
 export function nextBasicProfileIntervalMs(roll: number = Math.random()): number {
@@ -194,16 +181,17 @@ export function nextBasicProfileIntervalMs(roll: number = Math.random()): number
 
 export function buildBasicProfileEvent(
   seed: EventSeed,
-  category: CategoryId,
+  activeCategories: readonly CategoryId[],
   now: number,
-  remainingDailyUsd: number,
+  spentCents: number,
 ): SimEvent | null {
-  if (remainingDailyUsd < 0.01) return null
+  const remainingCents = basicProfileDailyCapCents(activeCategories) - spentCents
+  if (remainingCents <= 0) return null
+  const category = activeCategories[Math.min(activeCategories.length - 1, Math.floor(seed.categoryRoll * activeCategories.length))]
   const def = CATEGORIES[category]
   const { min, max } = BASIC_X1_PROFILE.hitValueUsd
-  const naturalValue = round(min + seed.amountRoll * seed.amountRoll * (max - min), 2)
-  const value = Math.min(naturalValue, round(remainingDailyUsd, 2))
-  if (value < 0.01) return null
+  const naturalCents = Math.round((min + seed.amountRoll * seed.amountRoll * (max - min)) * 100)
+  const value = Math.min(naturalCents, remainingCents) / 100
   return {
     id: `EVT-${seed.hex}`,
     timestamp: now,

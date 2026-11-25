@@ -1,9 +1,12 @@
 import {
+  BASIC_X1_PROFILE,
   CATEGORY_IDS,
   DEFAULT_ACTIVE_CATEGORIES,
   MAX_EVENTS_PERSISTED,
+  argentinaDayKey,
   isCategoryId,
   isSpeed,
+  legacyBasicProfileSpentCents,
 } from '@/lib/simulation'
 import type { CategoryId, DemoState, EventStatus, SimEvent } from '@/lib/types'
 
@@ -139,6 +142,42 @@ export function saveDemoState(state: DemoState, scope?: string | null): void {
     )
   } catch {
     // Almacenamiento no disponible o lleno: la demo sigue funcionando en memoria.
+  }
+}
+
+export async function updateBasicProfileBudget(
+  scope: string | null,
+  createHit?: (timestamp: number, spentCents: number) => SimEvent | null,
+  clock = Date.now,
+): Promise<SimEvent | null> {
+  if (typeof window === 'undefined' || !window.navigator.locks) return null
+  const key = `${stateKey(scope)}.power-x1-budget`
+  try {
+    // Reservar antes de mostrar el HIT evita volver a gastar el cupo al recargar o desde otra pestaña.
+    return await window.navigator.locks.request(key, () => {
+      const timestamp = clock()
+      const day = argentinaDayKey(timestamp)
+      const raw = window.localStorage.getItem(key)
+      const stored = raw === null ? null : JSON.parse(raw) as { day: string; spentCents: number }
+      if (raw !== null && (
+        !stored || typeof stored.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(stored.day) || stored.day > day ||
+        !Number.isSafeInteger(stored.spentCents) || stored.spentCents < 0 || stored.spentCents > BASIC_X1_PROFILE.dailyMaxCents
+      )) return null
+
+      const spentCents = stored
+        ? (stored.day === day ? stored.spentCents : 0)
+        : legacyBasicProfileSpentCents(loadDemoState(scope)?.eventHistory ?? [], day)
+      const event = createHit?.(timestamp, spentCents) ?? null
+      const nextSpentCents = spentCents + (event ? Math.round(event.value * 100) : 0)
+      if (!Number.isSafeInteger(nextSpentCents) || nextSpentCents < spentCents || nextSpentCents > BASIC_X1_PROFILE.dailyMaxCents) return null
+      if (stored?.day !== day || event) {
+        window.localStorage.setItem(key, JSON.stringify({ day, spentCents: nextSpentCents }))
+      }
+      return event
+    })
+  } catch {
+    // Sin persistencia no se emiten HITS de x1: no se puede comprobar ni reservar el cupo.
+    return null
   }
 }
 
