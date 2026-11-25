@@ -409,11 +409,6 @@ export function Dashboard({
                 <span className="col-span-2 sm:col-auto">{copy.networks}: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : copy.none}</span></span>
                 <span className="col-span-2 sm:col-auto">{lang === 'es' ? 'Potencias' : 'Powers'}: <span className="text-ink">{permissions.speeds.map((power) => 'x' + power).join(' · ')}</span></span>
                 {expiry ? <span>{copy.expires}: <span className="text-ink">{expiry}</span></span> : null}
-                {!withdrawalsEnabled ? (
-                  <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
-                    {access.withdrawals_note ?? copy.withdrawalsUnavailable}
-                  </span>
-                ) : null}
               </section>
             </MobileDisclosure>
           ) : null}
