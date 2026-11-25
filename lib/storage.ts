@@ -1,9 +1,12 @@
 import {
+  BASIC_X1_PROFILE,
   CATEGORY_IDS,
   DEFAULT_ACTIVE_CATEGORIES,
   MAX_EVENTS_PERSISTED,
+  argentinaDayKey,
   isCategoryId,
   isSpeed,
+  legacyBasicProfileSpentCents,
 } from '@/lib/simulation'
 import type { CategoryId, DemoState, EventStatus, SimEvent } from '@/lib/types'
 
@@ -140,6 +143,24 @@ export function saveDemoState(state: DemoState, scope?: string | null): void {
   } catch {
     // Almacenamiento no disponible o lleno: la demo sigue funcionando en memoria.
   }
+}
+
+export function readLegacyX1Budget(scope: string | null, timestamp: number): { day: string; spentCents: number } {
+  const day = argentinaDayKey(timestamp)
+  const raw = window.localStorage.getItem(`${stateKey(scope)}.power-x1-budget`)
+  if (raw !== null) {
+    try {
+      const stored = JSON.parse(raw) as { day: string; spentCents: number }
+      if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored.day) && Number.isSafeInteger(stored.spentCents) &&
+        stored.spentCents >= 0 && stored.spentCents <= BASIC_X1_PROFILE.dailyMaxCents) {
+        return stored.day >= day ? stored : { day, spentCents: 0 }
+      }
+    } catch {
+      // Un contador inválido se trata como agotado hasta el siguiente día.
+    }
+    return { day, spentCents: BASIC_X1_PROFILE.dailyMaxCents }
+  }
+  return { day, spentCents: legacyBasicProfileSpentCents(loadDemoState(scope)?.eventHistory ?? [], day) }
 }
 
 /** Limpia y valida un nombre DEMO. Devuelve cadena vacía si no es válido. */

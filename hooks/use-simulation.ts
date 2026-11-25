@@ -2,25 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
+import { useBasicProfileLedger } from '@/hooks/use-basic-profile-ledger'
 import { useSound } from '@/hooks/use-sound'
 import {
   CATEGORY_IDS,
   MAX_EVENTS_IN_MEMORY,
   MAX_TERMINAL_LINES,
   SPEEDS,
-  basicProfileDailyReferenceUsd,
-  basicProfileDailyValue,
-  buildBasicProfileEvent,
   buildDemoEvent,
   buildEvent,
   computeProcessRate,
   createEventSeed,
   formatAmount,
+  isBasicPower,
   nextBasicProfileIntervalMs,
   nextDemoIntervalMs,
   type EventSeed,
 } from '@/lib/simulation'
-import { ALL_PERMISSIONS, isBasicX1Profile, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
+import { ALL_PERMISSIONS, samePermissions, type Permissions } from '@/lib/dashboard-permissions'
 import {
   createDefaultDemoState,
   emptyCategoryCounts,
@@ -69,7 +68,8 @@ type Action =
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
   | { type: 'reset' }
-  | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean; basicProfileRemainingUsd?: number }
+  | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean }
+  | { type: 'basicHitRecorded'; event: SimEvent; rateRoll: number }
   | { type: 'second' }
   | { type: 'toggleCategory'; id: CategoryId; now: number }
   | { type: 'setSpeed'; speed: SpeedMultiplier; now: number }
@@ -268,8 +268,19 @@ function reducer(state: SimState, action: Action): SimState {
       return { ...state, activeSeconds: state.activeSeconds + 1 }
     }
 
+    case 'basicHitRecorded': {
+      const { event, rateRoll } = action
+      return {
+        ...state,
+        ...withLines(state, [{ tone: 'green', text: `[${event.category}] HIT_ID: ${shortId(event.id)} | STATUS: VERIFIED` }], event.timestamp),
+        monitorIds: { ...state.monitorIds, [event.category]: event.id },
+        processRate: state.status === 'running' ? computeProcessRate(state.speed, rateRoll) : 0,
+      }
+    }
+
     case 'tick': {
       if (state.status !== 'running' || state.activeCategories.length === 0) return state
+      if (!action.recording && isBasicPower(state.speed)) return state
       const { seed, now } = action
       const entries: Array<{ tone: TerminalTone; text: string }> = []
       let validAdd = 0
@@ -318,10 +329,7 @@ function reducer(state: SimState, action: Action): SimState {
 
       const created = action.recording
         ? buildDemoEvent(seed, state.activeCategories, now)
-        : action.basicProfileRemainingUsd !== undefined
-          ? buildBasicProfileEvent(seed, state.activeCategories[0], now, action.basicProfileRemainingUsd)
-          : buildEvent(seed, state.activeCategories, now)
-      if (!created) return state
+        : buildEvent(seed, state.activeCategories, now)
       validAdd += 1
       valueAdd += created.value
       entries.push({
@@ -459,8 +467,9 @@ export function useSimulation(
   const [state, dispatch] = useReducer(reducer, { permissions, recordingUserId }, lazyInit)
   const [storageReady, setStorageReady] = useState(false)
   const recording = recordingUserId !== null
-  const basicProfile = !recording && isBasicX1Profile(permissions)
+  const basicPower = !recording && isBasicPower(state.speed) ? state.speed : null
   const storageScope = recordingUserId ? `recording.${recordingUserId}` : userId ? `user.${userId}` : null
+  const { snapshot, recordHit, reviewHit } = useBasicProfileLedger(storageScope, !recording)
   const { play } = useSound(state.soundEnabled)
 
   const stateRef = useRef(state)
@@ -489,18 +498,17 @@ export function useSimulation(
     dispatch({ type: 'tick', seed: createEventSeed(), now: Date.now(), recording: true })
   }, [])
 
-  const generateBasicProfileEvent = useCallback(() => {
-    const now = Date.now()
-    const category = permissions.categories[0]
-    if (!category) return
-    const dailyReference = basicProfileDailyReferenceUsd(now, category)
-    const accumulatedToday = basicProfileDailyValue(stateRef.current.events, now)
-    const remainingDailyUsd = Math.round((dailyReference - accumulatedToday) * 100) / 100
-    if (remainingDailyUsd < 0.01) return
-    dispatch({ type: 'tick', seed: createEventSeed(), now, basicProfileRemainingUsd: remainingDailyUsd })
-  }, [permissions.categories])
+  const generateBasicProfileEvent = useCallback(async () => {
+    if (basicPower === null) return
+    const seed = createEventSeed()
+    const hit = await recordHit(basicPower, () => {
+      const current = stateRef.current
+      return current.status === 'running' && current.speed === basicPower ? current.activeCategories : []
+    }, seed)
+    if (hit) dispatch({ type: 'basicHitRecorded', event: hit, rateRoll: seed.rateRoll })
+  }, [basicPower, recordHit])
 
-  const normalIntervalMs = recording || basicProfile ? null : SPEEDS[state.speed].intervalMs
+  const normalIntervalMs = recording || basicPower !== null ? null : SPEEDS[state.speed].intervalMs
 
   useEffect(() => {
     if (!isRunning) return
@@ -511,14 +519,14 @@ export function useSimulation(
     let timer: number | undefined
     const schedule = () => {
       timer = window.setTimeout(() => {
-        if (basicProfile) generateBasicProfileEvent()
+        if (basicPower !== null) void generateBasicProfileEvent()
         else generateRecordingEvent()
         schedule()
-      }, basicProfile ? nextBasicProfileIntervalMs() : nextDemoIntervalMs())
+      }, basicPower !== null ? nextBasicProfileIntervalMs() : nextDemoIntervalMs())
     }
     schedule()
     return () => window.clearTimeout(timer)
-  }, [basicProfile, isRunning, normalIntervalMs, generateEvent, generateBasicProfileEvent, generateRecordingEvent])
+  }, [basicPower, isRunning, normalIntervalMs, generateEvent, generateBasicProfileEvent, generateRecordingEvent])
 
   useEffect(() => {
     if (!isRunning) return
@@ -581,8 +589,9 @@ export function useSimulation(
   }, [])
 
   const toggleReviewed = useCallback((id: string) => {
-    dispatch({ type: 'toggleReviewed', id })
-  }, [])
+    if (!recording && snapshot?.recentHits.some((event) => event.id === id)) void reviewHit(id)
+    else dispatch({ type: 'toggleReviewed', id })
+  }, [recording, reviewHit, snapshot])
 
   const setSoundEnabled = useCallback(
     (enabled: boolean) => {
@@ -637,13 +646,31 @@ export function useSimulation(
     [recording, storageScope],
   )
 
+  const categoryCounts = useMemo(() => {
+    if (recording || !snapshot) return state.categoryCounts
+    const totals = { ...state.categoryCounts }
+    for (const id of CATEGORY_IDS) totals[id] += snapshot.categoryCounts[id]
+    return totals
+  }, [recording, snapshot, state.categoryCounts])
+  const events = useMemo(() => {
+    if (recording || !snapshot?.recentHits.length) return state.events
+    return [...snapshot.recentHits, ...state.events].sort((a, b) => b.timestamp - a.timestamp).slice(0, MAX_EVENTS_IN_MEMORY)
+  }, [recording, snapshot, state.events])
   const totalProcessed = useMemo(
-    () => state.events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
-    [state.events],
+    () => events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
+    [events],
   )
+  const cappedHistory = recording ? null : snapshot
 
   return {
-    state,
+    state: {
+      ...state,
+      events,
+      categoryCounts,
+      totalEvents: state.totalEvents + (cappedHistory?.hitCount ?? 0),
+      validEvents: state.validEvents + (cappedHistory?.hitCount ?? 0),
+      totalSimulatedValue: (Math.round(state.totalSimulatedValue * 100) + (cappedHistory?.lifetimeCents ?? 0)) / 100,
+    },
     isRunning,
     isPaused,
     totalProcessed,
