@@ -6,13 +6,18 @@ import { useLanguage } from '@/components/language-provider'
 import type { GuideId } from '@/lib/academy-content'
 import type { Lang } from '@/lib/content'
 import { captureBullionEvent, posthogAvailable } from '@/lib/posthog-lite'
+import { trackCta, type CtaEvent } from '@/lib/analytics'
 
 type LinkProps = Omit<ComponentProps<typeof Link>, 'onClick'>
 
-export function AcademyLocaleLink({ locale, ...props }: LinkProps & { locale: Lang }) {
+export function AcademyLocaleLink({ locale, tracking, ...props }: LinkProps & {
+  locale: Lang
+  tracking?: { event: CtaEvent; location: string }
+}) {
   const { setLang } = useLanguage()
   return <Link {...props} onClick={(event) => {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setLang(locale)
+    if (tracking) trackCta(tracking.event, tracking.location)
   }} />
 }
 
