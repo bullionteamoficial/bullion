@@ -29,7 +29,7 @@ import { REQUEST_NOTICES, REQUEST_NOTICES_EN, UpgradeRequestModal } from '@/comp
 import { useSimulation } from '@/hooks/use-simulation'
 import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
 import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
-import { MAX_EVENTS_IN_MEMORY } from '@/lib/simulation'
+import { MAX_EVENTS_PERSISTED } from '@/lib/simulation'
 import { cn, formatClock, formatCount, formatUsd } from '@/lib/utils'
 
 export interface DashboardAccess {
@@ -114,10 +114,8 @@ export function Dashboard({
         hitMonitor: 'Monitor de HITS', nodeStatus: 'Estado del nodo', license: 'Licencia', expires: 'Vence', none: 'Ninguna',
         withdrawalsUnavailable: 'Retiros no disponibles por ahora.', terminal: 'Terminal de proceso', lines: 'líneas',
         history: 'Historial de HITS', events: 'eventos', resetTitle: 'Reiniciar sesión',
-        resetDescription: recordingUserId
-          ? 'Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene.'
-          : 'Se reiniciará la actividad de la sesión. Se conservan tu configuración y los HITS guardados de x1 y x2, incluido el cupo ya usado.',
-        cancel: 'Cancelar', reset: 'Reiniciar', footer: 'HITS recientes visibles: hasta',
+        resetDescription: 'Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene.',
+        cancel: 'Cancelar', reset: 'Reiniciar', footer: 'historial de HITS',
       }
     : {
         details: 'Details', configure: 'Configure networks and power', network: 'network', networks: 'networks',
@@ -126,10 +124,8 @@ export function Dashboard({
         hitMonitor: 'HIT Monitor', nodeStatus: 'Node Status', license: 'License', expires: 'Expires', none: 'None',
         withdrawalsUnavailable: 'Withdrawals are currently unavailable.', terminal: 'Process Terminal', lines: 'lines',
         history: 'HIT History', events: 'events', resetTitle: 'Reset session',
-        resetDescription: recordingUserId
-          ? 'Counters, history, and the current session activity log will be cleared. Your settings will be preserved.'
-          : 'Session activity will be reset. Your settings and saved x1 and x2 HITS, including the daily quota already used, are preserved.',
-        cancel: 'Cancel', reset: 'Reset', footer: 'Recent HITS shown: up to',
+        resetDescription: 'Counters, history, and the current session activity log will be cleared. Your settings will be preserved.',
+        cancel: 'Cancel', reset: 'Reset', footer: 'HITS history',
       }
   const [lockedItem, setLockedItem] = useState<LockedItem | null>(null)
   const notice = requestNotice ? (lang === 'es' ? REQUEST_NOTICES : REQUEST_NOTICES_EN)[requestNotice] : undefined
@@ -329,7 +325,6 @@ export function Dashboard({
               counts={state.categoryCounts}
               accumulatedValue={state.totalSimulatedValue}
               latestEventId={latestHit?.id}
-              dailyBudget={sim.dailyBudget}
             />
           </div>
 
@@ -338,7 +333,6 @@ export function Dashboard({
               value={state.totalSimulatedValue}
               validHits={state.validEvents}
               latestEventId={latestHit?.id}
-              dailyBudget={sim.dailyBudget}
             />
           </div>
 
@@ -454,7 +448,7 @@ export function Dashboard({
         </div>
 
         <footer className="px-2 pb-2 text-center text-[10px] uppercase leading-relaxed tracking-widest text-dim">
-          Bullion Digital Activity Lab · {copy.footer} {MAX_EVENTS_IN_MEMORY}
+          Bullion Digital Activity Lab · {copy.footer} {MAX_EVENTS_PERSISTED}
         </footer>
       </main>
 

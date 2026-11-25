@@ -13,12 +13,10 @@ import type { CategoryId } from '@/lib/types'
 
 export function useBasicProfileLedger(scope: string | null, enabled: boolean) {
   const [snapshot, setSnapshot] = useState<BasicProfileSnapshot | null>(null)
-  const [unavailable, setUnavailable] = useState(false)
   const notify = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     setSnapshot(null)
-    setUnavailable(false)
     if (!enabled) return
     let active = true
     let revision = 0
@@ -31,12 +29,9 @@ export function useBasicProfileLedger(scope: string | null, enabled: boolean) {
       const request = ++revision
       try {
         const data = await readBasicProfileSnapshot(scope)
-        if (active && request === revision) {
-          setSnapshot(data)
-          setUnavailable(false)
-        }
+        if (active && request === revision) setSnapshot(data)
       } catch {
-        if (active && request === revision) setUnavailable(true)
+        // Conserva el último historial leído hasta el siguiente intento.
       }
     }
 
@@ -78,7 +73,6 @@ export function useBasicProfileLedger(scope: string | null, enabled: boolean) {
       notify.current?.()
       return hit
     } catch {
-      setUnavailable(true)
       return null
     }
   }, [scope])
@@ -87,9 +81,9 @@ export function useBasicProfileLedger(scope: string | null, enabled: boolean) {
     try {
       if (await toggleBasicProfileHitReviewed(scope, id)) notify.current?.()
     } catch {
-      setUnavailable(true)
+      // Si no se escribe el cambio, el historial mantiene su estado anterior.
     }
   }, [scope])
 
-  return { snapshot, unavailable, recordHit, reviewHit }
+  return { snapshot, recordHit, reviewHit }
 }

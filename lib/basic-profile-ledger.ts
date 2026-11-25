@@ -16,7 +16,9 @@ export interface BasicProfileTotals {
   categoryCounts: Record<CategoryId, number>
 }
 
-export type BasicProfileSnapshot = BasicProfileTotals & { recentHits: SimEvent[] }
+export type BasicProfileSnapshot = Pick<BasicProfileTotals, 'lifetimeCents' | 'hitCount' | 'categoryCounts'> & {
+  recentHits: SimEvent[]
+}
 type StoredHit = { scope: string; id: string; sequence: number; power: BasicPower; event: SimEvent }
 
 const DATABASE = 'bullion.simulation.basic-powers'
@@ -126,7 +128,8 @@ export function readBasicProfileSnapshot(scope: string | null, clock = Date.now)
     request.onsuccess = () => {
       const cursor = request.result
       if (!cursor || recentHits.length >= MAX_EVENTS_IN_MEMORY) {
-        finish({ ...totals, recentHits })
+        const { lifetimeCents, hitCount, categoryCounts } = totals
+        finish({ lifetimeCents, hitCount, categoryCounts, recentHits })
         return
       }
       recentHits.push((cursor.value as StoredHit).event)

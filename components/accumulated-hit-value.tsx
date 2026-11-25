@@ -6,24 +6,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/components/language-provider'
 import { cn, formatUsd } from '@/lib/utils'
 
-export interface DailyHitBudget {
-  power: 1 | 2
-  spentCents: number | null
-  capCents: number
-  unavailable: boolean
-}
-
 interface AccumulatedHitValueProps {
   value: number
   validHits: number
   latestEventId?: string
   variant?: 'standalone' | 'integrated' | 'compact'
-  dailyBudget?: DailyHitBudget | null
 }
 
 const VALUE_ANIMATION_MS = 900
 
-export function AccumulatedHitValue({ value, validHits, latestEventId, variant = 'standalone', dailyBudget }: AccumulatedHitValueProps) {
+export function AccumulatedHitValue({ value, validHits, latestEventId, variant = 'standalone' }: AccumulatedHitValueProps) {
   const { lang } = useLanguage()
   const integrated = variant === 'integrated'
   const compact = variant === 'compact'
@@ -88,7 +80,6 @@ export function AccumulatedHitValue({ value, validHits, latestEventId, variant =
             <span className="font-display text-xs font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
           </p>
         </div>
-        {dailyBudget ? <DailyHitBudgetDetails budget={dailyBudget} lang={lang} /> : null}
       </section>
     )
   }
@@ -130,32 +121,6 @@ export function AccumulatedHitValue({ value, validHits, latestEventId, variant =
         <span className="text-[10px] uppercase tracking-[0.16em] text-dim">{lang === 'es' ? 'Confirmados' : 'Confirmed'}</span>
         <span className="font-display text-sm font-bold tabular-nums text-neon-green">{validHits.toLocaleString('en-US')} HITS</span>
       </div>
-      {dailyBudget ? <DailyHitBudgetDetails budget={dailyBudget} lang={lang} /> : null}
     </section>
-  )
-}
-
-function DailyHitBudgetDetails({ budget, lang }: { budget: DailyHitBudget; lang: 'es' | 'en' }) {
-  return (
-    <dl className="relative col-span-full mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-white/[0.07] pt-2.5 text-xs">
-      <div>
-        <dt className="text-muted-foreground">{lang === 'es' ? 'HITS de hoy' : 'Today’s HITS'} · x{budget.power}</dt>
-        <dd className="font-semibold tabular-nums text-ink">{budget.spentCents === null ? '—' : formatUsd(budget.spentCents / 100)}</dd>
-      </div>
-      <div>
-        <dt className="text-muted-foreground">{lang === 'es' ? 'Límite diario' : 'Daily limit'} · x{budget.power}</dt>
-        <dd className="font-semibold tabular-nums text-ink">{formatUsd(budget.capCents / 100)}</dd>
-      </div>
-      <div className="col-span-full text-[11px] text-muted-foreground">
-        <dt className="sr-only">{lang === 'es' ? 'Zona horaria del límite' : 'Limit time zone'}</dt>
-        <dd>{lang === 'es' ? 'Reinicio a medianoche de Argentina' : 'Resets at midnight in Argentina'}</dd>
-      </div>
-      {budget.unavailable ? (
-        <div className="col-span-full text-[11px] text-amber-300">
-          <dt className="sr-only">{lang === 'es' ? 'Almacenamiento' : 'Storage'}</dt>
-          <dd role="status">{lang === 'es' ? 'No se pueden guardar HITS de x1 o x2 en este navegador.' : 'This browser cannot save new x1 or x2 HITS.'}</dd>
-        </div>
-      ) : null}
-    </dl>
   )
 }

@@ -9,7 +9,6 @@ import {
   MAX_EVENTS_IN_MEMORY,
   MAX_TERMINAL_LINES,
   SPEEDS,
-  basicProfileDailyCapCents,
   buildDemoEvent,
   buildEvent,
   computeProcessRate,
@@ -470,7 +469,7 @@ export function useSimulation(
   const recording = recordingUserId !== null
   const basicPower = !recording && isBasicPower(state.speed) ? state.speed : null
   const storageScope = recordingUserId ? `recording.${recordingUserId}` : userId ? `user.${userId}` : null
-  const { snapshot, unavailable, recordHit, reviewHit } = useBasicProfileLedger(storageScope, !recording)
+  const { snapshot, recordHit, reviewHit } = useBasicProfileLedger(storageScope, !recording)
   const { play } = useSound(state.soundEnabled)
 
   const stateRef = useRef(state)
@@ -662,12 +661,6 @@ export function useSimulation(
     [events],
   )
   const cappedHistory = recording ? null : snapshot
-  const dailyBudget = basicPower === null ? null : {
-    power: basicPower,
-    spentCents: snapshot?.spentCents[basicPower] ?? null,
-    capCents: basicProfileDailyCapCents(state.activeCategories, basicPower),
-    unavailable,
-  }
 
   return {
     state: {
@@ -678,7 +671,6 @@ export function useSimulation(
       validEvents: state.validEvents + (cappedHistory?.hitCount ?? 0),
       totalSimulatedValue: (Math.round(state.totalSimulatedValue * 100) + (cappedHistory?.lifetimeCents ?? 0)) / 100,
     },
-    dailyBudget,
     isRunning,
     isPaused,
     totalProcessed,

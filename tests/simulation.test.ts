@@ -9,12 +9,11 @@ import {
   buildBasicProfileEvent,
   legacyBasicProfileSpentCents,
   nextBasicProfileIntervalMs,
-  type BasicPower,
   type EventSeed,
 } from '../lib/simulation'
 import { createBasicProfileTotals, nextBasicProfileHit, rollBasicProfileDay } from '../lib/basic-profile-ledger'
 import { createDefaultDemoState, readLegacyX1Budget, saveDemoState } from '../lib/storage'
-import type { CategoryId, SimEvent } from '../lib/types'
+import type { SimEvent } from '../lib/types'
 
 function installSimulatedWindow(t: TestContext, local = new Map<string, string>()) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
@@ -153,22 +152,34 @@ test('los cupos de x1 y x2 son independientes, y bajar redes no quita ni devuelv
   assert.equal(nextBasicProfileHit(expanded.totals, 1, ['ETH'], maxHit, now), null)
 })
 
-test('medianoche reinicia solo HITS de hoy y no permite reabrir un día anterior', () => {
-  const before = Date.parse('2026-11-16T02:59:59Z')
-  const after = Date.parse('2026-11-16T03:00:00Z')
+test('x1 y x2 recuperan su cupo a medianoche sin perder el acumulado previo', () => {
+  const before = Date.parse('2026-11-16T02:59:59.999Z')
+  const after = Date.parse('2026-11-16T03:00:00.000Z')
+  const maxHit = { ...seed, amountRoll: 1 }
+  const networksByPower = { 1: ['BTC'], 2: ['XMR'] } as const
   let totals = createBasicProfileTotals(argentinaDayKey(before))
-  for (const [power, category] of [[1, 'BTC'], [2, 'XMR']] as [BasicPower, CategoryId][]) {
-    const result = nextBasicProfileHit(totals, power, [category], { ...seed, amountRoll: 1 }, before)
-    assert.ok(result)
-    totals = result.totals
+  for (const power of [1, 2] as const) {
+    const networks = networksByPower[power]
+    for (let hit = 0; hit < 10; hit += 1) {
+      const result = nextBasicProfileHit(totals, power, networks, maxHit, before)
+      if (!result) break
+      totals = result.totals
+    }
+    assert.equal(nextBasicProfileHit(totals, power, networks, maxHit, before), null)
   }
   const midnight = rollBasicProfileDay(structuredClone(totals), argentinaDayKey(after))
-  assert.deepEqual(midnight.spentCents, { 1: 0, 2: 0 })
-  assert.equal(midnight.hitCount, 2)
-  assert.equal(midnight.lifetimeCents, 66)
-  assert.deepEqual(midnight.categoryCounts, totals.categoryCounts)
-  assert.equal(nextBasicProfileHit(midnight, 2, CATEGORY_IDS, seed, before), null)
-  assert.equal(nextBasicProfileHit(midnight, 2, CATEGORY_IDS, { ...seed, amountRoll: 1 }, after)?.totals.lifetimeCents, 110)
+  assert.deepEqual(midnight, { ...totals, day: argentinaDayKey(after), spentCents: { 1: 0, 2: 0 } })
+  assert.equal(midnight.lifetimeCents, 300)
+  assert.deepEqual(totals.spentCents, { 1: 100, 2: 200 })
+  for (const power of [1, 2] as const) {
+    const networks = networksByPower[power]
+    assert.equal(nextBasicProfileHit(midnight, power, networks, maxHit, before), null)
+    const result = nextBasicProfileHit(midnight, power, networks, maxHit, after)
+    assert.ok(result)
+    assert.equal(result.totals.spentCents[power], 22 * power)
+    assert.equal(result.totals.lifetimeCents, totals.lifetimeCents + 22 * power)
+    assert.equal(result.totals.hitCount, totals.hitCount + 1)
+  }
 })
 
 test('importación: prioriza el cupo x1 previo, no mezcla cuentas ni reutiliza días anteriores', (t) => {
