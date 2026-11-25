@@ -1,6 +1,6 @@
 'use client'
 
-import { AccumulatedHitValue } from '@/components/accumulated-hit-value'
+import { AccumulatedHitValue, type DailyHitBudget } from '@/components/accumulated-hit-value'
 import { useLanguage } from '@/components/language-provider'
 import { Waveform } from '@/components/waveform'
 import { CATEGORIES } from '@/lib/simulation'
@@ -17,6 +17,7 @@ interface MiningCoreProps {
   counts: Record<CategoryId, number>
   accumulatedValue: number
   latestEventId?: string
+  dailyBudget?: DailyHitBudget | null
 }
 
 export const STATUS_COPY: Record<SimulationStatus, string> = {
@@ -43,6 +44,7 @@ export function MiningCore({
   counts,
   accumulatedValue,
   latestEventId,
+  dailyBudget,
 }: MiningCoreProps) {
   const { lang } = useLanguage()
   const running = status === 'running'
@@ -84,6 +86,7 @@ export function MiningCore({
             validHits={validEvents}
             latestEventId={latestEventId}
             variant="compact"
+            dailyBudget={dailyBudget}
           />
         </div>
 
@@ -178,6 +181,7 @@ export function MiningCore({
               validHits={validEvents}
               latestEventId={latestEventId}
               variant="integrated"
+              dailyBudget={dailyBudget}
             />
           </div>
 

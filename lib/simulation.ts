@@ -161,8 +161,19 @@ export function argentinaDayKey(timestamp: number): string {
   return `${year}-${month}-${day}`
 }
 
-export function basicProfileDailyCapCents(activeCategories: readonly CategoryId[]): number {
-  return Math.min(new Set(activeCategories).size * 100, BASIC_X1_PROFILE.dailyMaxCents)
+export type BasicPower = 1 | 2
+
+const BASIC_DAILY_CAPS_CENTS: Record<BasicPower, readonly number[]> = {
+  1: [0, 100, 200, 300, 400, 400, 400],
+  2: [0, 200, 400, 600, 750, 800, 800],
+}
+
+export function isBasicPower(speed: SpeedMultiplier): speed is BasicPower {
+  return speed === 1 || speed === 2
+}
+
+export function basicProfileDailyCapCents(activeCategories: readonly CategoryId[], power: BasicPower = 1): number {
+  return BASIC_DAILY_CAPS_CENTS[power][CATEGORY_IDS.filter((id) => activeCategories.includes(id)).length]
 }
 
 export function legacyBasicProfileSpentCents(events: SimEvent[], day: string): number {
@@ -184,13 +195,14 @@ export function buildBasicProfileEvent(
   activeCategories: readonly CategoryId[],
   now: number,
   spentCents: number,
+  power: BasicPower = 1,
 ): SimEvent | null {
-  const remainingCents = basicProfileDailyCapCents(activeCategories) - spentCents
+  const remainingCents = basicProfileDailyCapCents(activeCategories, power) - spentCents
   if (remainingCents <= 0) return null
   const category = activeCategories[Math.min(activeCategories.length - 1, Math.floor(seed.categoryRoll * activeCategories.length))]
   const def = CATEGORIES[category]
   const { min, max } = BASIC_X1_PROFILE.hitValueUsd
-  const naturalCents = Math.round((min + seed.amountRoll * seed.amountRoll * (max - min)) * 100)
+  const naturalCents = Math.round((min + seed.amountRoll * seed.amountRoll * (max - min)) * 100 * power)
   const value = Math.min(naturalCents, remainingCents) / 100
   return {
     id: `EVT-${seed.hex}`,

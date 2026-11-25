@@ -9,41 +9,29 @@ import {
   buildBasicProfileEvent,
   legacyBasicProfileSpentCents,
   nextBasicProfileIntervalMs,
+  type BasicPower,
   type EventSeed,
 } from '../lib/simulation'
-import { createDefaultDemoState, saveDemoState, updateBasicProfileBudget } from '../lib/storage'
+import { createBasicProfileTotals, nextBasicProfileHit, rollBasicProfileDay } from '../lib/basic-profile-ledger'
+import { createDefaultDemoState, readLegacyX1Budget, saveDemoState } from '../lib/storage'
 import type { CategoryId, SimEvent } from '../lib/types'
 
 function installSimulatedWindow(t: TestContext, local = new Map<string, string>()) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
-  const locks = new Map<string, Promise<unknown>>()
-  const reload = (writable = true) => Object.defineProperty(globalThis, 'window', {
+  Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: {
-      navigator: {
-        locks: {
-          request(name: string, callback: () => unknown) {
-            const result = (locks.get(name) ?? Promise.resolve()).then(callback)
-            locks.set(name, result.catch(() => undefined))
-            return result
-          },
-        },
-      },
       localStorage: {
         getItem: (key: string) => local.get(key) ?? null,
-        setItem: (key: string, value: string) => {
-          if (!writable) throw new Error('Storage is not writable')
-          local.set(key, value)
-        },
+        setItem: (key: string, value: string) => local.set(key, value),
       },
     },
   })
-  reload()
   t.after(() => {
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   })
-  return reload
+  return local
 }
 
 const seed: EventSeed = {
@@ -113,67 +101,88 @@ test('el acumulado diario solo suma HITS verificados del día argentino actual',
   ], argentinaDayKey(current)), 58)
 })
 
-for (const [index, expectedCents] of [100, 200, 300, 400, 400, 400].entries()) {
-  const count = index + 1
-  test(`Power x1: todas las combinaciones de ${count} Networks comparten ${expectedCents} centavos`, () => {
-    const now = Date.parse('2026-11-16T12:00:00Z')
-    for (let mask = 1; mask < 2 ** CATEGORY_IDS.length; mask += 1) {
-      const active = CATEGORY_IDS.filter((_, bit) => mask & (1 << bit))
-      if (active.length !== count) continue
-      assert.equal(basicProfileDailyCapCents(active), expectedCents)
-      const seen = new Set<string>()
-      let spent = 0
-      for (let hit = 0; hit < 50; hit += 1) {
-        const position = hit % count
-        const event = buildBasicProfileEvent({ ...seed, amountRoll: 1, categoryRoll: (position + 0.5) / count }, active, now, spent)
-        if (!event) break
-        assert.equal(event.category, active[position])
-        seen.add(event.category)
-        spent += Math.round(event.value * 100)
-        assert.ok(spent <= expectedCents)
+for (const [power, caps] of [[1, [100, 200, 300, 400, 400, 400]], [2, [200, 400, 600, 750, 800, 800]]] as const) {
+  for (const [index, expectedCents] of caps.entries()) {
+    const count = index + 1
+    test(`Power x${power}: todas las combinaciones de ${count} Networks comparten ${expectedCents} centavos`, () => {
+      const now = Date.parse('2026-11-16T12:00:00Z')
+      for (let mask = 1; mask < 2 ** CATEGORY_IDS.length; mask += 1) {
+        const active = CATEGORY_IDS.filter((_, bit) => mask & (1 << bit))
+        if (active.length !== count) continue
+        assert.equal(basicProfileDailyCapCents(active, power), expectedCents)
+        const seen = new Set<string>()
+        let spent = 0
+        for (let hit = 0; hit < 50; hit += 1) {
+          const position = hit % count
+          const event = buildBasicProfileEvent({ ...seed, amountRoll: 1, categoryRoll: (position + 0.5) / count }, active, now, spent, power)
+          if (!event) break
+          assert.equal(event.category, active[position])
+          seen.add(event.category)
+          spent += Math.round(event.value * 100)
+          assert.ok(spent <= expectedCents)
+        }
+        assert.equal(spent, expectedCents)
+        assert.deepEqual([...seen], active)
+        assert.equal(buildBasicProfileEvent(seed, active, now, spent, power), null)
       }
-      assert.equal(spent, expectedCents)
-      assert.deepEqual([...seen], active)
-      assert.equal(buildBasicProfileEvent(seed, active, now, spent), null)
-    }
-  })
+    })
+  }
 }
 
-test('el cupo x1 persiste sin depender del historial, no se comparte entre usuarios y cambia a medianoche argentina', async (t) => {
-  const reload = installSimulatedWindow(t)
-  const scope = 'user.power-x1-test'
-  const clockBefore = () => Date.parse('2026-11-16T02:59:59Z')
-  const clockAfter = () => Date.parse('2026-11-16T03:00:00Z')
-  const makeHit = (active: CategoryId[]) => (now: number, spent: number) =>
-    buildBasicProfileEvent({ ...seed, amountRoll: 1 }, active, now, spent)
-  const existing = createDefaultDemoState()
-  saveDemoState({ ...existing, eventHistory: [verifiedEvent(clockBefore(), 0.98)] }, scope)
-  await updateBasicProfileBudget(scope, undefined, clockBefore)
-  saveDemoState(existing, scope)
-
-  const last = await updateBasicProfileBudget(scope, makeHit(['SOL']), clockBefore)
-  assert.equal(last?.value, 0.02)
-  assert.equal(last?.category, 'SOL')
-  assert.equal(await updateBasicProfileBudget(scope, makeHit(['ETH']), clockBefore), null)
-  assert.equal((await updateBasicProfileBudget(scope, makeHit(['ETH', 'XMR']), clockBefore))?.value, 0.22)
-  assert.equal(await updateBasicProfileBudget(scope, makeHit(['XMR']), clockBefore), null)
-  assert.equal((await updateBasicProfileBudget('user.other-test', makeHit(['BTC']), clockBefore))?.value, 0.22)
-
-  reload()
-  assert.equal(await updateBasicProfileBudget(scope, makeHit(['SOL']), clockBefore), null)
-  assert.equal((await updateBasicProfileBudget(scope, makeHit(['SOL']), clockAfter))?.value, 0.22)
-  assert.equal(await updateBasicProfileBudget(scope, makeHit(['SOL']), clockBefore), null)
+test('x2 ignora redes duplicadas y recorta el último HIT al centavo restante', () => {
+  assert.equal(basicProfileDailyCapCents(['BTC', 'BTC'], 2), 200)
+  assert.equal(buildBasicProfileEvent(seed, ['BTC'], Date.now(), 199, 2)?.value, 0.01)
+  assert.equal(buildBasicProfileEvent(seed, [], Date.now(), 0, 2), null)
 })
 
-test('dos pestañas comparten un máximo absoluto de USD 4 y sin persistencia no se emiten HITS', async (t) => {
-  const reload = installSimulatedWindow(t)
-  const scope = 'user.concurrent-test'
-  const clock = () => Date.parse('2026-11-16T12:00:00Z')
-  const hit = (now: number, spent: number) => buildBasicProfileEvent({ ...seed, amountRoll: 1 }, CATEGORY_IDS, now, spent)
-  const events = await Promise.all(Array.from({ length: 25 }, () => updateBasicProfileBudget(scope, hit, clock)))
-  assert.equal(events.reduce((cents, event) => cents + Math.round((event?.value ?? 0) * 100), 0), 400)
-  assert.equal(await updateBasicProfileBudget(scope, hit, clock), null)
+test('los cupos de x1 y x2 son independientes, y bajar redes no quita ni devuelve lo ya usado', () => {
+  const now = Date.parse('2026-11-16T02:59:59Z')
+  const start = createBasicProfileTotals(argentinaDayKey(now), 98)
+  const maxHit = { ...seed, amountRoll: 1 }
+  const x1 = nextBasicProfileHit(start, 1, ['SOL'], maxHit, now)
+  assert.ok(x1)
+  assert.equal(x1.event.value, 0.02)
+  assert.equal(nextBasicProfileHit(x1.totals, 1, ['ETH'], maxHit, now), null)
+  const x2 = nextBasicProfileHit(x1.totals, 2, ['XMR'], maxHit, now)
+  assert.ok(x2)
+  assert.equal(x2.event.value, 0.44)
+  assert.deepEqual(x2.totals.spentCents, { 1: 100, 2: 44 })
+  const expanded = nextBasicProfileHit(x2.totals, 1, ['ETH', 'XMR'], maxHit, now)
+  assert.ok(expanded)
+  assert.deepEqual(expanded.totals.spentCents, { 1: 122, 2: 44 })
+  assert.equal(nextBasicProfileHit(expanded.totals, 1, ['ETH'], maxHit, now), null)
+})
 
-  reload(false)
-  assert.equal(await updateBasicProfileBudget('user.unavailable', hit, clock), null)
+test('medianoche reinicia solo HITS de hoy y no permite reabrir un día anterior', () => {
+  const before = Date.parse('2026-11-16T02:59:59Z')
+  const after = Date.parse('2026-11-16T03:00:00Z')
+  let totals = createBasicProfileTotals(argentinaDayKey(before))
+  for (const [power, category] of [[1, 'BTC'], [2, 'XMR']] as [BasicPower, CategoryId][]) {
+    const result = nextBasicProfileHit(totals, power, [category], { ...seed, amountRoll: 1 }, before)
+    assert.ok(result)
+    totals = result.totals
+  }
+  const midnight = rollBasicProfileDay(structuredClone(totals), argentinaDayKey(after))
+  assert.deepEqual(midnight.spentCents, { 1: 0, 2: 0 })
+  assert.equal(midnight.hitCount, 2)
+  assert.equal(midnight.lifetimeCents, 66)
+  assert.deepEqual(midnight.categoryCounts, totals.categoryCounts)
+  assert.equal(nextBasicProfileHit(midnight, 2, CATEGORY_IDS, seed, before), null)
+  assert.equal(nextBasicProfileHit(midnight, 2, CATEGORY_IDS, { ...seed, amountRoll: 1 }, after)?.totals.lifetimeCents, 110)
+})
+
+test('importación: prioriza el cupo x1 previo, no mezcla cuentas ni reutiliza días anteriores', (t) => {
+  const local = installSimulatedWindow(t)
+  const now = Date.parse('2026-11-16T12:00:00Z')
+  const scope = 'user.power-x1-test'
+  const key = `bullion.demo.state.v1.${scope}.power-x1-budget`
+  const initial = createDefaultDemoState()
+  saveDemoState({ ...initial, eventHistory: [verifiedEvent(now, 0.98)] }, scope)
+  assert.deepEqual(readLegacyX1Budget(scope, now), { day: '2026-11-16', spentCents: 98 })
+  local.set(key, JSON.stringify({ day: '2026-11-16', spentCents: 187 }))
+  assert.deepEqual(readLegacyX1Budget(scope, now), { day: '2026-11-16', spentCents: 187 })
+  assert.deepEqual(readLegacyX1Budget('user.other-account', now), { day: '2026-11-16', spentCents: 0 })
+  assert.deepEqual(readLegacyX1Budget(scope, now + 86_400_000), { day: '2026-11-17', spentCents: 0 })
+  local.set(key, 'invalid')
+  assert.deepEqual(readLegacyX1Budget(scope, now), { day: '2026-11-16', spentCents: 400 })
 })
