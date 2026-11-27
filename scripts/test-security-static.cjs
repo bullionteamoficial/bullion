@@ -9,7 +9,7 @@ test('security headers and private routes disable caching', () => {
   for (const header of ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy', 'Strict-Transport-Security']) {
     assert.ok(config.includes(header), `Missing ${header}`)
   }
-  for (const route of ['/dashboard/:path*', '/admin/:path*', '/auth/callback', '/update-password']) {
+  for (const route of ['/dashboard/:path*', '/admin/:path*', '/security/admin-mfa', '/auth/callback', '/update-password']) {
     assert.ok(config.includes(`source: '${route}'`), `Missing cache policy for ${route}`)
   }
   assert.ok(config.includes('private, no-store, max-age=0'))
@@ -59,13 +59,13 @@ test('request validation happens on server before RPC', () => {
 })
 
 
-test('admin MFA requires verified AAL2 for enrolled accounts, with a guarded setup route', () => {
+test('admin MFA requires AAL2 even before enrollment, with a guarded setup route', () => {
   const guard = read('lib/supabase/admin.ts')
   const setup = read('app/security/admin-mfa/page.tsx')
   const client = read('components/admin/admin-mfa-settings.tsx')
   assert.ok(guard.includes('getAuthenticatorAssuranceLevel()'))
-  assert.ok(guard.includes("assurance.nextLevel === 'aal2'"))
-  assert.ok(guard.includes("assurance.currentLevel !== 'aal2'"))
+  assert.ok(!guard.includes("assurance.nextLevel"), 'An unenrolled admin must not bypass MFA')
+  assert.ok(guard.includes("if (assurance.currentLevel !== 'aal2')"))
   assert.ok(guard.includes("redirect('/security/admin-mfa')"))
   assert.ok(setup.includes("supabase.rpc('is_admin')"))
   assert.ok(setup.includes('notFound()'))

@@ -35,6 +35,10 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'private, no-store, max-age=0' }],
       },
       {
+        source: '/security/admin-mfa',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store, max-age=0' }],
+      },
+      {
         source: '/auth/callback',
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       },

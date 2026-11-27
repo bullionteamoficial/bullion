@@ -25,15 +25,15 @@ export async function requireAdmin() {
     notFound()
   }
 
-  // When the admin has completed MFA enrollment, require an AAL2 session for
-  // every admin page and server action. The standalone setup/challenge page is
-  // outside /admin to prevent a redirect loop.
+  // Require AAL2 for every admin page and server action, including accounts
+  // without an enrolled factor. The standalone setup/challenge page remains
+  // outside /admin to permit enrollment without a redirect loop.
   const { data: assurance, error: assuranceError } =
     await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   if (assuranceError || !assurance) {
     redirect('/security/admin-mfa')
   }
-  if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') {
+  if (assurance.currentLevel !== 'aal2') {
     redirect('/security/admin-mfa')
   }
 
