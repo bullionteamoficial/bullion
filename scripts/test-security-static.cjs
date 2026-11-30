@@ -127,3 +127,17 @@ test('crypto checkout is fail-closed and wallet balance reads cannot authorize d
   assert.ok(settlement.includes('revoke all on function public.checkout_settle_verified_bep20'))
   assert.ok(settlement.includes('to service_role'))
 })
+
+
+test('simulated dashboard never confirms a real withdrawal and new orders fail closed', () => {
+  const dashboard = read('components/dashboard.tsx')
+  const checkout = read('app/api/checkout/route.ts')
+  const post = checkout.slice(checkout.indexOf('export async function POST'), checkout.indexOf('export async function GET'))
+  const get = checkout.slice(checkout.indexOf('export async function GET'))
+  assert.ok(dashboard.includes('No se ha enviado ninguna solicitud de retiro.'))
+  assert.ok(dashboard.includes('No withdrawal request has been submitted.'))
+  assert.ok(!dashboard.includes('setWithdrawSuccess'))
+  assert.ok(!dashboard.includes('submitWithdrawal'))
+  assert.ok(post.includes("BULLION_NEW_PURCHASES_ENABLED !== 'true'"))
+  assert.ok(!get.includes('BULLION_NEW_PURCHASES_ENABLED'))
+})
