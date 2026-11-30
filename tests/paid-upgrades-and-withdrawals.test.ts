@@ -51,15 +51,16 @@ test('BEP20 settlement preserves the active license and adds one paid entitlemen
   assert.match(migration, /security definer set search_path\s*=\s*''/i)
 })
 
-test('withdrawal entry points stay clickable and the modal owns target gating', () => {
+test('withdrawal entry points explain simulated HITS without pretending to submit a real payout', () => {
   const dashboard = read('components/dashboard.tsx')
   const card = read('components/event-card.tsx')
   const recent = read('components/recent-hits.tsx')
   const latest = read('components/latest-hit.tsx')
-  assert.match(dashboard, /role="progressbar"/)
-  assert.match(dashboard, /withdrawalMissing/)
-  assert.match(dashboard, /disabled=\{!withdrawalsAvailable \|\| withdrawSuccess\}/)
-  assert.doesNotMatch(dashboard, /Estado retiro|Withdrawal status|Retiro permitido|Withdrawal allowed/)
+  assert.match(dashboard, /No se ha enviado ninguna solicitud de retiro/)
+  assert.match(dashboard, /No withdrawal request has been submitted/)
+  assert.match(dashboard, /do not represent mined cryptocurrency/)
+  assert.match(dashboard, /onWithdraw=\{requestWithdrawal\}/)
+  assert.doesNotMatch(dashboard, /submitWithdrawal|setWithdrawSuccess|withdrawAddress|withdrawalMissing/)
   assert.doesNotMatch(card, /disabled=\{!withdrawalsEnabled\}/)
   assert.doesNotMatch(recent, /disabled=\{!withdrawalsEnabled\}/)
   assert.doesNotMatch(latest, /disabled=\{!withdrawalsEnabled\}/)
