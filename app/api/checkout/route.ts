@@ -26,7 +26,9 @@ function isUpgradeItem(value: unknown): value is UpgradeItem {
 }
 
 export async function POST(request: Request) {
-  if (!checkoutEnabled()) return disabled()
+  // Fail closed for new purchases during the product disclosure and payment review.
+  // The independent settlement cron and existing order lookup remain available.
+  if (process.env.BULLION_NEW_PURCHASES_ENABLED !== 'true' || !checkoutEnabled()) return disabled()
   const user = await identity()
   if (!user || !user.email_confirmed_at) {
     return NextResponse.json({error:'authentication_required'},{status:401})
