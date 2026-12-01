@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
+import { useBasicProfileLedger } from '@/hooks/use-basic-profile-ledger'
 import { useSound } from '@/hooks/use-sound'
 import {
   CATEGORY_IDS,
@@ -13,6 +14,8 @@ import {
   computeProcessRate,
   createEventSeed,
   formatAmount,
+  isBasicPower,
+  nextBasicProfileIntervalMs,
   nextDemoIntervalMs,
   type EventSeed,
 } from '@/lib/simulation'
@@ -66,6 +69,7 @@ type Action =
   | { type: 'pause'; now: number }
   | { type: 'reset' }
   | { type: 'tick'; seed: EventSeed; now: number; recording?: boolean }
+  | { type: 'basicHitRecorded'; event: SimEvent; rateRoll: number }
   | { type: 'second' }
   | { type: 'toggleCategory'; id: CategoryId; now: number }
   | { type: 'setSpeed'; speed: SpeedMultiplier; now: number }
@@ -264,8 +268,19 @@ function reducer(state: SimState, action: Action): SimState {
       return { ...state, activeSeconds: state.activeSeconds + 1 }
     }
 
+    case 'basicHitRecorded': {
+      const { event, rateRoll } = action
+      return {
+        ...state,
+        ...withLines(state, [{ tone: 'green', text: `[${event.category}] HIT_ID: ${shortId(event.id)} | STATUS: VERIFIED` }], event.timestamp),
+        monitorIds: { ...state.monitorIds, [event.category]: event.id },
+        processRate: state.status === 'running' ? computeProcessRate(state.speed, rateRoll) : 0,
+      }
+    }
+
     case 'tick': {
       if (state.status !== 'running' || state.activeCategories.length === 0) return state
+      if (!action.recording && isBasicPower(state.speed)) return state
       const { seed, now } = action
       const entries: Array<{ tone: TerminalTone; text: string }> = []
       let validAdd = 0
@@ -441,16 +456,20 @@ function toPersisted(state: SimState): DemoState {
 const PERSIST_INTERVAL_MS = 1500
 
 /**
- * `recordingUserId` activa el Modo Grabación DEMO: ritmo irregular de HITS (independiente de la
- * potencia) y estado local aislado por usuario. El llamador debe remontar el hook al cambiarlo.
+ * `userId` aísla la persistencia local de cada cliente. `recordingUserId` activa el Modo
+ * Grabación DEMO con su ritmo irregular independiente de la potencia.
  */
 export function useSimulation(
   permissions: Permissions = ALL_PERMISSIONS,
+  userId: string | null = null,
   recordingUserId: string | null = null,
 ) {
   const [state, dispatch] = useReducer(reducer, { permissions, recordingUserId }, lazyInit)
   const [storageReady, setStorageReady] = useState(false)
   const recording = recordingUserId !== null
+  const basicPower = !recording && isBasicPower(state.speed) ? state.speed : null
+  const storageScope = recordingUserId ? `recording.${recordingUserId}` : userId ? `user.${userId}` : null
+  const { snapshot, recordHit, reviewHit } = useBasicProfileLedger(storageScope, !recording)
   const { play } = useSound(state.soundEnabled)
 
   const stateRef = useRef(state)
@@ -459,10 +478,10 @@ export function useSimulation(
   }, [state])
 
   useEffect(() => {
-    const persisted = loadDemoState(recordingUserId)
+    const persisted = loadDemoState(storageScope)
     if (persisted) dispatch({ type: 'hydrate', persisted })
     setStorageReady(true)
-  }, [recordingUserId])
+  }, [storageScope])
 
   useEffect(() => {
     dispatch({ type: 'applyPermissions', permissions })
@@ -479,7 +498,17 @@ export function useSimulation(
     dispatch({ type: 'tick', seed: createEventSeed(), now: Date.now(), recording: true })
   }, [])
 
-  const normalIntervalMs = recording ? null : SPEEDS[state.speed].intervalMs
+  const generateBasicProfileEvent = useCallback(async () => {
+    if (basicPower === null) return
+    const seed = createEventSeed()
+    const hit = await recordHit(basicPower, () => {
+      const current = stateRef.current
+      return current.status === 'running' && current.speed === basicPower ? current.activeCategories : []
+    }, seed)
+    if (hit) dispatch({ type: 'basicHitRecorded', event: hit, rateRoll: seed.rateRoll })
+  }, [basicPower, recordHit])
+
+  const normalIntervalMs = recording || basicPower !== null ? null : SPEEDS[state.speed].intervalMs
 
   useEffect(() => {
     if (!isRunning) return
@@ -490,13 +519,14 @@ export function useSimulation(
     let timer: number | undefined
     const schedule = () => {
       timer = window.setTimeout(() => {
-        generateRecordingEvent()
+        if (basicPower !== null) void generateBasicProfileEvent()
+        else generateRecordingEvent()
         schedule()
-      }, nextDemoIntervalMs())
+      }, basicPower !== null ? nextBasicProfileIntervalMs() : nextDemoIntervalMs())
     }
     schedule()
     return () => window.clearTimeout(timer)
-  }, [isRunning, normalIntervalMs, generateEvent, generateRecordingEvent])
+  }, [basicPower, isRunning, normalIntervalMs, generateEvent, generateBasicProfileEvent, generateRecordingEvent])
 
   useEffect(() => {
     if (!isRunning) return
@@ -506,7 +536,7 @@ export function useSimulation(
 
   useEffect(() => {
     if (!storageReady) return
-    const save = () => saveDemoState(toPersisted(stateRef.current), recordingUserId)
+    const save = () => saveDemoState(toPersisted(stateRef.current), storageScope)
     const id = window.setInterval(save, PERSIST_INTERVAL_MS)
     window.addEventListener('pagehide', save)
     return () => {
@@ -514,12 +544,12 @@ export function useSimulation(
       window.removeEventListener('pagehide', save)
       save()
     }
-  }, [recordingUserId, storageReady])
+  }, [storageScope, storageReady])
 
   useEffect(() => {
     if (!storageReady) return
-    saveDemoState(toPersisted(stateRef.current), recordingUserId)
-  }, [recordingUserId, state.status, state.speed, state.activeCategories, state.soundEnabled, storageReady])
+    saveDemoState(toPersisted(stateRef.current), storageScope)
+  }, [storageScope, state.status, state.speed, state.activeCategories, state.soundEnabled, storageReady])
 
   const cueId = state.cue?.id
   const cueKind = state.cue?.kind
@@ -559,8 +589,9 @@ export function useSimulation(
   }, [])
 
   const toggleReviewed = useCallback((id: string) => {
-    dispatch({ type: 'toggleReviewed', id })
-  }, [])
+    if (!recording && snapshot?.recentHits.some((event) => event.id === id)) void reviewHit(id)
+    else dispatch({ type: 'toggleReviewed', id })
+  }, [recording, reviewHit, snapshot])
 
   const setSoundEnabled = useCallback(
     (enabled: boolean) => {
@@ -579,10 +610,10 @@ export function useSimulation(
         totalSimulatedValue: nextValue,
         recordingBaseValue: nextValue,
       }
-      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      saveDemoState(toPersisted(stateRef.current), storageScope)
       dispatch({ type: 'setRecordingValue', value: nextValue })
     },
-    [recording, recordingUserId],
+    [recording, storageScope],
   )
 
   const setRecordingTime = useCallback(
@@ -593,10 +624,10 @@ export function useSimulation(
         activeSeconds: seconds,
         recordingBaseSeconds: seconds,
       }
-      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      saveDemoState(toPersisted(stateRef.current), storageScope)
       dispatch({ type: 'setRecordingTime', seconds })
     },
-    [recording, recordingUserId],
+    [recording, storageScope],
   )
 
   const setRecordingHits = useCallback(
@@ -609,19 +640,37 @@ export function useSimulation(
         recordingBaseHits: hits,
         categoryCounts: rebaseCategoryCounts(stateRef.current.categoryCounts, hits, stateRef.current.activeCategories),
       }
-      saveDemoState(toPersisted(stateRef.current), recordingUserId)
+      saveDemoState(toPersisted(stateRef.current), storageScope)
       dispatch({ type: 'setRecordingHits', hits })
     },
-    [recording, recordingUserId],
+    [recording, storageScope],
   )
 
+  const categoryCounts = useMemo(() => {
+    if (recording || !snapshot) return state.categoryCounts
+    const totals = { ...state.categoryCounts }
+    for (const id of CATEGORY_IDS) totals[id] += snapshot.categoryCounts[id]
+    return totals
+  }, [recording, snapshot, state.categoryCounts])
+  const events = useMemo(() => {
+    if (recording || !snapshot?.recentHits.length) return state.events
+    return [...snapshot.recentHits, ...state.events].sort((a, b) => b.timestamp - a.timestamp).slice(0, MAX_EVENTS_IN_MEMORY)
+  }, [recording, snapshot, state.events])
   const totalProcessed = useMemo(
-    () => state.events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
-    [state.events],
+    () => events.filter((e) => e.status === 'VERIFIED' || e.status === 'REJECTED').length,
+    [events],
   )
+  const cappedHistory = recording ? null : snapshot
 
   return {
-    state,
+    state: {
+      ...state,
+      events,
+      categoryCounts,
+      totalEvents: state.totalEvents + (cappedHistory?.hitCount ?? 0),
+      validEvents: state.validEvents + (cappedHistory?.hitCount ?? 0),
+      totalSimulatedValue: (Math.round(state.totalSimulatedValue * 100) + (cappedHistory?.lifetimeCents ?? 0)) / 100,
+    },
     isRunning,
     isPaused,
     totalProcessed,

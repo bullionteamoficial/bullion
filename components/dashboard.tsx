@@ -30,7 +30,7 @@ import { useSimulation } from '@/hooks/use-simulation'
 import { ALL_PERMISSIONS, permissionsFromAccess, type LockedItem } from '@/lib/dashboard-permissions'
 import { buildCsvExport, buildJsonExport, downloadTextFile } from '@/lib/export'
 import { MAX_EVENTS_PERSISTED } from '@/lib/simulation'
-import { cn, formatClock, formatCount } from '@/lib/utils'
+import { cn, formatClock, formatCount, formatUsd } from '@/lib/utils'
 
 export interface DashboardAccess {
   networks: string[]
@@ -46,10 +46,12 @@ export interface DashboardAccess {
 }
 
 interface DashboardProps {
+  userId: string
   username: string
   isAdmin?: boolean
   access?: DashboardAccess
   requestNotice?: string
+  cryptoCheckoutEnabled?: boolean
   /** Id del usuario cuando tiene activo el Modo Grabación DEMO; null en modo normal. */
   recordingUserId?: string | null
   onLogout: () => void
@@ -64,10 +66,12 @@ function formatExpiry(value: string | null | undefined) {
 }
 
 export function Dashboard({
+  userId,
   username,
   isAdmin = false,
   access,
   requestNotice,
+  cryptoCheckoutEnabled = false,
   recordingUserId = null,
   onLogout,
   onClearData,
@@ -80,8 +84,19 @@ export function Dashboard({
     () => (access ? permissionsFromAccess(access) : ALL_PERMISSIONS),
     [access],
   )
-  const sim = useSimulation(permissions, recordingUserId)
+  const ownedUpgradeEntitlements = useMemo(
+    () => ({ networks: permissions.categories, powers: permissions.speeds.filter((speed) => speed !== 1) }),
+    [permissions],
+  )
+  const sim = useSimulation(permissions, userId, recordingUserId)
   const { state } = sim
+  const withdrawalTarget = access?.hit_target_usd ?? 0
+  const withdrawalTargetReached = state.totalSimulatedValue >= withdrawalTarget
+  const withdrawalsAvailable = withdrawalsEnabled && withdrawalTargetReached
+  const withdrawalMissing = Math.max(0, withdrawalTarget - state.totalSimulatedValue)
+  const withdrawalProgress = withdrawalTarget <= 0
+    ? 100
+    : Math.min(100, Math.round((state.totalSimulatedValue / withdrawalTarget) * 100))
   const [detailId, setDetailId] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -97,7 +112,7 @@ export function Dashboard({
         power: 'Potencia', metrics: 'Métricas', activeTime: 'Tiempo activo', operational: 'Operativo', paused: 'Pausado', idle: 'En espera',
         totalHits: 'HITS totales', validHits: 'HITS válidos', validated: 'validados', processRate: 'Ritmo de proceso',
         hitMonitor: 'Monitor de HITS', nodeStatus: 'Estado del nodo', license: 'Licencia', expires: 'Vence', none: 'Ninguna',
-        target: 'Objetivo HIT', withdrawalsUnavailable: 'Retiros no disponibles por ahora.', terminal: 'Terminal de proceso', lines: 'líneas',
+        withdrawalsUnavailable: 'Retiros no disponibles por ahora.', terminal: 'Terminal de proceso', lines: 'líneas',
         history: 'Historial de HITS', events: 'eventos', resetTitle: 'Reiniciar sesión',
         resetDescription: 'Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene.',
         cancel: 'Cancelar', reset: 'Reiniciar', footer: 'historial de HITS',
@@ -107,7 +122,7 @@ export function Dashboard({
         power: 'Power', metrics: 'Metrics', activeTime: 'Active time', operational: 'Operational', paused: 'Paused', idle: 'Idle',
         totalHits: 'Total HITS', validHits: 'Valid HITS', validated: 'validated', processRate: 'Process rate',
         hitMonitor: 'HIT Monitor', nodeStatus: 'Node Status', license: 'License', expires: 'Expires', none: 'None',
-        target: 'HIT target', withdrawalsUnavailable: 'Withdrawals are currently unavailable.', terminal: 'Process Terminal', lines: 'lines',
+        withdrawalsUnavailable: 'Withdrawals are currently unavailable.', terminal: 'Process Terminal', lines: 'lines',
         history: 'HIT History', events: 'events', resetTitle: 'Reset session',
         resetDescription: 'Counters, history, and the current session activity log will be cleared. Your settings will be preserved.',
         cancel: 'Cancel', reset: 'Reset', footer: 'HITS history',
@@ -121,15 +136,24 @@ export function Dashboard({
         wallet: 'Dirección de wallet', placeholder: 'Introducí tu dirección de wallet',
         warning: 'Verificá que la dirección corresponda a la red seleccionada. Los envíos a redes incorrectas pueden provocar pérdidas de fondos.',
         required: 'Seleccioná una red e introducí una dirección de wallet.', invalid: 'La dirección no coincide con el formato esperado para la red seleccionada.',
-        success: 'Solicitud de retiro registrada correctamente.',
+        success: 'Solicitud de retiro registrada correctamente.', progress: 'Progreso para retirar',
+        accumulated: 'Acumulado', target: 'Objetivo', remaining: 'Faltante',
+        ready: 'Objetivo alcanzado. Ya podés continuar con el retiro.',
+        pending: `Todavía faltan ${formatUsd(withdrawalMissing)} para habilitar el retiro.`,
       }
     : {
         title: 'Withdraw funds', cancel: 'Cancel', continue: 'Continue', network: 'Withdrawal network',
         wallet: 'Wallet address', placeholder: 'Enter your wallet address',
         warning: 'Verify that the address matches the selected network. Sending to the wrong network may result in loss of funds.',
         required: 'Select a network and enter a wallet address.', invalid: 'The address does not match the expected format for the selected network.',
-        success: 'Withdrawal request registered successfully.',
+        success: 'Withdrawal request registered successfully.', progress: 'Withdrawal progress',
+        accumulated: 'Accumulated', target: 'Target', remaining: 'Remaining',
+        ready: 'Target reached. You can continue with the withdrawal.',
+        pending: `${formatUsd(withdrawalMissing)} is still required to enable the withdrawal.`,
       }
+  const withdrawalBlockedReason = !withdrawalsEnabled
+    ? access?.withdrawals_note ?? copy.withdrawalsUnavailable
+    : withdrawalCopy.pending
 
   function isValidWithdrawalAddress(network: string, address: string) {
     const value = address.trim()
@@ -141,6 +165,10 @@ export function Dashboard({
   }
 
   function submitWithdrawal() {
+    if (!withdrawalsAvailable) {
+      setWithdrawError(withdrawalBlockedReason)
+      return
+    }
     if (!withdrawNetwork || !withdrawAddress.trim()) {
       setWithdrawError(withdrawalCopy.required)
       return
@@ -164,17 +192,13 @@ export function Dashboard({
     [detailId, state.events],
   )
 
-  const requestWithdrawal = useCallback(
-    (id: string) => {
-      if (!withdrawalsEnabled) return
-      setWithdrawId(id)
-      setWithdrawNetwork('')
-      setWithdrawAddress('')
-      setWithdrawError('')
-      setWithdrawSuccess(false)
-    },
-    [withdrawalsEnabled],
-  )
+  const requestWithdrawal = useCallback((id: string) => {
+    setWithdrawId(id)
+    setWithdrawNetwork('')
+    setWithdrawAddress('')
+    setWithdrawError('')
+    setWithdrawSuccess(false)
+  }, [])
 
   const latestHit = useMemo(
     () => state.events.find((e) => e.status === 'VERIFIED') ?? state.events[0] ?? null,
@@ -327,8 +351,6 @@ export function Dashboard({
           <div className="dashboard-latest min-w-0">
             <LatestHit
               event={latestHit}
-              withdrawalsEnabled={withdrawalsEnabled}
-              withdrawalsNote={access?.withdrawals_note}
               withdrawBusyId={withdrawBusyId}
               onView={setDetailId}
               onWithdraw={requestWithdrawal}
@@ -347,8 +369,6 @@ export function Dashboard({
         {showHistory ? (
           <RecentHits
             events={recentHits}
-            withdrawalsEnabled={withdrawalsEnabled}
-            withdrawalsNote={access?.withdrawals_note}
             withdrawBusyId={withdrawBusyId}
             onView={setDetailId}
             onWithdraw={requestWithdrawal}
@@ -388,13 +408,7 @@ export function Dashboard({
               >
                 <span className="col-span-2 sm:col-auto">{copy.networks}: <span className="text-ink">{permissions.categories.length > 0 ? permissions.categories.join(' · ') : copy.none}</span></span>
                 <span className="col-span-2 sm:col-auto">{lang === 'es' ? 'Potencias' : 'Powers'}: <span className="text-ink">{permissions.speeds.map((power) => 'x' + power).join(' · ')}</span></span>
-                <span>{copy.target}: <span className="text-ink">${access.hit_target_usd.toLocaleString('en-US')}</span></span>
                 {expiry ? <span>{copy.expires}: <span className="text-ink">{expiry}</span></span> : null}
-                {!withdrawalsEnabled ? (
-                  <span className="col-span-2 normal-case tracking-normal text-amber-300 sm:col-auto">
-                    {access.withdrawals_note ?? copy.withdrawalsUnavailable}
-                  </span>
-                ) : null}
               </section>
             </MobileDisclosure>
           ) : null}
@@ -452,55 +466,100 @@ export function Dashboard({
         footer={
           <>
             <NeonButton tone="ghost" onClick={() => setWithdrawId(null)}>{withdrawalCopy.cancel}</NeonButton>
-            <NeonButton tone="green" onClick={submitWithdrawal} disabled={withdrawSuccess}>
+            <NeonButton tone="green" onClick={submitWithdrawal} disabled={!withdrawalsAvailable || withdrawSuccess}>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
               {withdrawalCopy.continue}
             </NeonButton>
           </>
         }
       >
-        {withdrawSuccess ? (
-          <p role="status" className="rounded-md border border-neon-green/40 bg-neon-green/10 px-3 py-3 text-sm text-neon-green">
-            {withdrawalCopy.success}
-          </p>
-        ) : (
-          <>
-            <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-network">
-              {withdrawalCopy.network}
-            </label>
-            <select
-              id="withdraw-network"
-              value={withdrawNetwork}
-              onChange={(event) => { setWithdrawNetwork(event.target.value); setWithdrawError('') }}
-              className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+        <div className="flex flex-col gap-4">
+          <section aria-labelledby="withdraw-progress-title" className="rounded-xl border border-white/10 bg-black/25 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 id="withdraw-progress-title" className="text-[10px] font-semibold uppercase tracking-widest text-dim">
+                {withdrawalCopy.progress}
+              </h3>
+              <span className="font-mono text-xs font-semibold tabular-nums text-neon-green">{withdrawalProgress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={withdrawalCopy.progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={withdrawalProgress}
+              aria-valuetext={`${formatUsd(state.totalSimulatedValue)} / ${formatUsd(withdrawalTarget)}`}
+              className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
             >
-              <option value="">—</option>
-              <option value="btc">Bitcoin (BTC)</option>
-              <option value="eth">Ethereum (ERC-20)</option>
-              <option value="bnb">BNB Smart Chain (BEP-20)</option>
-              <option value="tron">TRON (TRC-20)</option>
-              <option value="sol">Solana (SOL)</option>
-            </select>
-            <label className="mt-4 block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
-              {withdrawalCopy.wallet}
-            </label>
-            <input
-              id="withdraw-address"
-              value={withdrawAddress}
-              onChange={(event) => { setWithdrawAddress(event.target.value); setWithdrawError('') }}
-              placeholder={withdrawalCopy.placeholder}
-              autoComplete="off"
-              className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
-            />
-            <p className="mt-2 text-[10px] leading-relaxed text-dim">{withdrawalCopy.warning}</p>
-            {withdrawError ? <p role="alert" className="mt-3 text-xs text-red-300">{withdrawError}</p> : null}
-          </>
-        )}
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-neon-green/65 to-neon-green transition-[width] duration-500 motion-reduce:transition-none"
+                style={{ width: `${withdrawalProgress}%` }}
+              />
+            </div>
+            <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <dt className="text-[9px] uppercase tracking-widest text-dim">{withdrawalCopy.accumulated}</dt>
+                <dd className="mt-1 text-xs font-semibold tabular-nums text-ink">{formatUsd(state.totalSimulatedValue)}</dd>
+              </div>
+              <div>
+                <dt className="text-[9px] uppercase tracking-widest text-dim">{withdrawalCopy.target}</dt>
+                <dd className="mt-1 text-xs font-semibold tabular-nums text-ink">{formatUsd(withdrawalTarget)}</dd>
+              </div>
+              <div>
+                <dt className="text-[9px] uppercase tracking-widest text-dim">{withdrawalCopy.remaining}</dt>
+                <dd className="mt-1 text-xs font-semibold tabular-nums text-ink">{formatUsd(withdrawalMissing)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {!withdrawalsAvailable ? (
+            <p role="status" className="rounded-md border border-amber-300/35 bg-amber-300/5 px-3 py-3 text-xs leading-relaxed text-amber-200">
+              {withdrawalBlockedReason}
+            </p>
+          ) : withdrawSuccess ? (
+            <p role="status" className="rounded-md border border-neon-green/40 bg-neon-green/10 px-3 py-3 text-sm text-neon-green">
+              {withdrawalCopy.success}
+            </p>
+          ) : (
+            <div>
+              <p className="mb-4 text-xs leading-relaxed text-neon-green">{withdrawalCopy.ready}</p>
+              <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-network">
+                {withdrawalCopy.network}
+              </label>
+              <select
+                id="withdraw-network"
+                value={withdrawNetwork}
+                onChange={(event) => { setWithdrawNetwork(event.target.value); setWithdrawError('') }}
+                className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+              >
+                <option value="">—</option>
+                <option value="btc">Bitcoin (BTC)</option>
+                <option value="eth">Ethereum (ERC-20)</option>
+                <option value="bnb">BNB Smart Chain (BEP-20)</option>
+                <option value="tron">TRON (TRC-20)</option>
+                <option value="sol">Solana (SOL)</option>
+              </select>
+              <label className="mt-4 block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-address">
+                {withdrawalCopy.wallet}
+              </label>
+              <input
+                id="withdraw-address"
+                value={withdrawAddress}
+                onChange={(event) => { setWithdrawAddress(event.target.value); setWithdrawError('') }}
+                placeholder={withdrawalCopy.placeholder}
+                autoComplete="off"
+                className="mt-2 w-full rounded-md border border-white/15 bg-black/40 px-3 py-3 text-xs text-ink outline-none transition focus:border-neon-green focus:ring-1 focus:ring-neon-green/40"
+              />
+              <p className="mt-2 text-[10px] leading-relaxed text-dim">{withdrawalCopy.warning}</p>
+              {withdrawError ? <p role="alert" className="mt-3 text-xs text-red-300">{withdrawError}</p> : null}
+            </div>
+          )}
+        </div>
       </Modal>
 
       <UpgradeRequestModal
         item={lockedItem}
-        owned={{ networks: permissions.categories, powers: permissions.speeds.filter((s) => s !== 1) }}
+        owned={ownedUpgradeEntitlements}
+        bep20Available={cryptoCheckoutEnabled}
         onClose={() => setLockedItem(null)}
       />
 

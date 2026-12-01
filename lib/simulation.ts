@@ -85,6 +85,13 @@ export const SPEEDS: Record<
 
 export const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4, 8, 12]
 
+export const BASIC_X1_PROFILE = {
+  timezone: 'America/Argentina/Buenos_Aires',
+  dailyMaxCents: 400,
+  hitValueUsd: { min: 0.03, max: 0.22 },
+  intervalMs: { min: 12 * 60_000, max: 95 * 60_000 },
+} as const
+
 export const MAX_EVENTS_IN_MEMORY = 100
 export const MAX_EVENTS_PERSISTED = 60
 export const MAX_TERMINAL_LINES = 200
@@ -137,6 +144,77 @@ export function createSimId(): string {
 function round(value: number, decimals: number): number {
   const factor = 10 ** decimals
   return Math.round(value * factor) / factor
+}
+
+const argentinaDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BASIC_X1_PROFILE.timezone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+export function argentinaDayKey(timestamp: number): string {
+  const parts = argentinaDayFormatter.formatToParts(new Date(timestamp))
+  const year = parts.find((part) => part.type === 'year')?.value
+  const month = parts.find((part) => part.type === 'month')?.value
+  const day = parts.find((part) => part.type === 'day')?.value
+  return `${year}-${month}-${day}`
+}
+
+export type BasicPower = 1 | 2
+
+const BASIC_DAILY_CAPS_CENTS: Record<BasicPower, readonly number[]> = {
+  1: [0, 100, 200, 300, 400, 400, 400],
+  2: [0, 200, 400, 600, 750, 800, 800],
+}
+
+export function isBasicPower(speed: SpeedMultiplier): speed is BasicPower {
+  return speed === 1 || speed === 2
+}
+
+export function basicProfileDailyCapCents(activeCategories: readonly CategoryId[], power: BasicPower = 1): number {
+  return BASIC_DAILY_CAPS_CENTS[power][CATEGORY_IDS.filter((id) => activeCategories.includes(id)).length]
+}
+
+export function legacyBasicProfileSpentCents(events: SimEvent[], day: string): number {
+  // El historial anterior no identifica la potencia del HIT: al migrar, no se vuelve a otorgar cupo ya consumido.
+  return Math.min(BASIC_X1_PROFILE.dailyMaxCents, events.reduce((total, event) => {
+    if (event.status !== 'VERIFIED' || event.value <= 0 || Math.abs(event.timestamp) > 8.64e15 || argentinaDayKey(event.timestamp) !== day) return total
+    return total + Math.round(event.value * 100)
+  }, 0))
+}
+
+export function nextBasicProfileIntervalMs(roll: number = Math.random()): number {
+  const { min, max } = BASIC_X1_PROFILE.intervalMs
+  const normalized = Math.min(1, Math.max(0, roll))
+  return Math.round(min + normalized * normalized * (max - min))
+}
+
+export function buildBasicProfileEvent(
+  seed: EventSeed,
+  activeCategories: readonly CategoryId[],
+  now: number,
+  spentCents: number,
+  power: BasicPower = 1,
+): SimEvent | null {
+  const remainingCents = basicProfileDailyCapCents(activeCategories, power) - spentCents
+  if (remainingCents <= 0) return null
+  const category = activeCategories[Math.min(activeCategories.length - 1, Math.floor(seed.categoryRoll * activeCategories.length))]
+  const def = CATEGORIES[category]
+  const { min, max } = BASIC_X1_PROFILE.hitValueUsd
+  const naturalCents = Math.round((min + seed.amountRoll * seed.amountRoll * (max - min)) * 100 * power)
+  const value = Math.min(naturalCents, remainingCents) / 100
+  return {
+    id: `EVT-${seed.hex}`,
+    timestamp: now,
+    category,
+    amount: round(value / def.unitValue, Math.max(def.decimals, 8)),
+    value,
+    status: 'VERIFIED',
+    reviewed: false,
+    important: seed.importantRoll < 0.08,
+    willFail: false,
+  }
 }
 
 export function buildEvent(
@@ -207,7 +285,9 @@ export function buildDemoEvent(
 }
 
 export function formatAmount(amount: number, category: CategoryId): string {
-  return `+${amount.toFixed(CATEGORIES[category].decimals)} ${category}`
+  const configuredDecimals = CATEGORIES[category].decimals
+  const decimals = amount > 0 && amount < 10 ** -configuredDecimals ? 8 : configuredDecimals
+  return `+${amount.toFixed(decimals)} ${category}`
 }
 
 export function computeProcessRate(speed: SpeedMultiplier, roll: number): number {

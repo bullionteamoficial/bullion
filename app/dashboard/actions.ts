@@ -63,7 +63,7 @@ export async function requestAccessAction(formData: FormData) {
   if (channel === 'telegram' && !telegram) redirect('/dashboard?request=telegram')
 
   // Prices come from the server-side pricing module; nothing numeric is trusted from the browser.
-  const snapshot = commercialSnapshot(networks, powers, formData.get('welcome') === 'on')
+  const snapshot = commercialSnapshot(networks, powers, networks.length === 1)
   const utm = sanitizeUtm({
     utm_source: formData.get('utm_source'),
     utm_medium: formData.get('utm_medium'),

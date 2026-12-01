@@ -62,7 +62,7 @@ export function EmailConfirmationHelp({ email, lang, initialCooldownSeconds = 0 
           {es ? 'Revisá Recibidos, Spam / Correo no deseado y Promociones.' : 'Check Inbox, Spam / Junk and Promotions.'}
         </li>
         <li><span className="mr-2 font-bold text-gold">2.</span>
-          {es ? 'Buscá “BULLION” o “Confirm your email address” en todas las carpetas.' : 'Search for “BULLION” or “Confirm your email address” across all folders.'}
+          {es ? 'Buscá “BULLION” o “Confirmá tu cuenta” en todas las carpetas.' : 'Search for “BULLION” or “Confirm your account” across all folders.'}
         </li>
         <li><span className="mr-2 font-bold text-gold">3.</span>
           {es ? 'Si aparece en Spam, marcá “No es spam” y usá el enlace de confirmación.' : 'If it is in Spam, mark it “Not spam” and use the confirmation link.'}

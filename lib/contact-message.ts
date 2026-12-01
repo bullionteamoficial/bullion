@@ -20,10 +20,11 @@ export function requestRef(requestId?: string | null) {
 
 export function buildContactMessage({ lang, selection, email, requestId, intent = 'consult' }: MessageInput) {
   const es = lang === 'es'
+  let requiresQuote = false
   const lines = [
     intent === 'activate'
-      ? es ? 'Hola BULLION, envié una solicitud de activación y quiero coordinar los próximos pasos.' : 'Hello BULLION, I sent an activation request and would like to coordinate next steps.'
-      : es ? 'Hola BULLION, quiero consultar sobre una licencia.' : 'Hello BULLION, I would like to ask about a license.',
+      ? es ? 'Hola BULLION, envié una solicitud de cotización y quiero consultar los próximos pasos.' : 'Hello BULLION, I sent a quote request and would like to ask about next steps.'
+      : es ? 'Hola BULLION, necesito ayuda con una licencia.' : 'Hello BULLION, I need help with a license.',
   ]
   if (selection && selection.networks.length > 0) {
     const names = selection.networks.includes('MULTI')
@@ -42,16 +43,21 @@ export function buildContactMessage({ lang, selection, email, requestId, intent 
       lines.push((es ? 'Importe conocido: ' : 'Known amount: ') + money(q.firstMonth, lang) + (es ? '/mes' : '/month'))
     }
     const pending = [...(q.x2Pending ? ['x2'] : []), ...q.quotedPowers]
-    if (pending.length > 0) {
+    requiresQuote = pending.length > 0
+    if (requiresQuote) {
       lines.push((es ? 'Cotización pendiente: ' : 'Pending quote: ') + pending.join(', '))
     }
   }
   if (email) lines.push('', (es ? 'Mi cuenta BULLION: ' : 'My BULLION account: ') + email)
   const ref = requestRef(requestId)
   if (ref) lines.push((es ? 'Solicitud: #' : 'Request: #') + ref)
-  lines.push('', es
-    ? 'Quisiera confirmar la disponibilidad, el precio final y las opciones de pago para continuar con la activación. Gracias.'
-    : 'I would like to confirm availability, the final price, and payment options to continue with activation. Thank you.')
+  lines.push('', requiresQuote
+    ? es
+      ? 'Quisiera recibir la cotización y los pasos correspondientes antes de pagar. Gracias.'
+      : 'I would like to receive the quote and applicable steps before paying. Thank you.'
+    : es
+      ? 'Necesito ayuda con esta compra disponible. Entiendo que puedo pagarla directamente desde mi Dashboard. Gracias.'
+      : 'I need help with this available purchase. I understand I can pay directly from my Dashboard. Thank you.')
   return lines.join('\n')
 }
 

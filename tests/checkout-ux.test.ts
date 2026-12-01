@@ -56,6 +56,34 @@ test('automatic Welcome reaches server-priced checkout without approval', () => 
   assert.match(panel, /!q\.pending/)
 })
 
+test('public commercial copy describes direct BEP20 checkout and keeps quoted configurations separate', () => {
+  const copy = read('lib/content.ts')
+  const welcome = read('components/license-welcome.tsx')
+  const accountEmail = read('lib/account-welcome.ts')
+  const salesEmail = read('lib/request-sales-mail.ts')
+  const audited = [copy, welcome, accountEmail, salesEmail].join('\n')
+
+  assert.match(copy, /Direct checkout uses USDT on BNB Smart Chain \(BEP20\)/)
+  assert.match(copy, /El checkout directo usa USDT por BNB Smart Chain \(BEP20\)/)
+  assert.match(copy, /Configurations without a public price remain available by quote/)
+  assert.match(copy, /Las configuraciones sin precio público siguen disponibles a cotizar/)
+  assert.match(accountEmail, /se activará automáticamente después de verificar válidamente el pago/)
+  assert.match(salesEmail, /No necesitás aprobación manual/)
+
+  for (const stale of [
+    'Automatic online checkout is not available yet',
+    'El pago online automático todavía no está disponible',
+    'Coordinate with BullionTeam',
+    'Coordinar con BullionTeam',
+    'Continue with my request',
+    'Continuar con mi solicitud',
+    'Self-service license purchase',
+    'Compra de licencias en autoservicio',
+  ]) {
+    assert.doesNotMatch(audited, new RegExp(stale))
+  }
+})
+
 test('how-it-works page embeds the actual interactive dashboard preview', () => {
   const hero = read('components/hero.tsx')
   const how = read('components/pages/how-it-works.tsx')

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { dictionaries, type Dict, type Lang } from '@/lib/content'
 
 export type LanguagePreference = 'auto' | Lang
@@ -55,9 +56,11 @@ export function LanguageProvider({
     return () => window.removeEventListener('languagechange', syncBrowserLanguage)
   }, [preference])
 
+  const pathname = usePathname()
   useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
+    const academyLocale = /^\/academy\/(en|es)(?:\/|$)/.exec(pathname ?? '')?.[1]
+    document.documentElement.lang = academyLocale ?? lang
+  }, [lang, pathname])
 
   const setPreference = useCallback((next: LanguagePreference) => {
     setStoredPreference(next)

@@ -13,7 +13,7 @@ const STEPS = {
   {title:'Generá la orden de pago en BULLION',body:'Volvé a tu dashboard y tocá “Crear orden de pago”. Copiá tanto la dirección indicada como el importe exacto en USDT. El importe puede incluir una pequeña referencia de identificación; no lo redondees ni reemplaces por el precio base en USD.'},
   {title:'Elegí la red correcta y enviá',body:'En tu exchange o billetera, seleccioná retirar o enviar USDT, pegá la dirección oficial de la orden y elegí explícitamente BNB Smart Chain (BEP20). Comprobá que el token y la red sean compatibles antes de confirmar. Nunca uses ERC20, TRC20 u otra red para esta orden.'},
   {title:'Verificá que llegue el importe exacto',body:'Si el proveedor descuenta una comisión del importe enviado, ajustá el total para que a la dirección llegue exactamente la cantidad indicada por BULLION. Revisá el resumen del proveedor, la dirección completa y la red. Confirmá solo cuando todo coincida.'},
-  {title:'Esperá la confirmación y activación',body:'Regresá a tu orden de BULLION y usá “Actualizar estado” si lo necesitás. La blockchain puede tardar en confirmar la transferencia. No repitas el pago porque el estado tarde en cambiar. Cuando la operación se verifique y apruebe, se activa el acceso correspondiente.'},
+  {title:'Esperá la confirmación y activación',body:'Regresá a tu orden de BULLION y usá “Actualizar estado” si lo necesitás. La blockchain puede tardar en confirmar la transferencia. No repitas el pago porque el estado tarde en cambiar. Cuando la operación se verifica válidamente, el acceso disponible se activa automáticamente.'}
  ],
  en: [
   {title:'Set up your BULLION account',body:'Choose your Network and register. Before sending funds, create an order in your dashboard. Only that order provides the official recipient address, network and exact payment amount.'},
@@ -22,7 +22,7 @@ const STEPS = {
   {title:'Create your BULLION payment order',body:'Return to your dashboard and select “Create payment order”. Copy both the exact USDT amount and the address shown. A small identifying adjustment may be included; do not round the amount or replace it with the base USD price.'},
   {title:'Select the correct network and send',body:'In your provider, select send or withdraw USDT, paste the address assigned to your order and select BNB Smart Chain (BEP20). Confirm the token and network. Do not send via ERC20, TRC20 or another network.'},
   {title:'Check the exact received amount',body:'If a withdrawal fee is deducted from the sent amount, adjust what you send so the recipient receives exactly the amount specified by BULLION. Check the full address, network and final amount before confirming.'},
-  {title:'Wait for confirmation and activation',body:'Return to BULLION and refresh your order status if needed. Blockchain confirmations may take time. Do not pay twice just because the status takes time to update. Access is activated after payment verification and approval.'},
+  {title:'Wait for confirmation and activation',body:'Return to BULLION and refresh your order status if needed. Blockchain confirmations may take time. Do not pay twice just because the status takes time to update. Eligible access activates automatically after valid payment verification.'},
  ]
 } as const
 

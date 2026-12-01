@@ -29,6 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
 
   return (
     <DashboardAuthShell
+      userId={authenticatedUser.id}
       recordingUserId={recordingMode ? authenticatedUser.id : null}
       email={authenticatedUser.email ?? 'Bullion user'}
       isAdmin={isAdmin}
@@ -45,6 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         show_terminal: access.show_terminal,
       }}
       requestNotice={request}
+      cryptoCheckoutEnabled={checkoutEnabled()}
     />
   )
 }

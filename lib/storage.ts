@@ -1,9 +1,12 @@
 import {
+  BASIC_X1_PROFILE,
   CATEGORY_IDS,
   DEFAULT_ACTIVE_CATEGORIES,
   MAX_EVENTS_PERSISTED,
+  argentinaDayKey,
   isCategoryId,
   isSpeed,
+  legacyBasicProfileSpentCents,
 } from '@/lib/simulation'
 import type { CategoryId, DemoState, EventStatus, SimEvent } from '@/lib/types'
 
@@ -73,15 +76,15 @@ function parseEvent(raw: unknown): SimEvent | null {
 }
 
 /** El Modo Grabación DEMO usa una clave propia por usuario; el resto conserva la clave original. */
-function stateKey(scopeUserId?: string | null): string {
-  return scopeUserId ? `${STATE_KEY}.recording.${scopeUserId}` : STATE_KEY
+function stateKey(scope?: string | null): string {
+  return scope ? `${STATE_KEY}.${scope}` : STATE_KEY
 }
 
 /** Lee y valida el estado DEMO. Devuelve null si no existe o es inválido. */
-export function loadDemoState(scopeUserId?: string | null): DemoState | null {
+export function loadDemoState(scope?: string | null): DemoState | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(stateKey(scopeUserId))
+    const raw = window.localStorage.getItem(stateKey(scope))
     if (!raw) return null
     const data: unknown = JSON.parse(raw)
     if (typeof data !== 'object' || data === null) return null
@@ -127,11 +130,11 @@ export function loadDemoState(scopeUserId?: string | null): DemoState | null {
   }
 }
 
-export function saveDemoState(state: DemoState, scopeUserId?: string | null): void {
+export function saveDemoState(state: DemoState, scope?: string | null): void {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(
-      stateKey(scopeUserId),
+      stateKey(scope),
       JSON.stringify({
         ...state,
         eventHistory: state.eventHistory.slice(0, MAX_EVENTS_PERSISTED),
@@ -140,6 +143,24 @@ export function saveDemoState(state: DemoState, scopeUserId?: string | null): vo
   } catch {
     // Almacenamiento no disponible o lleno: la demo sigue funcionando en memoria.
   }
+}
+
+export function readLegacyX1Budget(scope: string | null, timestamp: number): { day: string; spentCents: number } {
+  const day = argentinaDayKey(timestamp)
+  const raw = window.localStorage.getItem(`${stateKey(scope)}.power-x1-budget`)
+  if (raw !== null) {
+    try {
+      const stored = JSON.parse(raw) as { day: string; spentCents: number }
+      if (stored && /^\d{4}-\d{2}-\d{2}$/.test(stored.day) && Number.isSafeInteger(stored.spentCents) &&
+        stored.spentCents >= 0 && stored.spentCents <= BASIC_X1_PROFILE.dailyMaxCents) {
+        return stored.day >= day ? stored : { day, spentCents: 0 }
+      }
+    } catch {
+      // Un contador inválido se trata como agotado hasta el siguiente día.
+    }
+    return { day, spentCents: BASIC_X1_PROFILE.dailyMaxCents }
+  }
+  return { day, spentCents: legacyBasicProfileSpentCents(loadDemoState(scope)?.eventHistory ?? [], day) }
 }
 
 /** Limpia y valida un nombre DEMO. Devuelve cadena vacía si no es válido. */

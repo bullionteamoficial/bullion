@@ -8,19 +8,23 @@ import { createClient } from '@/lib/supabase/client'
 const REFRESH_INTERVAL_MS = 60_000
 
 interface DashboardAuthShellProps {
+  userId: string
   email: string
   isAdmin?: boolean
   access: DashboardAccess
   requestNotice?: string
   recordingUserId?: string | null
+  cryptoCheckoutEnabled?: boolean
 }
 
 export function DashboardAuthShell({
+  userId,
   email,
   isAdmin = false,
   access,
   requestNotice,
   recordingUserId = null,
+  cryptoCheckoutEnabled = false,
 }: DashboardAuthShellProps) {
   const router = useRouter()
 
@@ -45,12 +49,14 @@ export function DashboardAuthShell({
 
   return (
     <Dashboard
-      key={recordingUserId ?? 'standard'}
+      key={recordingUserId ?? userId}
+      userId={userId}
       recordingUserId={recordingUserId}
       username={email}
       isAdmin={isAdmin}
       access={access}
       requestNotice={requestNotice}
+      cryptoCheckoutEnabled={cryptoCheckoutEnabled}
       onLogout={logout}
       onClearData={() => undefined}
     />

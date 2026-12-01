@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Check, Copy, Inbox, Trash2 } from 'lucide-react'
+import { Check, CircleCheck, Clock3, Copy, LockKeyhole, Radio, ShieldCheck, Trash2, WalletCards } from 'lucide-react'
 import { removeContactPrefsAction, requestAccessAction, saveContactPrefsAction } from '@/app/dashboard/actions'
 import { useLanguage } from '@/components/language-provider'
 import { OfficialText } from '@/components/official-badge'
@@ -19,30 +19,30 @@ import type { ContactPrefs } from '@/lib/supabase/contact-prefs'
 
 const COPY = {
   en: {
-    title: 'Send your request',
-    text: 'We will review it and activate your license once your purchase is confirmed.',
-    noSelection: 'Choose your Networks above, then submit your request below.',
+    title: 'Request a quote',
+    text: 'Review the configuration that does not have a public price. BullionTeam will confirm its quote and applicable payment instructions.',
+    noSelection: 'Choose your Networks above, then submit the configuration for a quote.',
     message: 'Message for BullionTeam (optional)',
-    review: 'Review your monthly request',
-    process: 'This sends a request for review, not a payment. BullionTeam will confirm the final amount and activation directly with you.',
-    terms: 'I understand that this is a request, not an automatic purchase or activation.',
-    submit: 'Send request',
+    review: 'Quote summary',
+    process: 'Do not send funds until BullionTeam confirms the quote and provides the applicable payment instructions.',
+    terms: 'I verified the selection and understand that this request is not a payment or an active license.',
+    submit: 'Request quote',
     pending: 'Sending…',
-    sentTitle: 'Request received',
-    sentText: 'BullionTeam will reply through the contact you provided. You can also write to us below. Follow the status here; access activates once your purchase is confirmed.',
-    rejectedTitle: 'Your last request was not approved',
-    rejectedHint: 'You can adjust your selection and send a new request.',
+    sentTitle: 'Quote request received',
+    sentText: 'Your configuration is registered. BullionTeam will contact you through your preferred channel with the quote and next steps.',
+    rejectedTitle: 'Your last quote request was not approved',
+    rejectedHint: 'You can adjust your selection and send a new quote request.',
     note: 'Note from BullionTeam',
-    sent: 'Request sent. We will review it shortly.',
-    pendingErr: 'You already have a request under review.',
+    sent: 'Quote request sent. We will review it shortly.',
+    pendingErr: 'You already have a quote request under review.',
     limit: 'Too many requests today. Please try again later.',
     invalid: 'Select at least one network before sending.',
     phone: 'Check your WhatsApp number and accept the authorization, or leave the number empty.',
     whatsapp_saved: 'WhatsApp number saved.',
     whatsapp_removed: 'WhatsApp number removed.',
     unknown: 'We could not complete that. Please try again.',
-    continueTitle: 'Continue with BullionTeam',
-    continueText: 'Your saved request is ready. Write to us on WhatsApp or Telegram and we will coordinate activation without asking for the configuration again.',
+    continueTitle: 'Optional support',
+    continueText: 'Your quote request is saved. You may contact us on WhatsApp or Telegram if you want help; you do not need to repeat the configuration.',
     copyMessage: 'Copy message',
     copied: 'Message copied',
     preferredContact: 'Preferred contact channel',
@@ -53,8 +53,8 @@ const COPY = {
     telegramHint: 'E.g. @yourname',
     telegramErr: 'Enter a valid Telegram username (5 to 32 letters, numbers or underscores).',
     contactErr: 'Add the contact detail for your preferred channel.',
-    whatsappAction: 'Continue on WhatsApp',
-    telegramAction: 'Continue on Telegram',
+    whatsappAction: 'Get help on WhatsApp',
+    telegramAction: 'Get help on Telegram',
     prefsTitle: 'Your WhatsApp contact',
     prefsSaved: 'Saved number',
     prefsNone: 'No number saved yet.',
@@ -62,30 +62,30 @@ const COPY = {
     prefsRemove: 'Remove number',
   },
   es: {
-    title: 'Envía tu solicitud',
-    text: 'La revisaremos y activaremos tu licencia cuando se confirme tu compra.',
-    noSelection: 'Elegí tus Networks arriba y enviá tu solicitud acá mismo.',
+    title: 'Solicitá una cotización',
+    text: 'Revisá la configuración que no tiene precio público. BullionTeam confirmará su cotización y las instrucciones de pago correspondientes.',
+    noSelection: 'Elegí tus Networks arriba y enviá la configuración para cotizar.',
     message: 'Mensaje para BullionTeam (opcional)',
-    review: 'Revisa tu solicitud mensual',
-    process: 'Esto envía una solicitud para revisión, no un pago. BullionTeam confirmará el importe final y la activación directamente contigo.',
-    terms: 'Entiendo que esto es una solicitud, no una compra ni activación automática.',
-    submit: 'Enviar solicitud',
+    review: 'Resumen de cotización',
+    process: 'No envíes fondos hasta que BullionTeam confirme la cotización y las instrucciones de pago correspondientes.',
+    terms: 'Revisé la selección y entiendo que esta solicitud no es un pago ni una licencia activa.',
+    submit: 'Solicitar cotización',
     pending: 'Enviando…',
-    sentTitle: 'Solicitud recibida',
-    sentText: 'BullionTeam responderá por el contacto que indicaste. También puedes escribirnos abajo. Consulta el estado aquí; el acceso se activa cuando se confirme tu compra.',
-    rejectedTitle: 'Tu última solicitud no fue aprobada',
-    rejectedHint: 'Puedes ajustar tu selección y enviar una nueva solicitud.',
+    sentTitle: 'Solicitud de cotización recibida',
+    sentText: 'Tu configuración quedó registrada. BullionTeam te contactará por tu canal preferido con la cotización y los próximos pasos.',
+    rejectedTitle: 'Tu última solicitud de cotización no fue aprobada',
+    rejectedHint: 'Puedes ajustar tu selección y enviar una nueva solicitud de cotización.',
     note: 'Nota de BullionTeam',
-    sent: 'Solicitud enviada. La revisaremos pronto.',
-    pendingErr: 'Ya tienes una solicitud en revisión.',
+    sent: 'Solicitud de cotización enviada. La revisaremos pronto.',
+    pendingErr: 'Ya tienes una solicitud de cotización en revisión.',
     limit: 'Demasiadas solicitudes hoy. Inténtalo más tarde.',
     invalid: 'Selecciona al menos una red antes de enviar.',
     phone: 'Revisa tu número de WhatsApp y acepta la autorización, o deja el número vacío.',
     whatsapp_saved: 'Número de WhatsApp guardado.',
     whatsapp_removed: 'Número de WhatsApp eliminado.',
     unknown: 'No pudimos completar la acción. Inténtalo de nuevo.',
-    continueTitle: 'Continuá con BullionTeam',
-    continueText: 'Tu solicitud guardada está lista. Escribinos por WhatsApp o Telegram y coordinamos la activación sin repetir la configuración.',
+    continueTitle: 'Soporte opcional',
+    continueText: 'Tu solicitud de cotización quedó guardada. Podés escribirnos por WhatsApp o Telegram si querés ayuda; no necesitás repetir la configuración.',
     copyMessage: 'Copiar mensaje',
     copied: 'Mensaje copiado',
     preferredContact: 'Canal de contacto preferido',
@@ -96,8 +96,8 @@ const COPY = {
     telegramHint: 'Ej.: @tunombre',
     telegramErr: 'Ingresa un usuario de Telegram válido (5 a 32 letras, números o guion bajo).',
     contactErr: 'Agrega el dato de contacto del canal elegido.',
-    whatsappAction: 'Continuar por WhatsApp',
-    telegramAction: 'Continuar por Telegram',
+    whatsappAction: 'Obtener ayuda por WhatsApp',
+    telegramAction: 'Obtener ayuda por Telegram',
     prefsTitle: 'Tu contacto por WhatsApp',
     prefsSaved: 'Número guardado',
     prefsNone: 'Todavía no guardaste un número.',
@@ -112,9 +112,9 @@ function Submit({ label, pendingLabel, disabled }: { label: string; pendingLabel
     <button
       type="submit"
       disabled={disabled || pending}
-      className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+      className="btn-gold inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-[0_14px_35px_-16px_rgba(214,175,98,.65)] disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <Inbox className="size-4" aria-hidden="true" />
+      <WalletCards className="size-4" aria-hidden="true" />
       {pending ? pendingLabel : label}
     </button>
   )
@@ -158,7 +158,7 @@ export function RequestAccessPanel({
   const isError = notice !== undefined && !['sent', 'whatsapp_saved', 'whatsapp_removed'].includes(notice)
 
   const confirmedSelection = access?.request_networks?.length
-    ? selectionFromPersistedRequest(access.request_networks, access.request_powers, selection.welcome && access.request_networks.length === 1)
+    ? selectionFromPersistedRequest(access.request_networks, access.request_powers, access.request_networks.length === 1)
     : null
   const messageInput = { lang, selection: confirmedSelection, email, requestId: contactPrefs?.latest_request_id, intent: 'activate' as const }
   const message = confirmedSelection ? buildContactMessage(messageInput) : ''
@@ -191,9 +191,32 @@ export function RequestAccessPanel({
         <h2 id="request-title" className="font-display text-base font-bold text-foreground">
           {c.sentTitle}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.sentText}</OfficialText></p>
-        <p className="mt-3 text-xs font-medium uppercase tracking-wider text-gold">{lang === 'es' ? 'Estado: pendiente de confirmación comercial' : 'Status: pending commercial confirmation'}</p>
-        <p className="mt-3 text-sm text-foreground">{access.request_networks.join(' · ')} · Power x1{access.request_powers.length ? ` + x${access.request_powers.join(' + x')}` : ''}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground"><OfficialText>{c.sentText}</OfficialText></p>
+        <div className="mt-6 rounded-2xl border border-gold/25 bg-[linear-gradient(145deg,rgba(214,175,98,.08),rgba(255,255,255,.015))] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-gold">{lang === 'es' ? 'COTIZACIÓN' : 'QUOTE'}</p>
+              <p className="mt-1 text-sm font-medium text-foreground">{access.request_networks.join(' · ')} · Power x1{access.request_powers.length ? ` + x${access.request_powers.join(' + x')}` : ''}</p>
+            </div>
+            <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-200">{lang === 'es' ? 'En revisión' : 'Under review'}</span>
+          </div>
+          <ol className="mt-5 grid gap-3 sm:grid-cols-5" aria-label={lang === 'es' ? 'Estado de la cotización' : 'Quote status'}>
+            {[
+              { label: lang === 'es' ? 'Solicitud creada' : 'Request created', done: true },
+              { label: lang === 'es' ? 'En revisión' : 'Under review', active: true },
+              { label: lang === 'es' ? 'Precio' : 'Price' },
+              { label: lang === 'es' ? 'Instrucciones' : 'Instructions' },
+              { label: lang === 'es' ? 'Compra' : 'Purchase' },
+            ].map((step, index) => (
+              <li key={step.label} className="flex items-center gap-2 sm:flex-col sm:items-start">
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border ${step.done ? 'border-gold bg-gold text-black' : step.active ? 'border-amber-300/50 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/[0.02] text-muted-foreground'}`}>
+                  {step.done ? <CircleCheck className="size-4" aria-hidden="true" /> : step.active ? <Clock3 className="size-3.5" aria-hidden="true" /> : <span className="text-[0.65rem]">{index + 1}</span>}
+                </span>
+                <span className={`text-xs ${step.done || step.active ? 'text-foreground' : 'text-muted-foreground'}`}>{step.label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         {confirmedSelection ? (
           <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-4 sm:p-5">
             <h3 className="font-display text-sm font-bold text-foreground">{c.continueTitle}</h3>
@@ -262,25 +285,59 @@ export function RequestAccessPanel({
           <p className="mt-1 text-xs text-muted-foreground">{c.rejectedHint}</p>
         </div>
       ) : null}
-      <h2 id="request-title" className="font-display text-base font-bold text-foreground">
-        {c.title}
-      </h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ready ? c.text : c.noSelection}</p>
+      <div className="flex items-start gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
+          <WalletCards className="size-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-gold">BULLION SECURE CHECKOUT</p>
+          <h2 id="request-title" className="font-display mt-1 text-xl font-bold text-foreground sm:text-2xl">{c.title}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{ready ? c.text : c.noSelection}</p>
+        </div>
+      </div>
 
       {ready && (
-        <div className="mt-5 rounded-xl border border-gold/25 bg-gold/[0.04] p-4">
-          <h3 className="mb-4 text-sm font-semibold text-foreground">{c.review}</h3>
-          <SelectionSummary selection={selection} />
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1.08fr_.92fr]">
+          <section className="rounded-2xl border border-gold/25 bg-[linear-gradient(145deg,rgba(214,175,98,.09),rgba(255,255,255,.018)_55%)] p-5" aria-labelledby="purchase-summary-title">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-gold">01 · {lang === 'es' ? 'COTIZACIÓN' : 'QUOTE'}</p>
+                <h3 id="purchase-summary-title" className="font-display mt-1 text-base font-bold text-foreground">{c.review}</h3>
+              </div>
+              <span className="rounded-full border border-gold/25 bg-gold/[0.08] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-gold">{lang === 'es' ? 'A COTIZAR' : 'TO QUOTE'}</span>
+            </div>
+            <SelectionSummary selection={selection} />
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-black/20 p-5" aria-labelledby="payment-method-title">
+            <p className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-gold">02 · {lang === 'es' ? 'PRÓXIMOS PASOS' : 'NEXT STEPS'}</p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full border border-gold/25 bg-gold/10 text-gold"><WalletCards className="size-5" aria-hidden="true" /></span>
+              <div>
+                <h3 id="payment-method-title" className="font-display text-base font-bold text-foreground">{lang === 'es' ? 'Confirmación de cotización' : 'Quote confirmation'}</h3>
+                <p className="text-xs text-muted-foreground">{lang === 'es' ? 'Antes de cualquier pago' : 'Before any payment'}</p>
+              </div>
+            </div>
+            <div className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">{lang === 'es' ? 'Importante' : 'Important'}</p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">{lang === 'es' ? 'No envíes fondos hasta recibir el precio final y las instrucciones aplicables a esta configuración.' : 'Do not send funds until you receive the final price and the instructions for this configuration.'}</p>
+            </div>
+            <ul className="mt-4 flex flex-col gap-2.5 text-xs leading-relaxed text-muted-foreground">
+              <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />{lang === 'es' ? 'BullionTeam confirma el precio cotizado' : 'BullionTeam confirms the quoted price'}</li>
+              <li className="flex gap-2"><Radio className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />{lang === 'es' ? 'Recibirás los próximos pasos por tu canal elegido' : 'You receive next steps through your selected channel'}</li>
+              <li className="flex gap-2"><LockKeyhole className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />{lang === 'es' ? 'Nunca solicitamos acceso a tu billetera' : 'We never request access to your wallet'}</li>
+            </ul>
+          </section>
         </div>
       )}
-      <form action={requestAccessAction} className="mt-4 space-y-4">
+      <form action={requestAccessAction} className="mt-5 flex flex-col gap-4">
         {networks.map((n) => (
           <input key={n} type="hidden" name="networks" value={n} />
         ))}
         {powers.map((p) => (
           <input key={p} type="hidden" name="powers" value={p} />
         ))}
-        {selection.welcome && !isMulti && networks.length === 1 ? <input type="hidden" name="welcome" value="on" /> : null}
+        {!isMulti && networks.length === 1 ? <input type="hidden" name="welcome" value="on" /> : null}
         <UtmFields />
         <fieldset className="rounded-xl border border-white/10 p-3">
           <legend className="px-1 text-xs font-medium text-muted-foreground">{c.preferredContact}</legend>
