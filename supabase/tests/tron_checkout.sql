@@ -113,7 +113,7 @@ BEGIN
   RAISE EXCEPTION 'Stale order status was not updated'; END IF;
  IF has_function_privilege('authenticated','public.checkout_expire_tron_orders()','EXECUTE') THEN
   RAISE EXCEPTION 'Expired-order cleanup RPC was exposed to customers'; END IF;
-END $;
+END $$;
 SELECT o.id next_order,o.receiver_id next_receiver
  FROM public.checkout_create_tron_order(
   current_setting('bullion.test_tron_user2')::uuid,
@@ -125,5 +125,5 @@ BEGIN
  IF current_setting('bullion.tron_next_receiver')::uuid =
     current_setting('bullion.tron_second_receiver')::uuid THEN
   RAISE EXCEPTION 'Reallocated a TRON address inside the 72-hour late-payment hold'; END IF;
-END $;
+END $$;
 ROLLBACK;
