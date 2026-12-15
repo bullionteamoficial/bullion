@@ -15,15 +15,15 @@ const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrai
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'BULLION — Professional mining software, licensed by Network',
+    default: 'BULLION — Mining simulator, licensed by Network',
     template: '%s | BULLION',
   },
   description:
-    'Professional digital mining software on six Networks. Start your first Network for $49 the first month, then $99/month with Power x1 included. Power x2 adds $99/month; x4, x8 and x12 on request.',
+    'Mining simulation software on six Networks. Displayed amounts are illustrative, not actual earnings or withdrawable funds. Monthly software access licenses.',
   openGraph: {
-    title: 'BULLION — Professional mining software, licensed by Network',
+    title: 'BULLION — Mining simulator, licensed by Network',
     description:
-      'Start from $49 the first month, then $99/month per Network, Power x1 included, optional Powers and a single Dashboard.',
+      'Interactive mining simulator with Network and Power settings. No actual mining earnings or withdrawable funds.',
     images: ['/images/bullion-mask.png'],
   },
   applicationName: 'BULLION',
