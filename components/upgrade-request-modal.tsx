@@ -10,6 +10,7 @@ import { NeonButton } from '@/components/neon-button'
 import { OfficialText } from '@/components/official-badge'
 import type { LockedItem } from '@/lib/dashboard-permissions'
 import { quoteUpgrade } from '@/lib/crypto/upgrade'
+import { NowPaymentsCheckout } from '@/components/nowpayments-checkout'
 
 interface UpgradeRequestModalProps {
   item: LockedItem | null
@@ -72,6 +73,7 @@ export function UpgradeRequestModal({
   const { lang } = useLanguage()
   const router = useRouter()
   const [order, setOrder] = useState<UpgradeOrder | null>(null)
+  const [providerOrderOpen,setProviderOrderOpen]=useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState<'amount' | 'address' | null>(null)
@@ -111,8 +113,10 @@ export function UpgradeRequestModal({
     router.refresh()
   }, [activated, router])
 
+  const refreshAfterProvider=useCallback(()=>router.refresh(),[router])
+
   async function createOrder() {
-    if (!item || !quote?.available || busy || !available) return
+    if (!item || !quote?.available || busy || !available || providerOrderOpen) return
     setBusy(true)
     setError('')
     try {
@@ -170,7 +174,7 @@ export function UpgradeRequestModal({
               {lang === 'es' ? 'Cerrar' : 'Close'}
             </NeonButton>
             {!order || expired ? (
-              <NeonButton tone="cyan" onClick={createOrder} disabled={!quote?.available || busy || !available}>
+              <NeonButton tone="cyan" onClick={createOrder} disabled={!quote?.available || busy || !available || providerOrderOpen}>
                 {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
                 {busy ? (lang === 'es' ? 'Generando…' : 'Creating…') : (lang === 'es' ? 'Generar orden' : 'Create order')}
               </NeonButton>
@@ -207,6 +211,10 @@ export function UpgradeRequestModal({
           <p className="mt-1 text-sm font-semibold text-gold">USDT · BEP20</p>
           <p className="mt-0.5 text-[10px] text-dim">BNB Smart Chain</p>
         </section>
+
+        {item && <NowPaymentsCheckout purchase={{upgrade:item}} purpose="upgrade" ready={Boolean(quote?.available)}
+          blockedByOther={Boolean(order && (['review','detected','confirmed','activating'].includes(order.status) || (order.status==='awaiting_payment'&&!expired)))}
+          onOpenChange={setProviderOrderOpen} onActivated={refreshAfterProvider} />}
 
         {!available ? (
           <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-3 text-xs leading-relaxed text-amber-200">
