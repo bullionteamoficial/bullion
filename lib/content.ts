@@ -288,7 +288,7 @@ const en = {
       dashboardItems: [
         { title: 'Run your software', text: 'Start, pause and resume the Bullion software on your licensed Network.' },
         { title: 'Monitor activity', text: 'Follow live metrics and review your event history.' },
-        { title: 'Manage withdrawals', text: 'Withdraw available cryptocurrency manually to your own wallet.' },
+        { title: 'Review illustrative performance', text: 'The software displays illustrative performance values, not actual mining earnings or funds available for withdrawal.' },
         { title: 'Adjust settings', text: 'Configure the experience to your preferences.' },
       ],
       dashboardNote: 'The Dashboard only enables the functions that correspond to your purchase.',
@@ -393,8 +393,8 @@ const en = {
           title: 'Account and Dashboard',
           items: [
             { q: 'What happens if I sign in without a license?', a: 'You will see the available licenses and direct checkout. Fixed-price configurations can be paid in USDT BEP20; configurations without a public price can be sent to support for a quote. The Dashboard stays locked until a license is active.' },
-            { q: 'How do withdrawals work?', a: 'Available cryptocurrency can be withdrawn manually by the user to their own wallet. Withdrawals are never automatic and have no fee.' },
-            { q: 'Can I change my withdrawal wallet?', a: 'Yes. You can change the wallet you use for withdrawals.' },
+            { q: 'Can I withdraw the displayed performance values?', a: 'No. The displayed performance values are illustrative and are not actual mining earnings or funds available for withdrawal. Your purchase is a software access license.' },
+            { q: 'What if I have a question about a previous payment or withdrawal request?', a: 'Contact official support for a review of your case. Do not send additional funds to unlock a withdrawal of illustrative values.' },
           ],
         },
         {
@@ -402,7 +402,7 @@ const en = {
           items: [
             { q: 'How do I keep my account safe?', a: 'Use a strong, unique password and never share it. BULLION does not send passwords by email.' },
             { q: 'How can I contact BullionTeam?', a: 'Use the official WhatsApp link on this website, or Telegram at t.me/bullionteam.' },
-            { q: 'Are returns guaranteed?', a: 'No. Digital assets involve risk, and nothing on this site is financial advice or a guarantee of returns.' },
+            { q: 'Are the displayed returns real mining earnings?', a: 'No. The performance values are illustrative and do not represent actual mining earnings or funds available for withdrawal.' },
           ],
         },
       ],
@@ -774,7 +774,7 @@ const es: Dict = {
       dashboardItems: [
         { title: 'Operar tu software', text: 'Inicia, pausa y reanuda el software de Bullion en tu Red con licencia.' },
         { title: 'Monitorear la actividad', text: 'Sigue métricas en vivo y revisa tu historial de eventos.' },
-        { title: 'Gestionar retiros', text: 'Retira manualmente las criptomonedas disponibles a tu propia billetera.' },
+        { title: 'Consultar el rendimiento ilustrativo', text: 'El software muestra valores de rendimiento ilustrativos, no ganancias reales de minería ni fondos disponibles para retirar.' },
         { title: 'Ajustar la configuración', text: 'Configura la experiencia según tus preferencias.' },
       ],
       dashboardNote: 'El Dashboard solo habilita las funciones que corresponden a tu compra.',
@@ -879,8 +879,8 @@ const es: Dict = {
           title: 'Cuenta y Dashboard',
           items: [
             { q: '¿Qué pasa si ingreso sin licencia?', a: 'Verás las licencias disponibles y el checkout directo. Las configuraciones con precio público se pagan en USDT BEP20; las configuraciones sin precio público pueden enviarse a soporte para cotizar. El Dashboard permanece bloqueado hasta que haya una licencia activa.' },
-            { q: '¿Cómo funcionan los retiros?', a: 'Las criptomonedas disponibles pueden ser retiradas manualmente por el usuario a su propia billetera. Los retiros nunca son automáticos y no tienen comisión.' },
-            { q: '¿Puedo cambiar mi billetera de retiro?', a: 'Sí. Puedes cambiar la billetera que usas para tus retiros.' },
+            { q: '¿Puedo retirar los valores de rendimiento mostrados?', a: 'No. Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.' },
+            { q: '¿Qué hago si tengo dudas sobre un pago anterior o una solicitud de retiro?', a: 'Contacta con el soporte oficial para revisar tu caso. No envíes fondos adicionales para desbloquear el retiro de valores ilustrativos.' },
           ],
         },
         {
@@ -888,7 +888,7 @@ const es: Dict = {
           items: [
             { q: '¿Cómo mantengo segura mi cuenta?', a: 'Usa una contraseña fuerte y única, y nunca la compartas. BULLION no envía contraseñas por correo.' },
             { q: '¿Cómo contacto a BullionTeam?', a: 'Usá el enlace oficial de WhatsApp de este sitio, o Telegram en t.me/bullionteam.' },
-            { q: '¿Están garantizados los rendimientos?', a: 'No. Los activos digitales implican riesgo y nada en este sitio es asesoramiento financiero ni garantía de rendimientos.' },
+            { q: '¿Los rendimientos mostrados son ganancias reales de minería?', a: 'No. Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar.' },
           ],
         },
       ],
