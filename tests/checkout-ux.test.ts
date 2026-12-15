@@ -107,3 +107,15 @@ test('hero retains BULLION mask and links to dashboard demo without dropping cry
   assert.match(hero, /href="\/how-it-works#dashboard-demo"/)
   assert.match(read('components/crypto-checkout-panel.tsx'), /isTron\?'TRC20':'BEP20'/)
 })
+
+
+test('checkout describes illustrative performance and license access before any payment controls', () => {
+  const panel = read('components/crypto-checkout-panel.tsx')
+  const notice = panel.indexOf('id="checkout-license-disclosure"')
+  const create = panel.indexOf('onClick={createOrder}')
+  const wallet = panel.indexOf('{order.address}')
+  assert.ok(notice >= 0 && create > notice && wallet > notice)
+  assert.ok(panel.includes('Rendimiento estimado según tu potencia'))
+  assert.ok(panel.includes('Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.'))
+  assert.ok(panel.includes('Performance values are illustrative and do not represent actual mining earnings or funds available for withdrawal. Your purchase is a software access license.'))
+})
