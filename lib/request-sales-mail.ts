@@ -55,7 +55,7 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     ? 'Tu configuración requiere una cotización personalizada. Respondé a este correo si querés recibir el importe y los pasos correspondientes antes de pagar.'
     : 'Primer mes: USD ' + req.initial_price_usd +
       (req.renewal_price_usd != null ? '\nRenovación mensual: USD ' + req.renewal_price_usd : '') +
-      '\nPodés ingresar a tu Dashboard, crear la orden y pagar el importe exacto en USDT por BEP20.'
+      '\nPodés ingresar a tu Dashboard, crear la orden y pagar el importe exacto con NOWPayments.'
   const subject = stage === '24h' ? 'BULLION | ¿Seguimos con tu licencia?' :
     stage === '72h' ? 'BULLION | Tu solicitud sigue pendiente' :
     'BULLION | Continuemos con tu solicitud de licencia'
@@ -79,7 +79,7 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     title,
     intro: requiresQuote
       ? 'Recibimos tu solicitud para una configuración a cotizar. Nuestro equipo puede confirmar el importe y los pasos correspondientes.'
-      : 'Tu configuración tiene precio público y podés comprarla directamente desde tu Dashboard con USDT BEP20.',
+      : 'Tu configuración tiene precio público y podés comprarla directamente desde tu Dashboard con NOWPayments.',
     details: [
       { label: 'Redes', value: networks },
       { label: 'Potencias', value: powers },
@@ -90,7 +90,7 @@ export async function sendRequestSalesEmail(requestId: string, stage: RequestEma
     ],
     note: requiresQuote
       ? 'Respondé a este correo si querés recibir la cotización. No envíes fondos antes de recibir las instrucciones correspondientes.'
-      : 'Ingresá a tu Dashboard, creá la orden y pagá el importe exacto en USDT por BEP20. No necesitás aprobación manual.',
+      : 'Ingresá a tu Dashboard, creá la orden y pagá el importe exacto con NOWPayments. No necesitás aprobación manual.',
     actionLabel: requiresQuote ? 'Consultar mi cotización' : 'Comprar desde mi panel',
     unsubscribeUrl,
     footerNote: 'Las licencias disponibles se activan automáticamente después de verificar válidamente el pago en la blockchain.',

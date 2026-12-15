@@ -2,8 +2,7 @@
 import { redirect } from 'next/navigation'
 import { DashboardAuthShell } from '@/components/dashboard-auth-shell'
 import { LicenseRequired } from '@/components/license-required'
-import { checkoutEnabled } from '@/lib/crypto/server'
-import { tronCheckoutEnabled } from '@/lib/crypto/tron-server'
+import { nowpaymentsAvailable, welcomeEligible } from '@/lib/crypto/nowpayments-order-server'
 import { createClient } from '@/lib/supabase/server'
 import { getMyContactPrefs } from '@/lib/supabase/contact-prefs'
 import { getMyAccess, getMyDemoRecordingMode } from '@/lib/supabase/my-access'
@@ -22,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
 
   if (access?.access_state !== 'active') {
     const contactPrefs = await getMyContactPrefs()
-    return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} contactPrefs={contactPrefs} cryptoCheckoutEnabled={checkoutEnabled()} tronAvailable={tronCheckoutEnabled()} />
+    return <LicenseRequired email={authenticatedUser.email} access={access} notice={request} contactPrefs={contactPrefs} cryptoCheckoutEnabled={nowpaymentsAvailable()} welcomeAllowed={await welcomeEligible(authenticatedUser.id).catch(() => null)} />
   }
 
   const recordingMode = await getMyDemoRecordingMode()
@@ -46,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         show_terminal: access.show_terminal,
       }}
       requestNotice={request}
-      cryptoCheckoutEnabled={checkoutEnabled()}
+      cryptoCheckoutEnabled={nowpaymentsAvailable()}
     />
   )
 }

@@ -31,12 +31,12 @@ test('upgrade pricing adds exactly one server-priced entitlement', () => {
   assert.equal(quoteUpgrade(['BTC'], [], { kind: 'power', id: 4 }).available, false)
 })
 
-test('BEP20 checkout derives upgrades from authenticated access instead of browser totals', () => {
-  const route = read('app/api/checkout/route.ts')
+test('NOWPayments checkout derives upgrades from authenticated access instead of browser totals', () => {
+  const route = read('app/api/checkout/nowpayments/route.ts')
   assert.match(route, /get_my_access/)
   assert.match(route, /quoteUpgrade/)
   assert.match(route, /upgrade_not_available/)
-  assert.match(route, /p_pricing_version:\s*pricingVersion/)
+  assert.match(read('lib/crypto/nowpayments-order-server.ts'), /p_pricing_version:quote.pricingVersion/)
 
   const tronRoute = read('app/api/checkout/tron/route.ts')
   assert.doesNotMatch(tronRoute, /quoteUpgrade|upgrade_not_available|purpose=upgrade/)
@@ -65,8 +65,8 @@ test('withdrawal entry points stay clickable and the modal owns target gating', 
   assert.doesNotMatch(latest, /disabled=\{!withdrawalsEnabled\}/)
 })
 
-test('dashboard upgrades expose USDT BEP20 as the only payment method', () => {
+test('dashboard upgrades expose NOWPayments as the only payment method', () => {
   const modal = read('components/upgrade-request-modal.tsx')
-  assert.match(modal, /USDT · BEP20/)
+  assert.match(modal, /<NowPaymentsCheckout/)
   assert.doesNotMatch(modal, /TRC20|tronAvailable|checkout\/tron/)
 })

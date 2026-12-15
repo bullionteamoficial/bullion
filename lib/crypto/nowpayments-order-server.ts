@@ -106,3 +106,34 @@ export async function reconcileProviderOrder(admin:Admin,order:ProviderOrder,fro
   }
   return (await getProviderOrder(admin,order.id))??order
 }
+
+// The dashboard and POST use the same eligibility rule. Never silently charge
+// a higher price if a discount was consumed in another tab or payment system.
+export async function welcomeEligible(userId:string):Promise<boolean> {
+  const admin = getOutreachAdminClient()
+  if (!admin) throw Error('checkout_not_ready')
+  const results = await Promise.all([
+    admin.from('crypto_checkout_orders').select('id').eq('user_id',userId).eq('status','activated').like('pricing_version','%-welcome').limit(1),
+    admin.from('crypto_tron_orders').select('id').eq('user_id',userId).eq('status','activated').like('pricing_version','%-welcome').limit(1),
+    admin.from('nowpayments_checkout_orders').select('id').eq('user_id',userId).eq('state','activated').like('pricing_version','%-welcome').limit(1),
+  ])
+  if (results.some(r => r.error || !r.data)) throw Error('checkout_not_ready')
+  return results.every(r => r.data?.length === 0)
+}
+
+// Match the reservation RPC's overlap rules. Only a waiting time or review
+// state leaves the server, never a legacy payment address or reference amount.
+export async function previousPayment(admin:Admin, userId:string) {
+  const now = new Date().toISOString()
+  const [bsc,tron] = await Promise.all([
+    admin.from('crypto_checkout_orders').select('status,expires_at').eq('user_id',userId)
+      .or('status.in.(detected,confirmed,activating,review),and(status.eq.awaiting_payment,expires_at.gt.'+now+')'),
+    admin.from('crypto_tron_orders').select('status,expires_at').eq('user_id',userId)
+      .or('status.eq.review,and(status.eq.awaiting_payment,expires_at.gt.'+now+')'),
+  ])
+  if (bsc.error || tron.error) throw Error('previous_payment_unavailable')
+  const pending = [...(bsc.data ?? []), ...(tron.data ?? [])]
+  if (!pending.length) return null
+  if (pending.some(o => o.status !== 'awaiting_payment')) return { until: null }
+  return { until: pending.map(o => String(o.expires_at)).sort().pop() ?? null }
+}

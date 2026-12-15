@@ -17,16 +17,16 @@ test('hero and final CTA are concise in both languages', () => {
 test('fixed-price choices go through sign-up to checkout without replacing server checks', () => {
   const configurator = read('components/configurator.tsx')
   const dashboard = read('app/dashboard/page.tsx')
-  const checkout = read('app/api/checkout/route.ts')
+  const checkout = read('app/api/checkout/nowpayments/route.ts')
   assert.match(configurator, /const needsAdvisor = price\.pending/)
   assert.match(configurator, /const readyToPay = hasNetwork && !needsAdvisor/)
   assert.match(configurator, /readyToPay \? \(/)
   assert.match(configurator, /href="\/register" event="cta_buy_license"/)
   assert.match(configurator, /Continuar al pago/)
-  assert.match(dashboard, /cryptoCheckoutEnabled=\{checkoutEnabled\(\)\}/)
-  assert.match(checkout, /if \(!checkoutEnabled\(\)\) return disabled\(\)/)
-  assert.match(checkout, /const welcome = networks\.length === 1/)
-  assert.match(checkout, /quote\.pricePending/)
+  assert.match(dashboard, /cryptoCheckoutEnabled=\{nowpaymentsAvailable\(\)\}/)
+  assert.ok(checkout.includes('if(!nowpaymentsAvailable())'))
+  assert.match(checkout, /if\(networks\.length===1\)/)
+  assert.match(checkout, /q\.pricePending/)
 })
 
 test('summary displays first month, monthly renewal and payment method', () => {
@@ -34,7 +34,7 @@ test('summary displays first month, monthly renewal and payment method', () => {
   const configurator = read('components/configurator.tsx')
   assert.match(summary, /Precio base · primer mes/)
   assert.match(summary, /Renovación mensual/)
-  assert.match(configurator, /USDT · BEP20/)
+  assert.match(configurator, /NOWPayments/)
   assert.match(configurator, /Ayuda por WhatsApp/)
 })
 
@@ -47,24 +47,24 @@ test('support is secondary and Welcome checkout is self-service for eligible fir
 })
 
 test('automatic Welcome reaches server-priced checkout without approval', () => {
-  const checkout = read('app/api/checkout/route.ts')
+  const checkout = read('app/api/checkout/nowpayments/route.ts')
   const panel = read('components/crypto-checkout-panel.tsx')
   assert.match(checkout, /welcome_already_used/)
-  assert.match(checkout, /commercialSnapshot\(networks as string\[\],powers as number\[\],welcome\)/)
-  assert.match(checkout, /quote\.pricingVersion \+ \(welcome \? '-welcome' : ''\)/)
-  assert.match(panel, /welcome:q\.welcomeApplied/)
+  assert.match(checkout, /commercialSnapshot\(networks,powers,welcome\)/)
+  assert.match(checkout, /q\.pricingVersion\+\(welcome\?'-welcome':''\)/)
+  assert.match(panel, /quoteSelection\(selection, welcomeAllowed === true\)/)
   assert.match(panel, /!q\.pending/)
 })
 
-test('public commercial copy describes direct BEP20 checkout and keeps quoted configurations separate', () => {
+test('public commercial copy describes NOWPayments checkout and keeps quoted configurations separate', () => {
   const copy = read('lib/content.ts')
   const welcome = read('components/license-welcome.tsx')
   const accountEmail = read('lib/account-welcome.ts')
   const salesEmail = read('lib/request-sales-mail.ts')
   const audited = [copy, welcome, accountEmail, salesEmail].join('\n')
 
-  assert.match(copy, /Direct checkout uses USDT on BNB Smart Chain \(BEP20\)/)
-  assert.match(copy, /El checkout directo usa USDT por BNB Smart Chain \(BEP20\)/)
+  assert.match(copy, /NOWPayments accepts BTC, ETH and USDT/)
+  assert.match(copy, /NOWPayments acepta BTC, ETH y USDT/)
   assert.match(copy, /Configurations without a public price remain available by quote/)
   assert.match(copy, /Las configuraciones sin precio público siguen disponibles a cotizar/)
   assert.match(accountEmail, /se activará automáticamente después de verificar válidamente el pago/)
@@ -94,10 +94,10 @@ test('how-it-works page embeds the actual interactive dashboard preview', () => 
 test('automatic introductory price is applied by selection, never a checkbox', () => {
   const selection = read('lib/selection.ts')
   const offer = read('components/welcome-offer.tsx')
-  const checkout = read('app/api/checkout/route.ts')
+  const checkout = read('app/api/checkout/nowpayments/route.ts')
   assert.match(selection, /welcome: !multi && selection\.networks\.length === 1/)
   assert.doesNotMatch(offer, /type="checkbox"/)
-  assert.match(checkout, /const welcome = networks\.length === 1/)
+  assert.match(checkout, /if\(networks\.length===1\)/)
   assert.match(checkout, /welcome_already_used/)
 })
 
@@ -105,5 +105,5 @@ test('hero retains BULLION mask and links to dashboard demo without dropping cry
   const hero = read('components/hero.tsx')
   assert.match(hero, /bullion-mask-transparent\.png/)
   assert.match(hero, /href="\/how-it-works#dashboard-demo"/)
-  assert.match(read('components/crypto-checkout-panel.tsx'), /isTron\?'TRC20':'BEP20'/)
+  assert.match(read('components/crypto-checkout-panel.tsx'), /<NowPaymentsCheckout/)
 })

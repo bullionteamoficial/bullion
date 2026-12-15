@@ -5,7 +5,7 @@ import {PAYMENT_METHODS,isPaymentMethodImplemented,listPlannedMethods} from '../
 
 const read=(path:string)=>readFileSync(path,'utf8')
 
-test('legacy USDT BEP20 remains the only implemented method',()=>{
+test('historical direct payment catalog preserves the legacy verifier',()=>{
   assert.equal(PAYMENT_METHODS['usdt-bep20'].implementation,'legacy-bep20')
   assert.equal(isPaymentMethodImplemented('usdt-bep20'),true)
   for(const m of listPlannedMethods()){
@@ -25,18 +25,19 @@ test('planned methods keep distinct, verified token/network configurations',()=>
   assert.equal(PAYMENT_METHODS['btc-bitcoin'].addressType,'bitcoin')
 })
 
-test('legacy checkout has no route to non-BEP20 method while verification is unimplemented',()=>{
+test('direct checkout is retired regardless of legacy chain settings',()=>{
   const server=read('lib/crypto/server.ts')
   const checkout=read('app/api/checkout/route.ts')
   assert.match(server,/PAYMENT_CHAIN_ID = 56/)
-  assert.match(checkout,/checkout_create_bep20_order/)
+  assert.doesNotMatch(checkout,/checkout_create_bep20_order/)
   assert.doesNotMatch(checkout,/crypto_payment_methods_v2/)
 })
 
-test('guide shows beginner video before optionally expanded detailed instructions',()=>{
+test('guide separates payment networks from licenses and never reuses old addresses',()=>{
   const guide=read('components/crypto-payment-guide.tsx')
-  assert.match(guide,/youtube-nocookie\.com\/embed\/aFUTHk4621c/)
-  assert.match(guide,/Pagá tu licencia con USDT en 3 pasos/)
-  assert.match(guide,/Need more detail\? Open the complete guide/)
-  assert.ok(guide.indexOf('VIDEO PARA PRINCIPIANTES') < guide.indexOf('<ol className="mt-9 space-y-4">'))
+  assert.match(guide,/Cómo pagar con NOWPayments/)
+  assert.match(guide,/se eligen por separado/)
+  assert.match(guide,/No reutilices direcciones/)
+  assert.match(guide,/Never reuse an address/)
+  assert.match(guide,/www.youtube.com\/watch/)
 })

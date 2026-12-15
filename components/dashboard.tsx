@@ -561,7 +561,7 @@ export function Dashboard({
       <UpgradeRequestModal
         item={lockedItem}
         owned={ownedUpgradeEntitlements}
-        bep20Available={cryptoCheckoutEnabled}
+        checkoutAvailable={cryptoCheckoutEnabled}
         onClose={() => setLockedItem(null)}
       />
 

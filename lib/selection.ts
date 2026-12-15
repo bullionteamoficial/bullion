@@ -118,14 +118,14 @@ export function hasSelection(selection: Selection) {
   return selection.networks.length > 0 || selection.powers.length > 0
 }
 
-export function quoteSelection(selection: Selection): Quote {
+export function quoteSelection(selection: Selection, welcomeAllowed = true): Quote {
   const multi = selection.networks.includes('MULTI')
   const networkCount = multi ? 0 : selection.networks.length
   return quote({
     networkCount,
     multi,
     powers: selection.powers,
-    welcome: !multi && selection.networks.length === 1,
+    welcome: !multi && selection.networks.length === 1 && welcomeAllowed,
   })
 }
 

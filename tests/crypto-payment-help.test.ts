@@ -4,9 +4,9 @@ import { test } from 'node:test'
 
 const read=(path:string)=>readFileSync(path,'utf8')
 
-test('USDT BEP20 guidance appears early and at conversion checkpoints',()=>{
+test('NOWPayments guidance appears early and at conversion checkpoints',()=>{
  const help=read('components/crypto-payment-help.tsx')
- assert.match(help,/Tu licencia se paga con USDT · BEP20/)
+ assert.match(help,/Necesitás ayuda con NOWPayments/)
  assert.match(help,/WhatsApp/)
  assert.match(help,/Telegram/)
  assert.match(help,/\/guia-pago-cripto/)
@@ -15,7 +15,7 @@ test('USDT BEP20 guidance appears early and at conversion checkpoints',()=>{
  }
 })
 
-test('public bilingual seven-step guide covers exact payment amount and safety',()=>{
+test('public bilingual checkout guide covers exact payment amount and safety',()=>{
  const guide=read('components/crypto-payment-guide.tsx')
  const route=read('app/(site)/guia-pago-cripto/page.tsx')
  assert.match(route,/<CryptoPaymentGuide/)
@@ -24,21 +24,23 @@ test('public bilingual seven-step guide covers exact payment amount and safety',
  assert.match(guide,/TRC20/)
  assert.match(guide,/frase semilla/)
  assert.match(guide,/amount/)
- assert.match(guide,/WhatsApp/)
- assert.match(guide,/Telegram/)
+ assert.ok(guide.includes('<CryptoPaymentHelp location="crypto-guide-end"'))
+ const support=read('components/crypto-payment-help.tsx')
+ assert.ok(support.includes('href={buildWhatsAppLink(message)}'))
+ assert.ok(support.includes('href={TELEGRAM_URL}'))
 })
 
-test('checkout network contract and server payment validation remain unchanged',()=>{
+test('the retired checkout cannot allocate a direct order and its monitor remains available',()=>{
  const checkout=read('app/api/checkout/route.ts')
  const server=read('lib/crypto/server.ts')
- assert.match(checkout,/assertPaymentRpcReady/)
- assert.match(checkout,/checkout_create_bep20_order/)
+ assert.match(checkout,/status: 410/)
+ assert.doesNotMatch(checkout,/checkout_create_bep20_order/)
  assert.match(server,/BULLION_CRYPTO_CHECKOUT_ENABLED/)
 })
 
 test('complete beginner guide explains exchange checkout, self-custody wallet, fees and exact payment terms',()=>{
  const guide=read('components/crypto-payment-guide.tsx')
- for (const phrase of ['Nunca compraste criptomonedas','Opción A · Comprar y enviar desde un exchange','Opción B · Ya tenés USDT en tu billetera','Cómo leer tu orden de BULLION','Comisión de retiro','monto neto','BNB Smart Chain']) {
+ for (const phrase of ['Nunca compraste criptomonedas','Desde un exchange','Desde tu billetera','Copiá los datos de la orden','comisión de retiro','monto neto','BNB Smart Chain']) {
   assert.ok(guide.includes(phrase), 'Missing beginner topic: ' + phrase)
  }
 })
