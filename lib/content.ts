@@ -394,7 +394,7 @@ const en = {
           items: [
             { q: 'What happens if I sign in without a license?', a: 'You will see the available licenses and direct checkout. Fixed-price configurations can be paid in USDT BEP20; configurations without a public price can be sent to support for a quote. The Dashboard stays locked until a license is active.' },
             { q: 'Can I withdraw the displayed performance values?', a: 'No. The displayed performance values are illustrative and are not actual mining earnings or funds available for withdrawal. Your purchase is a software access license.' },
-            { q: 'What if I have a question about a previous payment or withdrawal request?', a: 'Contact official support for a review of your case. Do not send additional funds to unlock a withdrawal of illustrative values.' },
+            { q: 'What if I have a question about a previous payment or withdrawal request?', a: 'Contact official support to request a review or refund of a previous purchase. Do not send additional funds to unlock a withdrawal of illustrative values.' },
           ],
         },
         {
@@ -880,7 +880,7 @@ const es: Dict = {
           items: [
             { q: '¿Qué pasa si ingreso sin licencia?', a: 'Verás las licencias disponibles y el checkout directo. Las configuraciones con precio público se pagan en USDT BEP20; las configuraciones sin precio público pueden enviarse a soporte para cotizar. El Dashboard permanece bloqueado hasta que haya una licencia activa.' },
             { q: '¿Puedo retirar los valores de rendimiento mostrados?', a: 'No. Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.' },
-            { q: '¿Qué hago si tengo dudas sobre un pago anterior o una solicitud de retiro?', a: 'Contacta con el soporte oficial para revisar tu caso. No envíes fondos adicionales para desbloquear el retiro de valores ilustrativos.' },
+            { q: '¿Qué hago si tengo dudas sobre un pago anterior o una solicitud de retiro?', a: 'Contacta con el soporte oficial para solicitar una revisión o reembolso de una compra anterior. No envíes fondos adicionales para desbloquear el retiro de valores ilustrativos.' },
           ],
         },
         {
