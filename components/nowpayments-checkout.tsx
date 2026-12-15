@@ -64,7 +64,7 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
         if(data.order?.status==='activated'&&data.order.id!==prev?.id)return null
         return data.order
       })
-      if(data.previous||isOpen(data.order))setError('')
+      if(data.previous||isOpen(data.order)||data.order?.status==='activated')setError('')
       setState('ok')
       setClock(Date.now())
     }catch{
@@ -127,9 +127,9 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
   return <section className="min-w-0 space-y-4 text-sm" aria-label="NOWPayments">
     <div className="flex items-center justify-between gap-3">
       <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-gold"><Wallet className="size-5" aria-hidden="true"/>NOWPayments</h3>
-      {(bound||ready)&&<strong className="text-xl tabular-nums">USD {bound&&order?order.price:price}</strong>}
+      {!previous&&(bound||ready)&&<strong className="text-xl tabular-nums">USD {bound&&order?order.price:price}</strong>}
     </div>
-    {(bound||ready)&&<div className="border-b border-white/10 pb-3">
+    {!previous&&(bound||ready)&&<div className="border-b border-white/10 pb-3">
       <p className="break-words font-medium">{description}</p>
       <p className="mt-1 text-xs opacity-80">{es?'Renovación mensual opcional':'Optional monthly renewal'} · USD {bound&&order?order.renewal:renewal}</p>
     </div>}
@@ -162,12 +162,12 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
           {busy&&<Loader2 className="size-4 animate-spin" aria-hidden="true"/>}{es?'Generar orden de pago':'Create payment order'}
         </button>
       </>}
-      {order&&<div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-3">
-        <p className="font-semibold text-foreground">{order.providerStatus==='refunded'||order.status==='refunded'?(es?'Reembolso registrado. Contactá a soporte.':'Refund recorded. Contact support.'):
+      {order&&!previous&&<div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-3">
+        <p role="status" className="font-semibold text-foreground">{order.providerStatus==='refunded'||order.status==='refunded'?(es?'Reembolso registrado. Contactá a soporte.':'Refund recorded. Contact support.'):
           order.status==='activated'?(es?'Pago confirmado y licencia activa':'Payment confirmed and license active'):
           order.status==='expired'?(es?'Orden vencida. No envíes fondos.':'Order expired. Do not send funds.'):
           order.status==='review'||order.status==='creating'||order.providerStatus==='partially_paid'?(es?'Orden en revisión. No envíes otro pago.':'Order requires review. Do not send another payment.'):
-          payable?(es?'Orden lista para pagar':'Ready for payment'):
+          payable&&state==='ok'?(es?'Orden lista para pagar':'Ready for payment'):
           (es?'Esperando confirmación de NOWPayments':'Waiting for NOWPayments confirmation')}</p>
         <p className="text-sm font-semibold text-gold">{label}</p>
         {payable&&state==='ok'&&<>

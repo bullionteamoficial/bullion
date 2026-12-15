@@ -24,8 +24,10 @@ test('public bilingual checkout guide covers exact payment amount and safety',()
  assert.match(guide,/TRC20/)
  assert.match(guide,/frase semilla/)
  assert.match(guide,/amount/)
- assert.match(guide,/WhatsApp/)
- assert.match(guide,/Telegram/)
+ assert.ok(guide.includes('<CryptoPaymentHelp location="crypto-guide-end"'))
+ const support=read('components/crypto-payment-help.tsx')
+ assert.ok(support.includes('href={buildWhatsAppLink(message)}'))
+ assert.ok(support.includes('href={TELEGRAM_URL}'))
 })
 
 test('the retired checkout cannot allocate a direct order and its monitor remains available',()=>{
