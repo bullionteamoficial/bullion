@@ -58,9 +58,9 @@ const en = {
     title: 'Everything you need, in one platform.',
     subtitle: 'Software, networks and support, organized around a simple monthly license.',
     items: [
-      { title: 'Compatible networks', text: 'Run the Bullion software on Bitcoin, Ethereum, Solana, Litecoin, Dogecoin or Monero.' },
+      { title: 'Simulated networks', text: 'Explore simulations representing Bitcoin, Ethereum, Solana, Litecoin, Dogecoin or Monero.' },
       { title: 'License-based setup', text: 'Each Network has its own monthly license, with Power x1 included.' },
-      { title: 'Additional Powers', text: 'Add x2, x4, x8 or x12 when you want more operating capability.' },
+      { title: 'Additional Powers', text: 'Choose additional simulation levels x2, x4, x8 or x12.' },
       { title: 'Centralized Dashboard', text: 'Access and operate the software enabled for your license from one place.' },
       { title: 'Account management', text: 'Create your account for free and manage your access with your email.' },
       { title: 'Direct support', text: 'Talk to BullionTeam on WhatsApp or Telegram about plans, Powers and your account.' },
@@ -69,7 +69,7 @@ const en = {
   networks: {
     eyebrow: 'Networks & Powers',
     title: 'Pick your Network. Then add Power.',
-    subtitle: 'A Network is where your software runs. A Power is how much operating capability it has.',
+    subtitle: 'A Network represents a blockchain in the simulator. A Power changes simulated activity, not real mining capacity.',
     networksLabel: 'Networks',
     perMonth: '/month',
     includes: 'Power x1 included',
@@ -98,7 +98,7 @@ const en = {
     powerLess: 'Hide explanation',
     powerExplain: [
       'x1 is the default Power level included with every license.',
-      'x12 represents twelve times the default x1 level in terms of software operating capability.',
+      'x12 is a simulation setting, not twelve times the real mining power or earnings.',
       'Powers last one month, can be combined, and never replace the included x1.',
     ],
     fullPlans: 'See full plans & Powers',
@@ -122,7 +122,7 @@ const en = {
     subtitle: 'The essentials about licenses, access, support and risk.',
     items: [
       { title: 'Monthly licenses', text: 'Each license lasts one month and renews monthly. You can cancel whenever you want.' },
-      { title: 'What a plan includes', text: 'A Network license includes the Bullion software for that Network, with Power x1. Powers are separate.' },
+      { title: 'What a plan includes', text: 'A Network license includes access to the simulator for that Network, with Power x1. Powers are separate.' },
       { title: 'Access activation', text: 'Registering is free and does not activate a license. Eligible access is enabled automatically after a valid payment is verified.' },
       { title: 'Support', text: 'WhatsApp and Telegram are optional support channels for plans, quotes, payments and account questions.' },
       { title: 'Account security', text: 'Sign-up uses email confirmation. Never share your password with anyone, including anyone claiming to be BullionTeam.' },
@@ -176,7 +176,7 @@ const en = {
     powerLess: 'Hide explanation',
     powerExplain: [
       'x1 is the default Power level included with every license.',
-      'x12 represents twelve times the default x1 level in terms of software operating capability.',
+      'x12 is a simulation setting, not twelve times the real mining power or earnings.',
       'Powers last one month, can be combined, and never replace the included x1.',
     ],
     summaryTitle: 'Your selection',
@@ -275,7 +275,7 @@ const en = {
       compareSubtitle: 'Two separate choices that work together.',
       network: {
         label: 'Network',
-        headline: 'Where your software runs',
+        headline: 'Which blockchain is represented',
         text: 'The digital network represented in the Bullion software. Each Network has its own monthly access license.',
       },
       power: {
@@ -286,7 +286,7 @@ const en = {
       dashboardTitle: 'What you can do from your Dashboard',
       dashboardSubtitle: 'Available once your license is active.',
       dashboardItems: [
-        { title: 'Run your software', text: 'Start, pause and resume the Bullion software on your licensed Network.' },
+        { title: 'Run the simulation', text: 'Start, pause and resume the simulation for your licensed Network.' },
         { title: 'Monitor activity', text: 'Follow illustrative metrics and review your event history.' },
         { title: 'Review illustrative performance', text: 'The software displays illustrative performance values, not actual mining earnings or funds available for withdrawal.' },
         { title: 'Adjust settings', text: 'Configure the experience to your preferences.' },
@@ -301,7 +301,7 @@ const en = {
       networksText: 'Each license lasts one month, renews monthly and can be cancelled whenever you want.',
       includesTitle: 'Every Network license includes',
       includes: [
-        'Access to the Bullion software for your Network',
+        'Access to the Bullion simulator for your Network',
         'Default Power x1',
         'Dashboard access once the license is active',
         'Direct support from BullionTeam',
@@ -310,13 +310,13 @@ const en = {
       multiText: 'Access to all six supported Networks under a single monthly license.',
       multiFeatures: ['BTC, ETH, SOL, LTC, DOGE and XMR', 'Power x1 included on every Network', 'Combine with additional Powers'],
       powersTitle: 'Powers',
-      powersText: 'Increase the operating capability of your software. Powers are additional to your Network license, last one month and can be combined. If you add x4, the included x1 stays with you.',
+      powersText: 'Choose other simulated activity levels. Powers are additional to your Network license, last one month and can be combined. If you add x4, the included x1 stays with you.',
       powerCards: {
-        x1: 'The default operating capability. Included with every license.',
-        x2: 'Twice the default x1 operating capability.',
-        x4: 'Four times the default x1 operating capability.',
-        x8: 'Eight times the default x1 operating capability.',
-        x12: 'Twelve times the default x1 operating capability. The highest level.',
+        x1: 'The default simulation level. Included with every license.',
+        x2: 'The x2 simulation level.',
+        x4: 'The x4 simulation level.',
+        x8: 'The x8 simulation level.',
+        x12: 'The x12 simulation level. The highest available setting.',
       },
       powersPricing: 'Power x2 adds $99/month on one Network. Powers x4, x8 and x12, and x2 on other combinations, are priced on request.',
       highest: 'Highest level',
@@ -356,8 +356,8 @@ const en = {
           title: 'General',
           items: [
             { q: 'What is BULLION?', a: 'BULLION is a mining simulation software license. HITS and displayed amounts are illustrative, not actual mining earnings or withdrawable funds.' },
-            { q: 'What is a Network?', a: 'A Network is the digital network where the Bullion software operates: BTC, ETH, SOL, LTC, DOGE or XMR.' },
-            { q: 'What is the difference between a Network and a Power?', a: 'A Network is where the software runs. A Power is the software’s operating capability (x1, x2, x4, x8, x12).' },
+            { q: 'What is a Network?', a: 'A Network is a blockchain represented in the Bullion simulator: BTC, ETH, SOL, LTC, DOGE or XMR.' },
+            { q: 'What is the difference between a Network and a Power?', a: 'A Network represents a blockchain. A Power is a simulated activity setting (x1, x2, x4, x8, x12).' },
           ],
         },
         {
@@ -366,7 +366,7 @@ const en = {
             { q: 'How much does a Network cost?', a: 'Each individual Network costs $99/month, with Power x1 included.' },
             { q: 'What is the Welcome offer?', a: 'Eligible new customers pay $49 for the first month of one Network instead of $99. It applies to one Network per customer, once only, and cannot be combined with Multi-Chain. Checkout applies it automatically when the account and selection qualify.' },
       { q: 'What do I pay after the first month?', a: 'The license is monthly and renews at the current price: $99/month per Network (or $495/month for Multi-Chain). $49 is only the first month of the Welcome offer. Power x2 adds $99/month on a single Network; Powers x4, x8 and x12 are priced on request.' },
-            { q: 'What does a license include?', a: 'A Network license gives you access to the Bullion software for the Network you chose, with the default x1 Power included. It lasts 1 month and renews monthly.' },
+            { q: 'What does a license include?', a: 'A Network license gives you access to the Bullion simulator for the Network you chose, with the default x1 Power included. It lasts 1 month and renews monthly.' },
             { q: 'Can I cancel my license?', a: 'Yes. You can cancel your license whenever you want.' },
             { q: 'Can I have more than one Network?', a: 'Yes. You can buy more than one Network license and keep several Networks active at the same time.' },
             { q: 'What is Multi-Chain?', a: 'Multi-Chain gives you access to all six Networks (Bitcoin, Ethereum, Solana, Litecoin, Dogecoin and Monero) for $495/month.' },
@@ -375,8 +375,8 @@ const en = {
         {
           title: 'Powers',
           items: [
-            { q: 'What are Powers?', a: 'Powers are additional options that increase the operating capability of the Bullion software. Available levels are x2, x4, x8 and x12.' },
-            { q: 'What does x12 mean?', a: 'x12 represents twelve times the default x1 Power level in terms of software operating capability.' },
+            { q: 'What are Powers?', a: 'Powers are additional simulated activity settings. Available levels are x2, x4, x8 and x12.' },
+            { q: 'What does x12 mean?', a: 'x12 is a simulation setting, not twelve times the real mining power or earnings.' },
             { q: 'Can I purchase multiple Powers?', a: 'Yes. You can have more than one Power, and a Network can use different Power levels. Powers last one month. If you buy x4, you also keep the included x1.' },
             { q: 'How much do Powers cost?', a: 'Power x1 is included. Power x2 adds $99/month on a single Network. Powers x4, x8 and x12, and x2 on combinations without a public price, require a quote.' },
           ],
@@ -544,9 +544,9 @@ const es: Dict = {
     title: 'Todo lo que necesitas, en una sola plataforma.',
     subtitle: 'Software, redes y soporte organizados en torno a una licencia mensual simple.',
     items: [
-      { title: 'Redes compatibles', text: 'Usa el software de Bullion en Bitcoin, Ethereum, Solana, Litecoin, Dogecoin o Monero.' },
+      { title: 'Redes simuladas', text: 'Explorá simulaciones de Bitcoin, Ethereum, Solana, Litecoin, Dogecoin o Monero.' },
       { title: 'Configuración por licencia', text: 'Cada Red tiene su propia licencia mensual, con Power x1 incluido.' },
-      { title: 'Powers adicionales', text: 'Suma x2, x4, x8 o x12 cuando quieras más capacidad operativa.' },
+      { title: 'Powers adicionales', text: 'Elegí niveles adicionales de simulación x2, x4, x8 o x12.' },
       { title: 'Dashboard centralizado', text: 'Accede y opera desde un solo lugar el software habilitado para tu licencia.' },
       { title: 'Gestión de cuenta', text: 'Crea tu cuenta gratis y administra tu acceso con tu correo.' },
       { title: 'Soporte directo', text: 'Habla con BullionTeam por WhatsApp o Telegram sobre planes, Powers y tu cuenta.' },
@@ -555,7 +555,7 @@ const es: Dict = {
   networks: {
     eyebrow: 'Redes y Powers',
     title: 'Elige tu Red. Luego suma Power.',
-    subtitle: 'Una Red es donde funciona tu software. Un Power es cuánta capacidad operativa tiene.',
+    subtitle: 'Una Red representa una blockchain en el simulador. Un Power modifica la actividad simulada, no la potencia real de minería.',
     networksLabel: 'Redes',
     perMonth: '/mes',
     includes: 'Power x1 incluido',
@@ -584,7 +584,7 @@ const es: Dict = {
     powerLess: 'Ocultar explicación',
     powerExplain: [
       'x1 es el nivel de Power por defecto, incluido en cada licencia.',
-      'x12 representa doce veces el nivel x1 por defecto en capacidad operativa del software.',
+      'x12 es un ajuste de simulación, no doce veces la potencia real de minería ni las ganancias.',
       'Los Powers duran un mes, se pueden combinar y nunca reemplazan el x1 incluido.',
     ],
     fullPlans: 'Ver planes y Powers completos',
@@ -608,7 +608,7 @@ const es: Dict = {
     subtitle: 'Lo esencial sobre licencias, acceso, soporte y riesgos.',
     items: [
       { title: 'Licencias mensuales', text: 'Cada licencia dura un mes y se renueva mensualmente. Puedes cancelar cuando quieras.' },
-      { title: 'Qué incluye cada plan', text: 'Una licencia de Red incluye el software de Bullion para esa Red, con Power x1. Los Powers son aparte.' },
+      { title: 'Qué incluye cada plan', text: 'Una licencia de Red incluye el acceso al simulador para esa Red, con Power x1. Los Powers son aparte.' },
       { title: 'Activación del acceso', text: 'Registrarse es gratis y no activa una licencia. El acceso disponible se habilita automáticamente tras verificar un pago válido.' },
       { title: 'Soporte', text: 'WhatsApp y Telegram son canales opcionales de soporte para planes, cotizaciones, pagos y consultas de cuenta.' },
       { title: 'Seguridad de la cuenta', text: 'El registro usa confirmación por correo. Nunca compartas tu contraseña con nadie, ni siquiera con quien diga ser BullionTeam.' },
@@ -662,7 +662,7 @@ const es: Dict = {
     powerLess: 'Ocultar explicación',
     powerExplain: [
       'x1 es el nivel de Power por defecto, incluido en cada licencia.',
-      'x12 representa doce veces el nivel x1 por defecto en capacidad operativa del software.',
+      'x12 es un ajuste de simulación, no doce veces la potencia real de minería ni las ganancias.',
       'Los Powers duran un mes, se pueden combinar y nunca reemplazan al x1 incluido.',
     ],
     summaryTitle: 'Tu selección',
@@ -761,7 +761,7 @@ const es: Dict = {
       compareSubtitle: 'Dos decisiones separadas que trabajan juntas.',
       network: {
         label: 'Red',
-        headline: 'Dónde funciona tu software',
+        headline: 'Qué blockchain se representa',
         text: 'La red digital representada en el software de Bullion. Cada Red tiene su propia licencia mensual de acceso.',
       },
       power: {
@@ -772,7 +772,7 @@ const es: Dict = {
       dashboardTitle: 'Qué puedes hacer desde tu Dashboard',
       dashboardSubtitle: 'Disponible cuando tu licencia está activa.',
       dashboardItems: [
-        { title: 'Operar tu software', text: 'Inicia, pausa y reanuda el software de Bullion en tu Red con licencia.' },
+        { title: 'Iniciar la simulación', text: 'Inicia, pausa y reanuda la simulación de tu Red con licencia.' },
         { title: 'Monitorear la actividad', text: 'Sigue métricas ilustrativas y revisa tu historial de eventos.' },
         { title: 'Consultar el rendimiento ilustrativo', text: 'El software muestra valores de rendimiento ilustrativos, no ganancias reales de minería ni fondos disponibles para retirar.' },
         { title: 'Ajustar la configuración', text: 'Configura la experiencia según tus preferencias.' },
@@ -787,7 +787,7 @@ const es: Dict = {
       networksText: 'Cada licencia dura un mes, se renueva mensualmente y puedes cancelarla cuando quieras.',
       includesTitle: 'Cada licencia de Red incluye',
       includes: [
-        'Acceso al software de Bullion para tu Red',
+        'Acceso al simulador de Bullion para tu Red',
         'Power x1 por defecto',
         'Acceso al Dashboard cuando la licencia está activa',
         'Soporte directo de BullionTeam',
@@ -796,13 +796,13 @@ const es: Dict = {
       multiText: 'Acceso a las seis Redes compatibles bajo una única licencia mensual.',
       multiFeatures: ['BTC, ETH, SOL, LTC, DOGE y XMR', 'Power x1 incluido en cada Red', 'Combínalo con Powers adicionales'],
       powersTitle: 'Powers',
-      powersText: 'Aumentan la capacidad operativa de tu software. Los Powers son adicionales a tu licencia de Red, duran un mes y se pueden combinar. Si sumas x4, conservas el x1 incluido.',
+      powersText: 'Permiten elegir otros niveles de actividad simulada. Los Powers son adicionales a tu licencia de Red, duran un mes y se pueden combinar. Si sumas x4, conservas el x1 incluido.',
       powerCards: {
-        x1: 'La capacidad operativa por defecto. Incluida en cada licencia.',
-        x2: 'El doble de la capacidad operativa x1 por defecto.',
-        x4: 'Cuatro veces la capacidad operativa x1 por defecto.',
-        x8: 'Ocho veces la capacidad operativa x1 por defecto.',
-        x12: 'Doce veces la capacidad operativa x1 por defecto. El nivel más alto.',
+        x1: 'El nivel de simulación por defecto. Incluido en cada licencia.',
+        x2: 'El nivel de simulación x2.',
+        x4: 'El nivel de simulación x4.',
+        x8: 'El nivel de simulación x8.',
+        x12: 'El nivel de simulación x12. El ajuste más alto disponible.',
       },
       powersPricing: 'Power x2 suma USD 99/mes en una Red. Los Powers x4, x8 y x12, y x2 en otras combinaciones, se cotizan a pedido.',
       highest: 'Nivel más alto',
@@ -842,8 +842,8 @@ const es: Dict = {
           title: 'General',
           items: [
             { q: '¿Qué es BULLION?', a: 'BULLION ofrece una licencia de software de simulación de minería. Los HITS e importes mostrados son ilustrativos, no ganancias reales ni fondos retirables.' },
-            { q: '¿Qué es una Red?', a: 'Una Red es la red digital donde opera el software de Bullion: BTC, ETH, SOL, LTC, DOGE o XMR.' },
-            { q: '¿Cuál es la diferencia entre una Red y un Power?', a: 'Una Red es donde funciona el software. Un Power es la capacidad operativa del software (x1, x2, x4, x8, x12).' },
+            { q: '¿Qué es una Red?', a: 'Una Red es una blockchain representada en el simulador de Bullion: BTC, ETH, SOL, LTC, DOGE o XMR.' },
+            { q: '¿Cuál es la diferencia entre una Red y un Power?', a: 'Una Red representa una blockchain. Un Power es un ajuste de actividad simulada (x1, x2, x4, x8, x12).' },
           ],
         },
         {
@@ -852,7 +852,7 @@ const es: Dict = {
             { q: '¿Cuánto cuesta una Red?', a: 'Cada Red individual cuesta USD 99/mes, con Power x1 incluido.' },
       { q: '¿Qué es la oferta Welcome?', a: 'Los clientes nuevos elegibles pagan USD 49 el primer mes de una Red en lugar de USD 99. Aplica a una sola Red por cliente, una única vez, y no se combina con Multi-Chain. El checkout la aplica automáticamente cuando la cuenta y la selección cumplen las condiciones.' },
       { q: '¿Cuánto pago después del primer mes?', a: 'La licencia es mensual y se renueva al precio vigente: USD 99/mes por Red (o USD 495/mes por Multi-Chain). USD 49 es solo el primer mes de la oferta Welcome. Power x2 suma USD 99/mes en una sola Red; los Powers x4, x8 y x12 se consultan.' },
-            { q: '¿Qué incluye una licencia?', a: 'Una licencia de Red te da acceso al software de Bullion para la Red elegida, con el Power x1 por defecto incluido. Dura 1 mes y se renueva mensualmente.' },
+            { q: '¿Qué incluye una licencia?', a: 'Una licencia de Red te da acceso al simulador de Bullion para la Red elegida, con el Power x1 por defecto incluido. Dura 1 mes y se renueva mensualmente.' },
             { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Puedes cancelar tu licencia cuando quieras.' },
             { q: '¿Puedo tener más de una Red?', a: 'Sí. Puedes comprar más de una licencia de Red y mantener varias Redes activas al mismo tiempo.' },
             { q: '¿Qué es Multi-Chain?', a: 'Multi-Chain te da acceso a las seis Redes (Bitcoin, Ethereum, Solana, Litecoin, Dogecoin y Monero) por USD 495/mes.' },
@@ -861,8 +861,8 @@ const es: Dict = {
         {
           title: 'Powers',
           items: [
-            { q: '¿Qué son los Powers?', a: 'Los Powers son opciones adicionales que aumentan la capacidad operativa del software de Bullion. Los niveles disponibles son x2, x4, x8 y x12.' },
-            { q: '¿Qué significa x12?', a: 'x12 representa doce veces el nivel de Power x1 por defecto en capacidad operativa del software.' },
+            { q: '¿Qué son los Powers?', a: 'Los Powers son ajustes adicionales de actividad simulada. Los niveles disponibles son x2, x4, x8 y x12.' },
+            { q: '¿Qué significa x12?', a: 'x12 es un ajuste de simulación, no doce veces la potencia real de minería ni las ganancias.' },
             { q: '¿Puedo contratar varios Powers?', a: 'Sí. Puedes tener más de un Power y una Red puede usar distintos niveles. Los Powers duran un mes. Si compras x4, también conservas el x1 incluido.' },
             { q: '¿Cuánto cuestan los Powers?', a: 'Power x1 está incluido. Power x2 suma USD 99/mes en una sola Red. Los Powers x4, x8 y x12, y x2 en combinaciones sin precio público, requieren cotización.' },
           ],
