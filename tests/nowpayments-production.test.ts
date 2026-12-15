@@ -64,12 +64,21 @@ test('different payment, order, quote, address or increased amount does not sett
   const r = await readProductionPayment(env,bound,async()=>Response.json({...payment,payment_status:'finished',pay_amount:'0.00016',actually_paid:'0.00015'}))
   assert.equal(r.fullyPaid,false)
 })
-test('signed IPN is authenticated, unsigned, tampered, nested and disabled payloads rejected', () => {
-  const data = {...payment,payment_status:'finished',actually_paid:'0.00015'}
-  const signature=createHmac('sha512',env.NOWPAYMENTS_IPN_SECRET).update(JSON.stringify(Object.fromEntries(Object.keys(data).sort().map(k=>[k,(data as Record<string,unknown>)[k]])))).digest('hex')
+const sortJson = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(sortJson)
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return Object.fromEntries(Object.keys(record).sort().map(key => [key, sortJson(record[key])]))
+  }
+  return value
+}
+test('signed IPN recursively sorts nested provider objects; unsigned and tampered payloads are rejected', () => {
+  const data = {...payment,payment_status:'finished',actually_paid:'0.00015',
+    fee:{currency:'btc',depositFee:0.000001,withdrawalFee:0,serviceFee:0}}
+  const signature=createHmac('sha512',env.NOWPAYMENTS_IPN_SECRET).update(JSON.stringify(sortJson(data))).digest('hex')
   assert.equal(verifyProductionIpn(env,data,signature),true)
   assert.equal(verifyProductionIpn(env,{...data,actually_paid:'1'},signature),false)
-  assert.equal(verifyProductionIpn(env,{...data,nested:{x:1}},signature),false)
+  assert.equal(verifyProductionIpn(env,{...data,fee:{...data.fee,depositFee:0.000002}},signature),false)
   assert.equal(verifyProductionIpn(env,data,null),false)
   assert.equal(verifyProductionIpn({...env,BULLION_NOWPAYMENTS_ENABLED:'false'},data,signature),false)
 })

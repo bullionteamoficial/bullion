@@ -170,16 +170,24 @@ export async function readProductionPayment(env: Env, bound: BoundPayment, fetch
 /** Authenticates the flat provider notification. Re-fetch authoritative payment state before settling,
  * and perform the grant idempotently inside a DB transaction. IPN alone never authorizes a grant.
  */
+function sortJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortJson)
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return Object.fromEntries(Object.keys(record).sort().map(key => [key, sortJson(record[key])]))
+  }
+  return value
+}
+
 export function verifyProductionIpn(env: Env, payload: unknown, signature: string | null): boolean {
   try {
     const { secret } = config(env)
     if (!signature || !/^[a-f0-9]{128}$/i.test(signature)) return false
     const data = obj(payload)
-    if (Object.values(data).some(value => value !== null && typeof value === 'object') ||
-        !validOrderId(data.order_id) || typeof data.payment_status !== 'string' ||
+    if (!validOrderId(data.order_id) || typeof data.payment_status !== 'string' ||
         !(STATES as readonly string[]).includes(data.payment_status)) return false
     paymentId(data.payment_id)
-    const canonical = JSON.stringify(Object.fromEntries(Object.keys(data).sort().map(k => [k, data[k]])))
+    const canonical = JSON.stringify(sortJson(data))
     const expected = createHmac('sha512', secret).update(canonical).digest()
     return timingSafeEqual(expected, Buffer.from(signature, 'hex'))
   } catch { return false }
