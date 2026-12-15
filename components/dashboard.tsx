@@ -112,7 +112,7 @@ export function Dashboard({
         power: 'Potencia', metrics: 'Métricas', activeTime: 'Tiempo activo', operational: 'Operativo', paused: 'Pausado', idle: 'En espera',
         totalHits: 'HITS totales', validHits: 'HITS válidos', validated: 'validados', processRate: 'Ritmo de proceso',
         hitMonitor: 'Monitor de HITS', nodeStatus: 'Estado del nodo', license: 'Licencia', expires: 'Vence', none: 'Ninguna',
-        withdrawalsUnavailable: 'Retiros no disponibles por ahora.', terminal: 'Terminal de proceso', lines: 'líneas',
+        withdrawalsUnavailable: 'Los valores ilustrativos no son fondos retirables.', terminal: 'Terminal de proceso', lines: 'líneas',
         history: 'Historial de HITS', events: 'eventos', resetTitle: 'Reiniciar sesión',
         resetDescription: 'Se borrarán contadores, historial y registro de actividad de la sesión actual. Tu configuración se mantiene.',
         cancel: 'Cancelar', reset: 'Reiniciar', footer: 'historial de HITS',
@@ -122,7 +122,7 @@ export function Dashboard({
         power: 'Power', metrics: 'Metrics', activeTime: 'Active time', operational: 'Operational', paused: 'Paused', idle: 'Idle',
         totalHits: 'Total HITS', validHits: 'Valid HITS', validated: 'validated', processRate: 'Process rate',
         hitMonitor: 'HIT Monitor', nodeStatus: 'Node Status', license: 'License', expires: 'Expires', none: 'None',
-        withdrawalsUnavailable: 'Withdrawals are currently unavailable.', terminal: 'Process Terminal', lines: 'lines',
+        withdrawalsUnavailable: 'Illustrative values are not withdrawable funds.', terminal: 'Process Terminal', lines: 'lines',
         history: 'HIT History', events: 'events', resetTitle: 'Reset session',
         resetDescription: 'Counters, history, and the current session activity log will be cleared. Your settings will be preserved.',
         cancel: 'Cancel', reset: 'Reset', footer: 'HITS history',
@@ -132,24 +132,24 @@ export function Dashboard({
   const expiry = formatExpiry(access?.license_expires_at)
   const withdrawalCopy = lang === 'es'
     ? {
-        title: 'Retirar fondos', cancel: 'Cancelar', continue: 'Continuar', network: 'Red de retiro',
-        wallet: 'Dirección de wallet', placeholder: 'Introducí tu dirección de wallet',
-        warning: 'Verificá que la dirección corresponda a la red seleccionada. Los envíos a redes incorrectas pueden provocar pérdidas de fondos.',
+        title: 'Práctica de retiro (sin fondos reales)', cancel: 'Cancelar', continue: 'Completar práctica', network: 'Red de ejemplo',
+        wallet: 'Dirección de ejemplo', placeholder: 'Introducí una dirección de ejemplo',
+        warning: 'Esta práctica no envía criptomonedas ni registra una solicitud de pago. No envíes dinero para desbloquear retiros.',
         required: 'Seleccioná una red e introducí una dirección de wallet.', invalid: 'La dirección no coincide con el formato esperado para la red seleccionada.',
-        success: 'Solicitud de retiro registrada correctamente.', progress: 'Progreso para retirar',
-        accumulated: 'Acumulado', target: 'Objetivo', remaining: 'Faltante',
-        ready: 'Objetivo alcanzado. Ya podés continuar con el retiro.',
-        pending: `Todavía faltan ${formatUsd(withdrawalMissing)} para habilitar el retiro.`,
+        success: 'Práctica finalizada. No se solicitó ni se realizó ningún retiro real.', progress: 'Progreso ilustrativo',
+        accumulated: 'Valor ilustrativo', target: 'Objetivo de práctica', remaining: 'Faltante',
+        ready: 'Objetivo ilustrativo alcanzado. Podés continuar con la práctica; no hay fondos reales para retirar.',
+        pending: `Faltan ${formatUsd(withdrawalMissing)} de valor ilustrativo para completar el objetivo de práctica. No habilita un retiro real.`,
       }
     : {
-        title: 'Withdraw funds', cancel: 'Cancel', continue: 'Continue', network: 'Withdrawal network',
-        wallet: 'Wallet address', placeholder: 'Enter your wallet address',
-        warning: 'Verify that the address matches the selected network. Sending to the wrong network may result in loss of funds.',
+        title: 'Withdrawal practice (no real funds)', cancel: 'Cancel', continue: 'Complete practice', network: 'Example network',
+        wallet: 'Example address', placeholder: 'Enter an example address',
+        warning: 'This practice does not send cryptocurrency or register a payout request. Do not send money to unlock withdrawals.',
         required: 'Select a network and enter a wallet address.', invalid: 'The address does not match the expected format for the selected network.',
-        success: 'Withdrawal request registered successfully.', progress: 'Withdrawal progress',
-        accumulated: 'Accumulated', target: 'Target', remaining: 'Remaining',
-        ready: 'Target reached. You can continue with the withdrawal.',
-        pending: `${formatUsd(withdrawalMissing)} is still required to enable the withdrawal.`,
+        success: 'Practice completed. No real withdrawal was requested or made.', progress: 'Illustrative progress',
+        accumulated: 'Illustrative value', target: 'Practice target', remaining: 'Remaining',
+        ready: 'Illustrative target reached. You can continue the practice; no real funds are available to withdraw.',
+        pending: `${formatUsd(withdrawalMissing)} of illustrative value remains to reach the practice target. It does not unlock a real withdrawal.`,
       }
   const withdrawalBlockedReason = !withdrawalsEnabled
     ? access?.withdrawals_note ?? copy.withdrawalsUnavailable
@@ -474,6 +474,7 @@ export function Dashboard({
         }
       >
         <div className="flex flex-col gap-4">
+          <p className="text-sm leading-relaxed text-ink">{lang === 'es' ? 'Los valores de rendimiento son ilustrativos. No son fondos disponibles para retirar ni ganancias reales de minería.' : 'Performance values are illustrative. They are not withdrawable funds or actual mining earnings.'}</p>
           <section aria-labelledby="withdraw-progress-title" className="rounded-xl border border-white/10 bg-black/25 p-4">
             <div className="flex items-center justify-between gap-3">
               <h3 id="withdraw-progress-title" className="text-[10px] font-semibold uppercase tracking-widest text-dim">
