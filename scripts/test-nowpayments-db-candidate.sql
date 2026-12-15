@@ -35,6 +35,12 @@ BEGIN
   EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
   IF NOT public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()+interval '10 minutes') THEN RAISE EXCEPTION 'bind failed'; END IF;
   IF public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()+interval '10 minutes') THEN RAISE EXCEPTION 'binding not idempotent'; END IF;
+  -- Advance only the synthetic quote's clock; retain the same payment ID.
+  UPDATE public.nowpayments_checkout_orders SET quote_expires_at=now()-interval '1 minute' WHERE id=v_order;
+  IF NOT public.checkout_refresh_nowpayments_quote(v_order,'999999999999999999',now()-interval '1 minute',0.0005,now()+interval '10 minutes')
+  THEN RAISE EXCEPTION 'unpaid quote was not refreshed'; END IF;
+  IF public.checkout_refresh_nowpayments_quote(v_order,'999999999999999999',now()-interval '1 minute',0.0004,now()+interval '20 minutes')
+  THEN RAISE EXCEPTION 'stale quote overwrite succeeded'; END IF;
   BEGIN
     PERFORM public.checkout_settle_nowpayments(v_order,'999999999999999999','finished',0.00049999,'btc',4900,'bc1qfictionaltestaddress');
     RAISE EXCEPTION 'underpayment accepted';

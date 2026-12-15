@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { createProductionPayment, readProductionPayment, verifyProductionIpn, listProductionCurrencies, checkProductionMinimum, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
+import { createProductionPayment, readProductionPayment, verifyProductionIpn, listProductionCurrencies, checkProductionMinimum, refreshProductionEstimate, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
 
 const env = { VERCEL_ENV:'production', BULLION_NOWPAYMENTS_ENABLED:'true', NOWPAYMENTS_API_KEY:'fake-test-key', NOWPAYMENTS_IPN_SECRET:'fake-test-secret' }
 const order: ReservedOrder = { id:'12345678-1234-4234-8234-123456789abc', priceCents:1500, currency:'btc' }
@@ -89,4 +89,15 @@ test('merchant currencies and minimum checks are read-only and reject fiat/unsup
 })
 test('never present a payment without a current provider estimate',async()=>{
   await assert.rejects(createProductionPayment(env,order,async(url)=>Response.json(url.endsWith('/payment')?payment:{id:'123',pay_amount:'0.00015',expiration_estimate_date:'2020-01-01T00:00:00Z'})),/estimate_expiration/)
+})
+
+test('estimate refresh keeps the original payment identifier and rejects a mismatching response',async()=>{
+  const quoteExpiresAt=new Date(Date.now()+10*60*1000).toISOString()
+  const refreshed=await refreshProductionEstimate(env,'123',async(url,init)=>{
+    assert.equal(url,'https://api.nowpayments.io/v1/payment/123/update-merchant-estimate')
+    assert.equal(init.method,'POST')
+    return Response.json({id:'123',pay_amount:'0.00014',expiration_estimate_date:quoteExpiresAt})
+  })
+  assert.deepEqual(refreshed,{payAmount:'0.00014',quoteExpiresAt})
+  await assert.rejects(refreshProductionEstimate(env,'123',async()=>Response.json({id:'124',pay_amount:'0.00014',expiration_estimate_date:quoteExpiresAt})),/invalid_provider_estimate/)
 })

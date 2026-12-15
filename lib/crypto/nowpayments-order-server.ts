@@ -1,6 +1,6 @@
 import 'server-only'
 import { getOutreachAdminClient } from '@/lib/outreach-server'
-import { createProductionPayment, readProductionPayment, nowpaymentsProductionReady, type BoundPayment, type CryptoCurrency } from '@/lib/crypto/nowpayments-production'
+import { createProductionPayment, readProductionPayment, refreshProductionEstimate, nowpaymentsProductionReady, type BoundPayment, type CryptoCurrency } from '@/lib/crypto/nowpayments-production'
 
 export const DISCLOSURE_VERSION = 'simulator-no-earnings-v1'
 type Admin = NonNullable<ReturnType<typeof getOutreachAdminClient>>
@@ -93,6 +93,16 @@ export async function reconcileProviderOrder(admin:Admin,order:ProviderOrder,fro
       p_order_id:order.id,p_payment_id:observed.paymentId,p_provider_state:observed.status,p_actual_paid:observed.actualPaid,
     })
     if(result.error) throw Error('provider_observation_failed')
+    if(!fromIpn && order.state==='pending' && observed.status==='waiting' && observed.actualPaid==='0' &&
+      (!order.quote_expires_at || Date.parse(order.quote_expires_at)<=Date.now()) &&
+      Date.now()-Date.parse(order.created_at)<24*60*60*1000) {
+      const updated=await refreshProductionEstimate(process.env,observed.paymentId)
+      const saved=await admin.rpc('checkout_refresh_nowpayments_quote',{
+        p_order_id:order.id,p_payment_id:observed.paymentId,p_old_expires_at:order.quote_expires_at,
+        p_pay_amount:updated.payAmount,p_quote_expires_at:updated.quoteExpiresAt,
+      })
+      if(saved.error)throw Error('provider_estimate_refresh_failed')
+    }
   }
   return (await getProviderOrder(admin,order.id))??order
 }

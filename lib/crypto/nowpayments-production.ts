@@ -125,15 +125,19 @@ export async function createProductionPayment(env: Env, order: ReservedOrder, fe
   })
   const { status, ...payment } = paymentFields(response, order)
   if (status !== 'waiting') throw Error('unexpected_initial_status')
-  // Never present an estimate without the provider's explicit validity period.
-  const estimate=await call(env,'/payment/'+payment.paymentId+'/update-merchant-estimate','POST',fetcher)
-  if(paymentId(estimate.id)!==payment.paymentId||cmp(estimate.pay_amount,0)<=0||typeof estimate.expiration_estimate_date!=='string')
+  return {...payment,...await refreshProductionEstimate(env,payment.paymentId,fetcher)}
+}
+
+/** Server caller must only refresh an unpaid waiting order after its quote expires. */
+export async function refreshProductionEstimate(env:Env,id:string,fetcher:Fetcher=fetch) {
+  const validId=paymentId(id)
+  const estimate=await call(env,'/payment/'+validId+'/update-merchant-estimate','POST',fetcher)
+  if(paymentId(estimate.id)!==validId||cmp(estimate.pay_amount,0)<=0||typeof estimate.expiration_estimate_date!=='string')
     throw Error('invalid_provider_estimate')
   const expires=Date.parse(estimate.expiration_estimate_date)
   if(!Number.isFinite(expires)||expires<=Date.now()||expires>Date.now()+24*60*60*1000)throw Error('invalid_provider_estimate_expiration')
-  return {...payment,payAmount:decimal(estimate.pay_amount).text,quoteExpiresAt:new Date(expires).toISOString()}
+  return {payAmount:decimal(estimate.pay_amount).text,quoteExpiresAt:new Date(expires).toISOString()}
 }
-
 /** Only use with a payment already bound to the reserved order on the server. */
 export async function readProductionPayment(env: Env, bound: BoundPayment, fetcher: Fetcher = fetch) {
   assertQuote(bound)
