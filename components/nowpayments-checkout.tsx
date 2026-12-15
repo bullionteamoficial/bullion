@@ -124,14 +124,14 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
   const payable=order?.status==='pending'&&order.providerStatus==='waiting'&&order.address&&order.amount&&remaining>0
   const label=CURRENCIES.find(([c])=>c===order?.currency)?.slice(1).join(' · ')??''
   const waitUntil=previous?.until?new Date(previous.until).toLocaleTimeString(es?'es-AR':'en-US',{hour:'2-digit',minute:'2-digit'}):''
-  return <section className="min-w-0 space-y-4 text-sm" aria-label="NOWPayments">
+  return <section className="min-w-0 space-y-4 text-sm" aria-label="NOWPayments" aria-busy={busy}>
     <div className="flex items-center justify-between gap-3">
       <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-gold"><Wallet className="size-5" aria-hidden="true"/>NOWPayments</h3>
-      {!previous&&(bound||ready)&&<strong className="text-xl tabular-nums">USD {bound&&order?order.price:price}</strong>}
+      {!previous&&(bound||ready)&&<strong className="font-display text-2xl font-bold tabular-nums">USD {bound&&order?order.price:price}</strong>}
     </div>
     {!previous&&(bound||ready)&&<div className="border-b border-white/10 pb-3">
       <p className="break-words font-medium">{description}</p>
-      <p className="mt-1 text-xs opacity-80">{es?'Renovación mensual opcional':'Optional monthly renewal'} · USD {bound&&order?order.renewal:renewal}</p>
+      <p className="mt-1 text-xs text-foreground/80">{es?'Renovación opcional':'Optional renewal'} · USD {bound&&order?order.renewal:renewal}{es?'/mes':'/month'}</p>
     </div>}
     {state==='loading'&&<p role="status">{es?'Consultando opciones de pago…':'Checking payment options…'}</p>}
     {previous&&<div role="status" className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-amber-200">
@@ -143,23 +143,23 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
       : !bound&&!previous&&!ready&&<p>{unavailableReason}</p>}
     {canCreate&&<>
       <fieldset disabled={busy}>
-        <legend className="mb-2 font-semibold">{es?'Elegí la moneda y la red de pago':'Choose payment currency and network'}</legend>
+        <legend className="mb-2 font-semibold">{es?'Moneda y red de pago':'Payment currency and network'}</legend>
         <div className="grid gap-2">
           {CURRENCIES.filter(([code])=>currencies.includes(code)).map(([code,coin,network])=>
-            <label key={code} className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition focus-within:ring-2 focus-within:ring-gold '+(currency===code?'border-gold bg-gold/10':'border-white/15 bg-white/[0.025] hover:border-gold/60')}>
+            <label key={code} className={'flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition focus-within:ring-2 focus-within:ring-gold '+(currency===code?'border-gold bg-gold/10':'border-white/15 bg-white/[0.025] hover:border-gold/60')}>
               <input type="radio" name={'payment-'+purpose} value={code} checked={currency===code} className="size-4 shrink-0 accent-[#d6af62]"
                 onChange={()=>{setCurrency(code);setAccepted('');setError('')}}/>
               <strong className="w-12 shrink-0">{coin}</strong>
-              <span className="ml-auto text-right text-xs opacity-90">{network}</span>
+              <span className="ml-auto min-w-0 text-right text-xs leading-snug text-foreground/90 sm:text-sm">{network}</span>
             </label>)}
         </div>
       </fieldset>
-      <label className="flex items-start gap-3 text-xs leading-relaxed">
-        <input type="checkbox" disabled={busy} checked={consent} onChange={e=>setAccepted(e.currentTarget.checked?selection:'')} className="mt-1 size-4 shrink-0 accent-[#d6af62]"/>
+      <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-foreground/90 sm:text-sm">
+        <input type="checkbox" disabled={busy} checked={consent} onChange={e=>setAccepted(e.currentTarget.checked?selection:'')} className="mt-0.5 size-5 shrink-0 accent-[#d6af62]"/>
           <span>{es?'Entiendo que compro una licencia de simulación de minería. Los HITS y valores mostrados no son ganancias reales ni fondos retirables.':'I understand that I am purchasing a mining simulator license. Displayed HITS and values are not actual earnings or withdrawable funds.'}</span>
         </label>
         <button type="button" onClick={()=>void start()} disabled={busy||!currency||!consent} className="btn-gold flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-3 font-semibold disabled:opacity-50">
-          {busy&&<Loader2 className="size-4 animate-spin" aria-hidden="true"/>}{es?'Generar orden de pago':'Create payment order'}
+          {busy&&<Loader2 className="size-4 animate-spin" aria-hidden="true"/>}{busy?(es?'Generando orden…':'Creating order…'):(es?'Generar orden de pago':'Create payment order')}
         </button>
       </>}
       {order&&!previous&&<div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-3">
@@ -172,14 +172,22 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
         <p className="text-sm font-semibold text-gold">{label}</p>
         {payable&&state==='ok'&&<>
           <p className="text-xs tabular-nums">{es?'Cotización válida por ':'Quote valid for '}{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</p>
-          <p className="text-xs text-muted-foreground">{es?'Importe exacto':'Exact amount'}</p>
-          <p className="break-all text-lg font-bold text-gold">{amountText(order.amount!)} <span className="text-xs">{label}</span></p>
-          <button type="button" onClick={()=>void copy(amountText(order.amount!),'amount')} className="btn-ghost flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs"><Copy className="size-3"/>{copied==='amount'+amountText(order.amount!)?(es?'Copiado':'Copied'):(es?'Copiar importe':'Copy amount')}</button>
-          <p className="text-xs text-muted-foreground">{es?'Dirección de pago de esta orden':'Payment address for this order'}</p>
-          <p className="break-all rounded-lg border border-white/10 p-2 font-mono text-xs">{order.address}</p>
-          <button type="button" onClick={()=>void copy(order.address!,'address')} className="btn-ghost flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs"><Copy className="size-3"/>{copied==='address'+order.address?(es?'Copiada':'Copied'):(es?'Copiar dirección':'Copy address')}</button>
+          <div className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">{es?'Importe exacto':'Exact amount'}</p>
+                <p className="mt-1 break-all text-lg font-bold tabular-nums text-gold">{amountText(order.amount!)} <span className="text-xs">{label}</span></p>
+              </div>
+              <button type="button" onClick={()=>void copy(amountText(order.amount!),'amount')} className="btn-ghost inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs"><Copy className="size-4" aria-hidden="true"/>{copied==='amount'+amountText(order.amount!)?(es?'Copiado':'Copied'):(es?'Copiar importe':'Copy amount')}</button>
+            </div>
+            <div className="border-t border-white/10 pt-3">
+              <p className="text-xs text-muted-foreground">{es?'Dirección de esta orden':'Order address'}</p>
+              <p dir="ltr" className="mt-2 select-all break-all font-mono text-sm leading-relaxed">{order.address}</p>
+              <button type="button" onClick={()=>void copy(order.address!,'address')} className="btn-ghost mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs"><Copy className="size-4" aria-hidden="true"/>{copied==='address'+order.address?(es?'Copiada':'Copied'):(es?'Copiar dirección':'Copy address')}</button>
+            </div>
+          </div>
           {order.extraId&&<><p className="text-xs text-amber-200">{es?'Memo / etiqueta obligatoria':'Required memo / tag'}: {order.extraId}</p><button type="button" onClick={()=>void copy(order.extraId!,'memo')} className="btn-ghost min-h-10 rounded-lg px-3 text-xs">{copied==='memo'+order.extraId?(es?'Copiado':'Copied'):(es?'Copiar etiqueta':'Copy tag')}</button></>}
-          <p className="text-xs leading-relaxed text-amber-200">{es?'Enviá únicamente la moneda y red indicadas. Una red incorrecta puede provocar la pérdida del pago.':'Send only the specified currency and network. Using the wrong network can result in lost funds.'}</p>
+          <p className="text-xs leading-relaxed text-amber-200">{es?'Usá solo la moneda y red indicadas. Otra red puede causar la pérdida de fondos. Si ya pagaste, no repitas el envío.':'Use only the coin and network shown. A different network can result in lost funds. If you already paid, do not send again.'}</p>
         </>}
         {order.status==='pending'&&order.providerStatus==='waiting'&&!payable&&<p className="text-xs text-amber-200">{es?'Instrucciones no disponibles o vencidas. Actualizá el estado antes de enviar fondos.':'Payment instructions unavailable or expired. Refresh the status before sending funds.'}</p>}
         {order.status==='activated'&&<a href="/dashboard" className="inline-flex items-center gap-2 text-sm text-gold"><CheckCircle2 className="size-4"/>{es?'Ir al dashboard':'Go to dashboard'}</a>}
@@ -191,3 +199,4 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
       </button>}
   </section>
 }
+

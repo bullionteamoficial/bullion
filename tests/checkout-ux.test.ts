@@ -21,7 +21,7 @@ test('fixed-price choices go through sign-up to checkout without replacing serve
   assert.match(configurator, /const needsAdvisor = price\.pending/)
   assert.match(configurator, /const readyToPay = hasNetwork && !needsAdvisor/)
   assert.match(configurator, /readyToPay \? \(/)
-  assert.match(configurator, /href="\/register" event="cta_buy_license"/)
+  assert.match(configurator, /href=\{email \? "\/dashboard#solicitud" : "\/register"\} event="cta_buy_license"/)
   assert.match(configurator, /Continuar al pago/)
   assert.match(dashboard, /cryptoCheckoutEnabled=\{nowpaymentsAvailable\(\)\}/)
   assert.ok(checkout.includes('if(!nowpaymentsAvailable())'))
@@ -32,10 +32,12 @@ test('fixed-price choices go through sign-up to checkout without replacing serve
 test('summary displays first month, monthly renewal and payment method', () => {
   const summary = read('components/selection-summary.tsx')
   const configurator = read('components/configurator.tsx')
-  assert.match(summary, /Precio base · primer mes/)
-  assert.match(summary, /Renovación mensual/)
+  assert.match(summary, /Primer mes/)
+  assert.match(summary, /Renovación mensual opcional/)
   assert.match(configurator, /NOWPayments/)
   assert.match(configurator, /Ayuda por WhatsApp/)
+  assert.match(configurator, /<details className="group border-t border-white\/10">/)
+  assert.match(configurator, /<CryptoPaymentHelp location="configurator" guideOnly \/>/)
 })
 
 test('support is secondary and Welcome checkout is self-service for eligible first Network', () => {
@@ -107,3 +109,4 @@ test('hero retains BULLION mask and links to dashboard demo without dropping cry
   assert.match(hero, /href="\/how-it-works#dashboard-demo"/)
   assert.match(read('components/crypto-checkout-panel.tsx'), /<NowPaymentsCheckout/)
 })
+

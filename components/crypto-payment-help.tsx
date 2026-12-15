@@ -8,12 +8,14 @@ import { buildWhatsAppLink } from '@/lib/contact'
 import { TELEGRAM_URL } from '@/lib/content'
 import { trackCta } from '@/lib/analytics'
 
-export function CryptoPaymentHelp({ location, compact = false }: { location: string; compact?: boolean }) {
+export function CryptoPaymentHelp({ location, compact = false, guideOnly = false }: { location: string; compact?: boolean; guideOnly?: boolean }) {
   const {lang} = useLanguage()
   const es = lang === 'es'
   const message = es
     ? 'Hola BULLION, necesito ayuda con mi orden de NOWPayments. ¿Me ayudan a verificar la moneda y la red?'
     : 'Hi BULLION, I need help checking the payment currency and network for my NOWPayments order.'
+  const guide = <Link href="/guia-pago-cripto" onClick={()=>trackCta('cta_how_it_works',location+'-crypto-guide')} className="inline-flex min-h-10 items-center gap-1.5 text-gold hover:text-gold-light"><BookOpen className="size-4" aria-hidden="true"/>{es ? 'Guía de pago' : 'Payment guide'}</Link>
+  if (guideOnly) return guide
   return (
     <aside aria-label={es ? 'Ayuda para pagar con criptomonedas' : 'Crypto payment assistance'}
       className={`rounded-2xl border border-gold/25 bg-[linear-gradient(130deg,rgba(214,175,98,0.09),rgba(255,255,255,0.015))] ${compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
@@ -25,7 +27,7 @@ export function CryptoPaymentHelp({ location, compact = false }: { location: str
             {es ? 'Consultá cómo enviar BTC, ETH o USDT por la red de tu orden. Si ya pagaste, no repitas el envío.' : 'Learn how to send BTC, ETH or USDT on the network in your order. If you already paid, do not send again.'}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
-            {location !== 'crypto-guide-end' && <Link href="/guia-pago-cripto" onClick={()=>trackCta('cta_how_it_works',location+'-crypto-guide')} className="inline-flex min-h-9 items-center gap-1.5 text-gold hover:text-gold-light"><BookOpen className="size-4" aria-hidden="true"/>{es ? 'Guía paso a paso' : 'Step-by-step guide'}</Link>}
+            {location !== 'crypto-guide-end' && guide}
             <a href={buildWhatsAppLink(message)} target="_blank" rel="noopener noreferrer" onClick={()=>trackCta('cta_whatsapp',location+'-crypto-help')} className="inline-flex min-h-9 items-center gap-1.5 text-foreground/80 hover:text-foreground"><WhatsAppIcon /> WhatsApp</a>
             <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={()=>trackCta('cta_telegram',location+'-crypto-help')} className="inline-flex min-h-9 items-center gap-1.5 text-foreground/80 hover:text-foreground"><TelegramIcon /> Telegram</a>
           </div>
@@ -34,3 +36,4 @@ export function CryptoPaymentHelp({ location, compact = false }: { location: str
     </aside>
   )
 }
+
