@@ -34,7 +34,7 @@ const en = {
     language: 'Language',
   },
   cta: {
-    start: 'Start your digital mining journey',
+    start: 'Explore mining simulation',
     how: 'How it works',
     createAccount: 'Create my free account',
     talk: 'Talk to BullionTeam',
@@ -45,10 +45,10 @@ const en = {
     login: 'Login',
   },
   hero: {
-    eyebrow: 'Digital mining infrastructure',
-    title1: 'Professional mining software,',
+    eyebrow: 'Digital mining simulation software',
+    title1: 'Interactive mining simulator,',
     title2: 'licensed by Network.',
-    text: 'Choose a Network, activate your license, and access the digital mining software from one Dashboard.',
+    text: 'Choose a Network and explore simulated mining activity. Displayed amounts are not actual earnings or withdrawable funds.',
     chips: ['6 Networks', 'First month $49, then $99/month', 'Power x1 included', 'Direct support'],
     micro: ['Free account', 'No payment to register', 'Access after valid payment verification'],
     maskAlt: 'The BULLION mask: a matte black mask with fine gold inlay lines and an ingot emblem',
@@ -134,7 +134,7 @@ const en = {
     title: 'The essentials',
     more: 'See all questions',
     items: [
-      { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
+      { q: 'What is BULLION?', a: 'BULLION is a mining simulation software license. HITS and displayed amounts are illustrative, not actual mining earnings or withdrawable funds.' },
       { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. New customers can start their first Network for $49 the first month (Welcome offer), then $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $99/month on a single Network; other Powers are priced through BullionTeam.' },
       { q: 'Do I get access when I register?', a: 'No. Registering is free. An eligible license activates only after its payment is validly verified.' },
       { q: 'How do I buy?', a: 'Create your account, confirm your email, choose an available license in your Dashboard and pay with USDT BEP20. The system verifies the payment and activates eligible licenses automatically.' },
@@ -142,11 +142,11 @@ const en = {
     ],
   },
   final: {
-    title: 'Your access to digital mining starts here.',
+    title: 'Your access to the mining simulator starts here.',
     text: 'Create your free account, confirm your email and purchase an available license from your Dashboard.'
   },
   footer: {
-    tagline: 'Digital mining infrastructure, built for the next era.',
+    tagline: 'Digital mining simulation software, built for the next era.',
     product: 'Product',
     support: 'Support',
     account: 'Account',
@@ -229,8 +229,8 @@ const en = {
       { time: '15:02', text: 'Settings updated' },
     ],
     controls: ['Start', 'Pause', 'Resume'],
-    manualTitle: 'Withdrawals',
-    manualText: 'Always manual, to your own wallet.',
+    manualTitle: 'Illustrative values',
+    manualText: 'Not actual mining earnings or withdrawable funds.',
     points: [
       'Start, pause and resume your software.',
       'Follow metrics and review your event history.',
@@ -276,19 +276,19 @@ const en = {
       network: {
         label: 'Network',
         headline: 'Where your software runs',
-        text: 'The digital network on which the Bullion software operates. Each Network has its own monthly license.',
+        text: 'The digital network represented in the Bullion software. Each Network has its own monthly access license.',
       },
       power: {
         label: 'Power',
         headline: 'How much capability it has',
-        text: 'The operating capability of the software. A higher Power gives the software more operating capability.',
+        text: 'A setting that changes the illustrative activity of the software, not real mining power.',
       },
       dashboardTitle: 'What you can do from your Dashboard',
       dashboardSubtitle: 'Available once your license is active.',
       dashboardItems: [
         { title: 'Run your software', text: 'Start, pause and resume the Bullion software on your licensed Network.' },
-        { title: 'Monitor activity', text: 'Follow live metrics and review your event history.' },
-        { title: 'Manage withdrawals', text: 'Withdraw available cryptocurrency manually to your own wallet.' },
+        { title: 'Monitor activity', text: 'Follow illustrative metrics and review your event history.' },
+        { title: 'Review illustrative performance', text: 'The software displays illustrative performance values, not actual mining earnings or funds available for withdrawal.' },
         { title: 'Adjust settings', text: 'Configure the experience to your preferences.' },
       ],
       dashboardNote: 'The Dashboard only enables the functions that correspond to your purchase.',
@@ -327,7 +327,7 @@ const en = {
       subtitle: 'A quick overview of what BULLION offers, how access works and how to reach the team.',
       whatTitle: 'What you get',
       what: [
-        'Access to the Bullion mining software on the Network you choose',
+        'Access to the Bullion mining simulator for the selected Network',
         'A monthly license with Power x1 included',
         'Optional Powers: x2, x4, x8 and x12',
         'A Dashboard enabled for your license',
@@ -355,7 +355,7 @@ const en = {
         {
           title: 'General',
           items: [
-            { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks.' },
+            { q: 'What is BULLION?', a: 'BULLION is a mining simulation software license. HITS and displayed amounts are illustrative, not actual mining earnings or withdrawable funds.' },
             { q: 'What is a Network?', a: 'A Network is the digital network where the Bullion software operates: BTC, ETH, SOL, LTC, DOGE or XMR.' },
             { q: 'What is the difference between a Network and a Power?', a: 'A Network is where the software runs. A Power is the software’s operating capability (x1, x2, x4, x8, x12).' },
           ],
@@ -393,8 +393,8 @@ const en = {
           title: 'Account and Dashboard',
           items: [
             { q: 'What happens if I sign in without a license?', a: 'You will see the available licenses and direct checkout. Fixed-price configurations can be paid in USDT BEP20; configurations without a public price can be sent to support for a quote. The Dashboard stays locked until a license is active.' },
-            { q: 'How do withdrawals work?', a: 'Available cryptocurrency can be withdrawn manually by the user to their own wallet. Withdrawals are never automatic and have no fee.' },
-            { q: 'Can I change my withdrawal wallet?', a: 'Yes. You can change the wallet you use for withdrawals.' },
+            { q: 'Can I withdraw the displayed performance values?', a: 'No. The displayed performance values are illustrative and are not actual mining earnings or funds available for withdrawal. Your purchase is a software access license.' },
+            { q: 'What if I have a question about a previous payment or withdrawal request?', a: 'Contact official support to request a review or refund of a previous purchase. Do not send additional funds to unlock a withdrawal of illustrative values.' },
           ],
         },
         {
@@ -402,7 +402,7 @@ const en = {
           items: [
             { q: 'How do I keep my account safe?', a: 'Use a strong, unique password and never share it. BULLION does not send passwords by email.' },
             { q: 'How can I contact BullionTeam?', a: 'Use the official WhatsApp link on this website, or Telegram at t.me/bullionteam.' },
-            { q: 'Are returns guaranteed?', a: 'No. Digital assets involve risk, and nothing on this site is financial advice or a guarantee of returns.' },
+            { q: 'Are the displayed returns real mining earnings?', a: 'No. The performance values are illustrative and do not represent actual mining earnings or funds available for withdrawal.' },
           ],
         },
       ],
@@ -520,7 +520,7 @@ const es: Dict = {
     language: 'Idioma',
   },
   cta: {
-    start: 'Comenzá tu experiencia de minería digital',
+    start: 'Explorá la simulación de minería digital',
     how: 'Cómo funciona',
     createAccount: 'Crear mi cuenta gratis',
     talk: 'Hablar con BullionTeam',
@@ -531,10 +531,10 @@ const es: Dict = {
     login: 'Ingresar',
   },
   hero: {
-    eyebrow: 'Infraestructura de minería digital',
-    title1: 'Software de minería profesional,',
+    eyebrow: 'Software de simulación de minería digital',
+    title1: 'Simulador interactivo de minería,',
     title2: 'con licencia por Red.',
-    text: 'Elige entre seis redes, suma Powers cuando necesites más capacidad y gestiona todo desde un único Dashboard.',
+    text: 'Elige entre seis redes y explora la actividad de minería simulada. Los importes mostrados no son ganancias reales ni fondos retirables.',
     chips: ['6 Redes', 'Primer mes USD 49, luego USD 99/mes', 'Power x1 incluido', 'Soporte directo'],
     micro: ['Cuenta gratis', 'Sin pago para registrarte', 'Acceso tras verificar válidamente el pago'],
     maskAlt: 'La máscara de BULLION: una máscara negra mate con finas líneas doradas y un emblema de lingote',
@@ -620,7 +620,7 @@ const es: Dict = {
     title: 'Lo esencial',
     more: 'Ver todas las preguntas',
     items: [
-      { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
+      { q: '¿Qué es BULLION?', a: 'BULLION ofrece una licencia de software de simulación de minería. Los HITS e importes mostrados son ilustrativos, no ganancias reales ni fondos retirables.' },
       { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Los clientes nuevos pueden empezar su primera Red por USD 49 el primer mes (oferta Welcome) y luego USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 99/mes en una sola Red; los demás Powers se consultan con BullionTeam.' },
       { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis. Una licencia disponible se activa solo después de verificar válidamente su pago.' },
       { q: '¿Cómo compro?', a: 'Crea tu cuenta, confirma tu correo, elige una licencia disponible en tu Dashboard y paga con USDT BEP20. El sistema verifica el pago y activa automáticamente la licencia.' },
@@ -628,11 +628,11 @@ const es: Dict = {
     ],
   },
   final: {
-    title: 'Tu acceso a la minería digital comienza acá.',
+    title: 'Tu acceso al simulador de minería comienza acá.',
     text: 'Creá tu cuenta gratis, confirmá tu correo y comprá una licencia disponible desde tu Dashboard.'
   },
   footer: {
-    tagline: 'Infraestructura de minería digital, creada para la próxima era.',
+    tagline: 'Software de simulación de minería digital, creada para la próxima era.',
     product: 'Producto',
     support: 'Soporte',
     account: 'Cuenta',
@@ -715,8 +715,8 @@ const es: Dict = {
       { time: '15:02', text: 'Ajustes actualizados' },
     ],
     controls: ['Iniciar', 'Pausar', 'Reanudar'],
-    manualTitle: 'Retiros',
-    manualText: 'Siempre manuales, a tu propia billetera.',
+    manualTitle: 'Valores ilustrativos',
+    manualText: 'No son ganancias reales de minería ni fondos retirables.',
     points: [
       'Inicia, pausa y reanuda tu software.',
       'Sigue las métricas y revisa tu historial de eventos.',
@@ -762,19 +762,19 @@ const es: Dict = {
       network: {
         label: 'Red',
         headline: 'Dónde funciona tu software',
-        text: 'La red digital en la que opera el software de Bullion. Cada Red tiene su propia licencia mensual.',
+        text: 'La red digital representada en el software de Bullion. Cada Red tiene su propia licencia mensual de acceso.',
       },
       power: {
         label: 'Power',
         headline: 'Cuánta capacidad tiene',
-        text: 'La capacidad operativa del software. Un Power mayor le da al software más capacidad operativa.',
+        text: 'Una configuración que modifica la actividad ilustrativa del software, no la potencia real de minería.',
       },
       dashboardTitle: 'Qué puedes hacer desde tu Dashboard',
       dashboardSubtitle: 'Disponible cuando tu licencia está activa.',
       dashboardItems: [
         { title: 'Operar tu software', text: 'Inicia, pausa y reanuda el software de Bullion en tu Red con licencia.' },
-        { title: 'Monitorear la actividad', text: 'Sigue métricas en vivo y revisa tu historial de eventos.' },
-        { title: 'Gestionar retiros', text: 'Retira manualmente las criptomonedas disponibles a tu propia billetera.' },
+        { title: 'Monitorear la actividad', text: 'Sigue métricas ilustrativas y revisa tu historial de eventos.' },
+        { title: 'Consultar el rendimiento ilustrativo', text: 'El software muestra valores de rendimiento ilustrativos, no ganancias reales de minería ni fondos disponibles para retirar.' },
         { title: 'Ajustar la configuración', text: 'Configura la experiencia según tus preferencias.' },
       ],
       dashboardNote: 'El Dashboard solo habilita las funciones que corresponden a tu compra.',
@@ -813,7 +813,7 @@ const es: Dict = {
       subtitle: 'Un resumen de lo que ofrece BULLION, cómo funciona el acceso y cómo contactar al equipo.',
       whatTitle: 'Qué obtienes',
       what: [
-        'Acceso al software de minería de Bullion en la Red que elijas',
+        'Acceso al simulador de minería de Bullion para la Red elegida',
         'Una licencia mensual con Power x1 incluido',
         'Powers opcionales: x2, x4, x8 y x12',
         'Un Dashboard habilitado para tu licencia',
@@ -841,7 +841,7 @@ const es: Dict = {
         {
           title: 'General',
           items: [
-            { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles.' },
+            { q: '¿Qué es BULLION?', a: 'BULLION ofrece una licencia de software de simulación de minería. Los HITS e importes mostrados son ilustrativos, no ganancias reales ni fondos retirables.' },
             { q: '¿Qué es una Red?', a: 'Una Red es la red digital donde opera el software de Bullion: BTC, ETH, SOL, LTC, DOGE o XMR.' },
             { q: '¿Cuál es la diferencia entre una Red y un Power?', a: 'Una Red es donde funciona el software. Un Power es la capacidad operativa del software (x1, x2, x4, x8, x12).' },
           ],
@@ -879,8 +879,8 @@ const es: Dict = {
           title: 'Cuenta y Dashboard',
           items: [
             { q: '¿Qué pasa si ingreso sin licencia?', a: 'Verás las licencias disponibles y el checkout directo. Las configuraciones con precio público se pagan en USDT BEP20; las configuraciones sin precio público pueden enviarse a soporte para cotizar. El Dashboard permanece bloqueado hasta que haya una licencia activa.' },
-            { q: '¿Cómo funcionan los retiros?', a: 'Las criptomonedas disponibles pueden ser retiradas manualmente por el usuario a su propia billetera. Los retiros nunca son automáticos y no tienen comisión.' },
-            { q: '¿Puedo cambiar mi billetera de retiro?', a: 'Sí. Puedes cambiar la billetera que usas para tus retiros.' },
+            { q: '¿Puedo retirar los valores de rendimiento mostrados?', a: 'No. Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.' },
+            { q: '¿Qué hago si tengo dudas sobre un pago anterior o una solicitud de retiro?', a: 'Contacta con el soporte oficial para solicitar una revisión o reembolso de una compra anterior. No envíes fondos adicionales para desbloquear el retiro de valores ilustrativos.' },
           ],
         },
         {
@@ -888,7 +888,7 @@ const es: Dict = {
           items: [
             { q: '¿Cómo mantengo segura mi cuenta?', a: 'Usa una contraseña fuerte y única, y nunca la compartas. BULLION no envía contraseñas por correo.' },
             { q: '¿Cómo contacto a BullionTeam?', a: 'Usá el enlace oficial de WhatsApp de este sitio, o Telegram en t.me/bullionteam.' },
-            { q: '¿Están garantizados los rendimientos?', a: 'No. Los activos digitales implican riesgo y nada en este sitio es asesoramiento financiero ni garantía de rendimientos.' },
+            { q: '¿Los rendimientos mostrados son ganancias reales de minería?', a: 'No. Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar.' },
           ],
         },
       ],
