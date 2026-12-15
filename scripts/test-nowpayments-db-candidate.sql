@@ -29,8 +29,12 @@ BEGIN
   IF NOT (v_first->>'created')::boolean THEN RAISE EXCEPTION 'first reservation did not create'; END IF;
   v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','simulator-no-earnings-v1');
   IF (v_second->>'created')::boolean OR (v_second->'order'->>'id')::uuid<>v_order THEN RAISE EXCEPTION 'duplicate order'; END IF;
-  IF NOT public.checkout_bind_nowpayments(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL) THEN RAISE EXCEPTION 'bind failed'; END IF;
-  IF public.checkout_bind_nowpayments(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL) THEN RAISE EXCEPTION 'binding not idempotent'; END IF;
+  BEGIN
+    PERFORM public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()-interval '1 minute');
+    RAISE EXCEPTION 'expired quote accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  IF NOT public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()+interval '10 minutes') THEN RAISE EXCEPTION 'bind failed'; END IF;
+  IF public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()+interval '10 minutes') THEN RAISE EXCEPTION 'binding not idempotent'; END IF;
   BEGIN
     PERFORM public.checkout_settle_nowpayments(v_order,'999999999999999999','finished',0.00049999,'btc',4900,'bc1qfictionaltestaddress');
     RAISE EXCEPTION 'underpayment accepted';
@@ -51,6 +55,17 @@ BEGIN
   IF v_count<>1 THEN RAISE EXCEPTION 'incorrect number of licenses'; END IF;
   IF NOT EXISTS(SELECT 1 FROM public.client_entitlements WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8' AND networks=ARRAY['BTC'] AND NOT withdrawals_enabled)
   THEN RAISE EXCEPTION 'entitlement missing or withdrawal unexpectedly enabled'; END IF;
+  -- An expired quote paid late must be recorded for review, not grant a second
+  -- entitlement or pretend an expired order was paid on time.
+  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[]::integer[],9900,19800,'test-v1-upgrade','btc','simulator-no-earnings-v1');
+  v_order:=(v_second->'order'->>'id')::uuid;
+  PERFORM public.checkout_bind_nowpayments(v_order,'999999999999999998','bc1qfictionaltestaddress2',0.0006,NULL);
+  PERFORM public.checkout_note_nowpayments(v_order,'999999999999999998','expired',0);
+  PERFORM public.checkout_note_nowpayments(v_order,'999999999999999998','finished',0.0006);
+  IF NOT EXISTS(SELECT 1 FROM public.nowpayments_checkout_orders WHERE id=v_order AND state='expired' AND provider_status='finished' AND actual_paid=0.0006)
+  THEN RAISE EXCEPTION 'late payment was not recorded'; END IF;
+  IF EXISTS(SELECT 1 FROM public.client_entitlements WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8' AND 'ETH'=ANY(networks))
+  THEN RAISE EXCEPTION 'late payment incorrectly granted an upgrade'; END IF;
   RAISE NOTICE 'synthetic reservation, consent, binding, mismatch, underpayment, duplicate and activation tests passed';
 END; $test$;
 ROLLBACK;

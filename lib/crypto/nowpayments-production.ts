@@ -69,6 +69,9 @@ function config(env: Env) {
   }
   return { apiKey: env.NOWPAYMENTS_API_KEY, secret: env.NOWPAYMENTS_IPN_SECRET }
 }
+export function nowpaymentsProductionReady(env: Env): boolean {
+  try { config(env); return true } catch { return false }
+}
 async function call(env: Env, path: string, method: 'GET' | 'POST', fetcher: Fetcher, payload?: RecordData) {
   const { apiKey } = config(env)
   const response = await fetcher(BASE + path, {
@@ -78,6 +81,21 @@ async function call(env: Env, path: string, method: 'GET' | 'POST', fetcher: Fet
   })
   if (!response.ok) throw Error('nowpayments_provider_unavailable')
   return obj(await response.json())
+}
+export async function listProductionCurrencies(env:Env,fetcher:Fetcher=fetch):Promise<CryptoCurrency[]> {
+  const response=await call(env,'/merchant/coins','GET',fetcher)
+  if(!Array.isArray(response.selectedCurrencies) || !response.selectedCurrencies.every(v=>typeof v==='string'))
+    throw Error('invalid_merchant_currencies')
+  const selected=new Set(response.selectedCurrencies.map(c=>String(c).toLowerCase()))
+  // Provider accounts can enable fiat-related products; never expose those from this adapter.
+  return CRYPTO_CURRENCIES.filter(c=>selected.has(c))
+}
+export async function checkProductionMinimum(env:Env,currency:CryptoCurrency,priceCents:number,fetcher:Fetcher=fetch) {
+  if(!isCurrency(currency)||!Number.isSafeInteger(priceCents)||priceCents<=0)throw Error('invalid_order')
+  const params=new URLSearchParams({currency_from:currency,currency_to:'usdtbsc',fiat_equivalent:'usd',is_fixed_rate:'true',is_fee_paid_by_user:'false'})
+  const response=await call(env,'/min-amount?'+params.toString(),'GET',fetcher)
+  if(cmp(response.min_amount,0)<=0||cmp(response.fiat_equivalent,0)<=0||cmp(response.fiat_equivalent,priceCents/100)>0)
+    throw Error('provider_minimum_not_met')
 }
 function paymentFields(data: RecordData, order: ReservedOrder) {
   assertQuote(order)
@@ -98,7 +116,7 @@ function paymentFields(data: RecordData, order: ReservedOrder) {
 /** Caller MUST reserve the order in the DB first, then atomically bind the returned payment.
  * Do not retry a timeout automatically: reconcile ambiguous creates before a second attempt.
  */
-export async function createProductionPayment(env: Env, order: ReservedOrder, fetcher: Fetcher = fetch): Promise<BoundPayment> {
+export async function createProductionPayment(env: Env, order: ReservedOrder, fetcher: Fetcher = fetch): Promise<BoundPayment & { quoteExpiresAt:string }> {
   assertQuote(order)
   const response = await call(env, '/payment', 'POST', fetcher, {
     price_amount: order.priceCents / 100, price_currency: 'usd', pay_currency: order.currency,
@@ -107,7 +125,13 @@ export async function createProductionPayment(env: Env, order: ReservedOrder, fe
   })
   const { status, ...payment } = paymentFields(response, order)
   if (status !== 'waiting') throw Error('unexpected_initial_status')
-  return payment
+  // Never present an estimate without the provider's explicit validity period.
+  const estimate=await call(env,'/payment/'+payment.paymentId+'/update-merchant-estimate','POST',fetcher)
+  if(paymentId(estimate.id)!==payment.paymentId||cmp(estimate.pay_amount,0)<=0||typeof estimate.expiration_estimate_date!=='string')
+    throw Error('invalid_provider_estimate')
+  const expires=Date.parse(estimate.expiration_estimate_date)
+  if(!Number.isFinite(expires)||expires<=Date.now()||expires>Date.now()+24*60*60*1000)throw Error('invalid_provider_estimate_expiration')
+  return {...payment,payAmount:decimal(estimate.pay_amount).text,quoteExpiresAt:new Date(expires).toISOString()}
 }
 
 /** Only use with a payment already bound to the reserved order on the server. */
@@ -121,7 +145,7 @@ export async function readProductionPayment(env: Env, bound: BoundPayment, fetch
   const paid = response.actually_paid ?? 0
   const complete = observed.status === 'finished' &&
     cmp(paid, bound.payAmount) >= 0 && cmp(paid, observed.payAmount) >= 0
-  return { paymentId: id, status: observed.status, fullyPaid: complete }
+  return { paymentId: id, status: observed.status, fullyPaid: complete, actualPaid: decimal(paid).text }
 }
 
 /** Authenticates the flat provider notification. Re-fetch authoritative payment state before settling,

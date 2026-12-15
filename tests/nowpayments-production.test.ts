@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { createProductionPayment, readProductionPayment, verifyProductionIpn, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
+import { createProductionPayment, readProductionPayment, verifyProductionIpn, listProductionCurrencies, checkProductionMinimum, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
 
 const env = { VERCEL_ENV:'production', BULLION_NOWPAYMENTS_ENABLED:'true', NOWPAYMENTS_API_KEY:'fake-test-key', NOWPAYMENTS_IPN_SECRET:'fake-test-secret' }
 const order: ReservedOrder = { id:'12345678-1234-4234-8234-123456789abc', priceCents:1500, currency:'btc' }
@@ -14,7 +14,11 @@ test('disabled or preview configuration cannot create a live payment', async () 
   await assert.rejects(createProductionPayment({...env,NOWPAYMENTS_IPN_SECRET:''},order,never), /not_enabled/)
 })
 test('crypto-only direct API creation; pinned callback, trusted USD price, no payout override', async () => {
+  const quoteExpiresAt=new Date(Date.now()+10*60*1000).toISOString()
   const result = await createProductionPayment(env,order,async (url,init)=>{
+    if(url.endsWith('/123/update-merchant-estimate')){
+      assert.equal(init.method,'POST');return Response.json({id:'123',pay_amount:'0.00015',expiration_estimate_date:quoteExpiresAt})
+    }
     assert.equal(url,'https://api.nowpayments.io/v1/payment')
     assert.equal(init.method,'POST')
     assert.equal(init.redirect,'error')
@@ -28,7 +32,7 @@ test('crypto-only direct API creation; pinned callback, trusted USD price, no pa
     assert.match(body.order_description,/simulator/)
     return Response.json(payment)
   })
-  assert.deepEqual(result,bound)
+  assert.deepEqual(result,{...bound,quoteExpiresAt})
 })
 test('reject invalid order, fiat currency, and provider response mismatch', async () => {
   await assert.rejects(createProductionPayment(env,{...order,priceCents:0},never),/invalid_order/)
@@ -68,4 +72,21 @@ test('signed IPN is authenticated, unsigned, tampered, nested and disabled paylo
   assert.equal(verifyProductionIpn(env,{...data,nested:{x:1}},signature),false)
   assert.equal(verifyProductionIpn(env,data,null),false)
   assert.equal(verifyProductionIpn({...env,BULLION_NOWPAYMENTS_ENABLED:'false'},data,signature),false)
+})
+
+test('merchant currencies and minimum checks are read-only and reject fiat/unsupported amounts',async()=>{
+  const coins=await listProductionCurrencies(env,async(url,init)=>{
+    assert.equal(url,'https://api.nowpayments.io/v1/merchant/coins');assert.equal(init.method,'GET')
+    return Response.json({selectedCurrencies:['BTC','ETH','usd','visa']})
+  })
+  assert.deepEqual(coins,['btc','eth'])
+  await checkProductionMinimum(env,'btc',4900,async(url,init)=>{
+    assert.equal(init.method,'GET');const query=new URL(url).searchParams
+    assert.equal(query.get('currency_to'),'usdtbsc');assert.equal(query.get('fiat_equivalent'),'usd')
+    return Response.json({min_amount:0.00001,fiat_equivalent:10})
+  })
+  await assert.rejects(checkProductionMinimum(env,'btc',4900,async()=>Response.json({min_amount:0.002,fiat_equivalent:100})),/minimum/)
+})
+test('never present a payment without a current provider estimate',async()=>{
+  await assert.rejects(createProductionPayment(env,order,async(url)=>Response.json(url.endsWith('/payment')?payment:{id:'123',pay_amount:'0.00015',expiration_estimate_date:'2020-01-01T00:00:00Z'})),/estimate_expiration/)
 })

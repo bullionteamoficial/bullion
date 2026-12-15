@@ -6,6 +6,7 @@ import { useSelection, quoteSelection } from '@/lib/selection'
 import { NETWORK_OPTIONS } from '@/lib/control-center-shared'
 import { useLanguage } from '@/components/language-provider'
 import { CryptoPaymentHelp } from '@/components/crypto-payment-help'
+import { NowPaymentsCheckout } from '@/components/nowpayments-checkout'
 
 type Order = {
   id:string; networks:string[]; powers:number[]; amount:number|string; basePrice:number|string|null;
@@ -71,6 +72,7 @@ export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolea
   const [order,setOrder] = useState<Order|null>(null)
   const [paymentMethod,setPaymentMethod] = useState<'bep20'|'tron'>('bep20')
   const isTron=order ? order.method==='usdt-trc20' : paymentMethod==='tron'
+  const [providerOrderOpen,setProviderOrderOpen] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [copied,setCopied] = useState(false)
@@ -99,7 +101,7 @@ export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolea
   },[refresh])
 
   const createOrder=async()=>{
-    if (!ready || busy) return
+    if (!ready || busy || providerOrderOpen) return
     setBusy(true);setError('')
     try {
       const response=await fetch(paymentMethod==='tron'?'/api/checkout/tron':'/api/checkout',{
@@ -150,7 +152,7 @@ export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolea
       {!order ? (
         <>
           {(networks.length === 0 || !ready) && <p className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-muted-foreground">{networks.length === 0 ? c.noSelection : c.manual}</p>}
-          <button type="button" onClick={createOrder} disabled={!ready || busy}
+          <button type="button" onClick={createOrder} disabled={!ready || busy || providerOrderOpen}
             className="btn-gold mt-6 flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-bold shadow-[0_12px_35px_-22px_rgba(214,175,98,0.75)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Wallet className="size-4" aria-hidden="true" />}
             {busy ? c.loading : c.buy}
@@ -196,6 +198,9 @@ export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolea
         </div>
       )}
 
+      <NowPaymentsCheckout purchase={{networks,powers}} purpose="license" ready={ready}
+        blockedByOther={Boolean(order && (['review','detected','confirmed','activating'].includes(order.status) || (order.status==='awaiting_payment'&&!expired)))}
+        onOpenChange={setProviderOrderOpen} />
       <div className="mt-6"><CryptoPaymentHelp location="checkout" compact method={isTron?'tron':'bep20'} /></div>
 
       <details className="group mt-7 rounded-xl border border-white/10 bg-white/[0.018] p-4 transition hover:border-gold/25">
