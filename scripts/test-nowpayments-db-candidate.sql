@@ -72,6 +72,13 @@ BEGIN
   THEN RAISE EXCEPTION 'late payment was not recorded'; END IF;
   IF EXISTS(SELECT 1 FROM public.client_entitlements WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8' AND 'ETH'=ANY(networks))
   THEN RAISE EXCEPTION 'late payment incorrectly granted an upgrade'; END IF;
+  UPDATE public.licenses SET starts_at=now()-interval '32 days',expires_at=now()-interval '2 days',status='expired' WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8';
+  UPDATE public.client_entitlements SET powers=ARRAY[2],powers_expires_at=now()-interval '1 day' WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8';
+  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[2],29700,29700,'test-v1','btc','simulator-no-earnings-v1');
+  v_order:=(v_second->'order'->>'id')::uuid;
+  PERFORM public.checkout_bind_nowpayments_quote(v_order,'999999999999999997','bc1qfictionaltestaddress3',0.0009,NULL,now()+interval '10 minutes');
+  PERFORM public.checkout_settle_nowpayments(v_order,'999999999999999997','finished',0.0009,'btc',29700,'bc1qfictionaltestaddress3');
+  IF NOT EXISTS(SELECT 1 FROM public.client_entitlements WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8' AND powers=ARRAY[2] AND powers_expires_at=now()+interval '30 days') THEN RAISE EXCEPTION 'renewal retained stale power expiration'; END IF;
   RAISE NOTICE 'synthetic reservation, consent, binding, mismatch, underpayment, duplicate and activation tests passed';
 END; $test$;
 ROLLBACK;
