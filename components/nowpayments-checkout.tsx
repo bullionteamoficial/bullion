@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Wallet, Copy, CheckCircle2 } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 
@@ -27,17 +27,24 @@ export function NowPaymentsCheckout({purchase,purpose,ready,blockedByOther=false
   const [expanded,setExpanded]=useState(false)
   const [currencies,setCurrencies]=useState<Currency[]>([])
   const [currency,setCurrency]=useState<Currency>('btc')
-  const [consent,setConsent]=useState(false)
+  const [accepted,setAccepted]=useState('')
+  const selection=JSON.stringify([purpose,purchase,currency])
+  const consent=accepted===selection
+  const requestVersion=useRef(0)
+  const submitting=useRef(false)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [copied,setCopied]=useState('')
   const [clock,setClock]=useState(Date.now)
   const endpoint='/api/checkout/nowpayments?purpose='+purpose
   const refresh=useCallback(async()=>{
+    if(submitting.current)return
+    const version=++requestVersion.current
     try{
       const r=await fetch(endpoint,{cache:'no-store'})
       if(!r.ok)return
       const data=await r.json() as {available?:boolean;currencies?:Currency[];order:Order|null}
+      if(version!==requestVersion.current)return
       setAvailable(data.available===true)
       const offered=CURRENCIES.filter(([c])=>data.currencies?.includes(c)).map(([c])=>c)
       setCurrencies(offered)
@@ -57,6 +64,10 @@ export function NowPaymentsCheckout({purchase,purpose,ready,blockedByOther=false
   if(!available)return null
   const start=async()=>{
     if(!ready||blockedByOther||busy||!consent||isOpen(order)||!currencies.includes(currency))return
+    if(submitting.current)return
+    submitting.current=true
+    // A GET started before this POST must not hide a newly created payment.
+    requestVersion.current++
     setBusy(true);setError('');setCopied('')
     try{
       const resp=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -64,10 +75,12 @@ export function NowPaymentsCheckout({purchase,purpose,ready,blockedByOther=false
       if(!resp.ok)throw Error('not_ready')
       const data=await resp.json() as {order:Order|null}
       setOrder(data.order)
+      setAccepted('')
     }catch{
       setError(es?'No se pudo confirmar la creación de la orden. No envíes fondos ni generes otra orden hasta consultar el estado.':'Order creation could not be confirmed. Do not send funds or create another order until you check its status.')
+      submitting.current=false
       await refresh()
-    }finally{setBusy(false)}
+    }finally{submitting.current=false;setBusy(false)}
   }
   const copy=async(value:string,label:string)=>{try{await navigator.clipboard.writeText(value);setCopied(label)}catch{setCopied('')}}
   const active=isOpen(order)
@@ -88,7 +101,7 @@ export function NowPaymentsCheckout({purchase,purpose,ready,blockedByOther=false
           </select>
         </label>
         <label className="flex items-start gap-3 text-xs leading-relaxed text-foreground">
-          <input type="checkbox" checked={consent} onChange={e=>setConsent(e.currentTarget.checked)} className="mt-1 shrink-0"/>
+          <input type="checkbox" checked={consent} onChange={e=>setAccepted(e.currentTarget.checked?selection:'')} className="mt-1 shrink-0"/>
           <span>{es?'Entiendo que compro una licencia de simulación de minería. Los HITS y valores mostrados no son ganancias reales ni fondos retirables.':'I understand that I am purchasing a mining simulator license. Displayed HITS and values are not actual earnings or withdrawable funds.'}</span>
         </label>
         <button type="button" onClick={()=>void start()} disabled={!ready||busy||!consent} className="btn-gold flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-3 font-semibold disabled:opacity-50">
