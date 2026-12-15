@@ -119,3 +119,12 @@ test('checkout describes illustrative performance and license access before any 
   assert.ok(panel.includes('Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.'))
   assert.ok(panel.includes('Performance values are illustrative and do not represent actual mining earnings or funds available for withdrawal. Your purchase is a software access license.'))
 })
+
+
+test('help and how-it-works distinguish illustrative values from withdrawable funds', () => {
+  const copy = read('lib/content.ts')
+  assert.ok(!copy.includes('Withdraw available cryptocurrency manually to your own wallet.'))
+  assert.ok(!copy.includes('Las criptomonedas disponibles pueden ser retiradas manualmente'))
+  assert.ok(copy.includes('No envíes fondos adicionales para desbloquear el retiro de valores ilustrativos.'))
+  assert.ok(copy.includes('Do not send additional funds to unlock a withdrawal of illustrative values.'))
+})
