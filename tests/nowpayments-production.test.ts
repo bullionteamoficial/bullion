@@ -1,0 +1,71 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
+import { createProductionPayment, readProductionPayment, verifyProductionIpn, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
+
+const env = { VERCEL_ENV:'production', BULLION_NOWPAYMENTS_ENABLED:'true', NOWPAYMENTS_API_KEY:'fake-test-key', NOWPAYMENTS_IPN_SECRET:'fake-test-secret' }
+const order: ReservedOrder = { id:'12345678-1234-4234-8234-123456789abc', priceCents:1500, currency:'btc' }
+const payment = { payment_id:123, order_id:order.id, price_amount:15, price_currency:'usd', pay_currency:'btc', pay_amount:'0.00015', pay_address:'bc1qfakeonlytestaddress', payment_status:'waiting' }
+const bound: BoundPayment = { ...order,paymentId:'123',payAmount:'0.00015',payAddress:payment.pay_address,extraId:null }
+const never = async ():Promise<Response> => { throw Error('unexpected HTTP') }
+test('disabled or preview configuration cannot create a live payment', async () => {
+  await assert.rejects(createProductionPayment({...env,BULLION_NOWPAYMENTS_ENABLED:'false'},order,never), /not_enabled/)
+  await assert.rejects(createProductionPayment({...env,VERCEL_ENV:'preview'},order,never), /not_enabled/)
+  await assert.rejects(createProductionPayment({...env,NOWPAYMENTS_IPN_SECRET:''},order,never), /not_enabled/)
+})
+test('crypto-only direct API creation; pinned callback, trusted USD price, no payout override', async () => {
+  const result = await createProductionPayment(env,order,async (url,init)=>{
+    assert.equal(url,'https://api.nowpayments.io/v1/payment')
+    assert.equal(init.method,'POST')
+    assert.equal(init.redirect,'error')
+    const body=JSON.parse(String(init.body))
+    assert.equal(body.price_amount,15)
+    assert.equal(body.pay_currency,'btc')
+    assert.equal(body.order_id,order.id)
+    assert.equal(body.ipn_callback_url,'https://bullionmining.app/api/checkout/nowpayments/ipn')
+    assert.equal('payout_address' in body,false)
+    assert.equal('customer_email' in body,false)
+    assert.match(body.order_description,/simulator/)
+    return Response.json(payment)
+  })
+  assert.deepEqual(result,bound)
+})
+test('reject invalid order, fiat currency, and provider response mismatch', async () => {
+  await assert.rejects(createProductionPayment(env,{...order,priceCents:0},never),/invalid_order/)
+  await assert.rejects(createProductionPayment(env,{...order,currency:'usd' as ReservedOrder['currency']},never),/invalid_order/)
+  for (const changed of [{order_id:'other'},{price_amount:14},{pay_currency:'eth'},{payment_status:'finished'}]) {
+    await assert.rejects(createProductionPayment(env,order,async()=>Response.json({...payment,...changed})))
+  }
+})
+test('only finished, matching, completely paid orders qualify for future transactional settlement', async () => {
+  for (const status of ['waiting','confirming','confirmed','sending','partially_paid','failed','expired','refunded']) {
+    const r = await readProductionPayment(env,bound,async()=>Response.json({...payment,payment_status:status,actually_paid:'0.00015'}))
+    assert.equal(r.fullyPaid,false,status)
+  }
+  for (const paid of ['0.00014999999999',0]) {
+    const r = await readProductionPayment(env,bound,async()=>Response.json({...payment,payment_status:'finished',actually_paid:paid}))
+    assert.equal(r.fullyPaid,false)
+  }
+  const r = await readProductionPayment(env,bound,async(url,init)=>{
+    assert.equal(url,'https://api.nowpayments.io/v1/payment/123')
+    assert.equal(init.method,'GET')
+    return Response.json({...payment,payment_status:'finished',actually_paid:1.5e-4})
+  })
+  assert.equal(r.fullyPaid,true)
+})
+test('different payment, order, quote, address or increased amount does not settle', async () => {
+  for (const changed of [{payment_id:124},{order_id:'other'},{price_amount:14},{pay_address:'differentfakeaddress'},{pay_currency:'eth'}]) {
+    await assert.rejects(readProductionPayment(env,bound,async()=>Response.json({...payment,payment_status:'finished',actually_paid:'0.00015',...changed})))
+  }
+  const r = await readProductionPayment(env,bound,async()=>Response.json({...payment,payment_status:'finished',pay_amount:'0.00016',actually_paid:'0.00015'}))
+  assert.equal(r.fullyPaid,false)
+})
+test('signed IPN is authenticated, unsigned, tampered, nested and disabled payloads rejected', () => {
+  const data = {...payment,payment_status:'finished',actually_paid:'0.00015'}
+  const signature=createHmac('sha512',env.NOWPAYMENTS_IPN_SECRET).update(JSON.stringify(Object.fromEntries(Object.keys(data).sort().map(k=>[k,(data as Record<string,unknown>)[k]])))).digest('hex')
+  assert.equal(verifyProductionIpn(env,data,signature),true)
+  assert.equal(verifyProductionIpn(env,{...data,actually_paid:'1'},signature),false)
+  assert.equal(verifyProductionIpn(env,{...data,nested:{x:1}},signature),false)
+  assert.equal(verifyProductionIpn(env,data,null),false)
+  assert.equal(verifyProductionIpn({...env,BULLION_NOWPAYMENTS_ENABLED:'false'},data,signature),false)
+})
