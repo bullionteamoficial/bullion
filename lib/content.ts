@@ -34,7 +34,7 @@ const en = {
     language: 'Language',
   },
   cta: {
-    start: 'Start your digital mining journey',
+    start: 'Explore mining simulation',
     how: 'How it works',
     createAccount: 'Create my free account',
     talk: 'Talk to BullionTeam',
@@ -45,10 +45,10 @@ const en = {
     login: 'Login',
   },
   hero: {
-    eyebrow: 'Digital mining infrastructure',
-    title1: 'Professional mining software,',
+    eyebrow: 'Digital mining simulation software',
+    title1: 'Interactive mining simulator,',
     title2: 'licensed by Network.',
-    text: 'Choose a Network, activate your license, and access the digital mining software from one Dashboard.',
+    text: 'Choose a Network and explore simulated mining activity. Displayed amounts are not actual earnings or withdrawable funds.',
     chips: ['6 Networks', 'First month $49, then $99/month', 'Power x1 included', 'Direct support'],
     micro: ['Free account', 'No payment to register', 'Access after valid payment verification'],
     maskAlt: 'The BULLION mask: a matte black mask with fine gold inlay lines and an ingot emblem',
@@ -134,7 +134,7 @@ const en = {
     title: 'The essentials',
     more: 'See all questions',
     items: [
-      { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
+      { q: 'What is BULLION?', a: 'BULLION is a mining simulation software license. HITS and displayed amounts are illustrative, not actual mining earnings or withdrawable funds.' },
       { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. New customers can start their first Network for $49 the first month (Welcome offer), then $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $99/month on a single Network; other Powers are priced through BullionTeam.' },
       { q: 'Do I get access when I register?', a: 'No. Registering is free. An eligible license activates only after its payment is validly verified.' },
       { q: 'How do I buy?', a: 'Create your account, confirm your email, choose an available license in your Dashboard and pay with USDT BEP20. The system verifies the payment and activates eligible licenses automatically.' },
@@ -142,11 +142,11 @@ const en = {
     ],
   },
   final: {
-    title: 'Your access to digital mining starts here.',
+    title: 'Your access to the mining simulator starts here.',
     text: 'Create your free account, confirm your email and purchase an available license from your Dashboard.'
   },
   footer: {
-    tagline: 'Digital mining infrastructure, built for the next era.',
+    tagline: 'Digital mining simulation software, built for the next era.',
     product: 'Product',
     support: 'Support',
     account: 'Account',
@@ -327,7 +327,7 @@ const en = {
       subtitle: 'A quick overview of what BULLION offers, how access works and how to reach the team.',
       whatTitle: 'What you get',
       what: [
-        'Access to the Bullion mining software on the Network you choose',
+        'Access to the Bullion mining simulator for the selected Network',
         'A monthly license with Power x1 included',
         'Optional Powers: x2, x4, x8 and x12',
         'A Dashboard enabled for your license',
@@ -355,7 +355,7 @@ const en = {
         {
           title: 'General',
           items: [
-            { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks.' },
+            { q: 'What is BULLION?', a: 'BULLION is a mining simulation software license. HITS and displayed amounts are illustrative, not actual mining earnings or withdrawable funds.' },
             { q: 'What is a Network?', a: 'A Network is the digital network where the Bullion software operates: BTC, ETH, SOL, LTC, DOGE or XMR.' },
             { q: 'What is the difference between a Network and a Power?', a: 'A Network is where the software runs. A Power is the software’s operating capability (x1, x2, x4, x8, x12).' },
           ],
@@ -520,7 +520,7 @@ const es: Dict = {
     language: 'Idioma',
   },
   cta: {
-    start: 'Comenzá tu experiencia de minería digital',
+    start: 'Explorá la simulación de minería digital',
     how: 'Cómo funciona',
     createAccount: 'Crear mi cuenta gratis',
     talk: 'Hablar con BullionTeam',
@@ -531,10 +531,10 @@ const es: Dict = {
     login: 'Ingresar',
   },
   hero: {
-    eyebrow: 'Infraestructura de minería digital',
-    title1: 'Software de minería profesional,',
+    eyebrow: 'Software de simulación de minería digital',
+    title1: 'Simulador interactivo de minería,',
     title2: 'con licencia por Red.',
-    text: 'Elige entre seis redes, suma Powers cuando necesites más capacidad y gestiona todo desde un único Dashboard.',
+    text: 'Elige entre seis redes y explora la actividad de minería simulada. Los importes mostrados no son ganancias reales ni fondos retirables.',
     chips: ['6 Redes', 'Primer mes USD 49, luego USD 99/mes', 'Power x1 incluido', 'Soporte directo'],
     micro: ['Cuenta gratis', 'Sin pago para registrarte', 'Acceso tras verificar válidamente el pago'],
     maskAlt: 'La máscara de BULLION: una máscara negra mate con finas líneas doradas y un emblema de lingote',
@@ -620,7 +620,7 @@ const es: Dict = {
     title: 'Lo esencial',
     more: 'Ver todas las preguntas',
     items: [
-      { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
+      { q: '¿Qué es BULLION?', a: 'BULLION ofrece una licencia de software de simulación de minería. Los HITS e importes mostrados son ilustrativos, no ganancias reales ni fondos retirables.' },
       { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Los clientes nuevos pueden empezar su primera Red por USD 49 el primer mes (oferta Welcome) y luego USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 99/mes en una sola Red; los demás Powers se consultan con BullionTeam.' },
       { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis. Una licencia disponible se activa solo después de verificar válidamente su pago.' },
       { q: '¿Cómo compro?', a: 'Crea tu cuenta, confirma tu correo, elige una licencia disponible en tu Dashboard y paga con USDT BEP20. El sistema verifica el pago y activa automáticamente la licencia.' },
@@ -628,11 +628,11 @@ const es: Dict = {
     ],
   },
   final: {
-    title: 'Tu acceso a la minería digital comienza acá.',
+    title: 'Tu acceso al simulador de minería comienza acá.',
     text: 'Creá tu cuenta gratis, confirmá tu correo y comprá una licencia disponible desde tu Dashboard.'
   },
   footer: {
-    tagline: 'Infraestructura de minería digital, creada para la próxima era.',
+    tagline: 'Software de simulación de minería digital, creada para la próxima era.',
     product: 'Producto',
     support: 'Soporte',
     account: 'Cuenta',
@@ -813,7 +813,7 @@ const es: Dict = {
       subtitle: 'Un resumen de lo que ofrece BULLION, cómo funciona el acceso y cómo contactar al equipo.',
       whatTitle: 'Qué obtienes',
       what: [
-        'Acceso al software de minería de Bullion en la Red que elijas',
+        'Acceso al simulador de minería de Bullion para la Red elegida',
         'Una licencia mensual con Power x1 incluido',
         'Powers opcionales: x2, x4, x8 y x12',
         'Un Dashboard habilitado para tu licencia',
@@ -841,7 +841,7 @@ const es: Dict = {
         {
           title: 'General',
           items: [
-            { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles.' },
+            { q: '¿Qué es BULLION?', a: 'BULLION ofrece una licencia de software de simulación de minería. Los HITS e importes mostrados son ilustrativos, no ganancias reales ni fondos retirables.' },
             { q: '¿Qué es una Red?', a: 'Una Red es la red digital donde opera el software de Bullion: BTC, ETH, SOL, LTC, DOGE o XMR.' },
             { q: '¿Cuál es la diferencia entre una Red y un Power?', a: 'Una Red es donde funciona el software. Un Power es la capacidad operativa del software (x1, x2, x4, x8, x12).' },
           ],
