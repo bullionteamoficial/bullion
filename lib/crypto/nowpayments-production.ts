@@ -82,6 +82,21 @@ async function call(env: Env, path: string, method: 'GET' | 'POST', fetcher: Fet
   if (!response.ok) throw Error('nowpayments_provider_unavailable')
   return obj(await response.json())
 }
+/** Separate verification-only path: it cannot create a payment or change a quote. */
+export async function verifyProductionMerchant(env:Env,fetcher:Fetcher=fetch):Promise<{currencies:CryptoCurrency[];ipnConfigured:boolean}> {
+  if(env.VERCEL_ENV!=='production'||env.BULLION_NOWPAYMENTS_VERIFY_ONLY!=='true'||!env.NOWPAYMENTS_API_KEY?.trim())
+    throw Error('verification_not_enabled')
+  const response=await fetcher(BASE+'/merchant/coins',{
+    method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),
+    headers:{'x-api-key':env.NOWPAYMENTS_API_KEY,accept:'application/json'},
+  })
+  if(!response.ok)throw Error('merchant_authentication_failed')
+  const record=obj(await response.json())
+  if(!Array.isArray(record.selectedCurrencies)||!record.selectedCurrencies.every(v=>typeof v==='string'))
+    throw Error('invalid_merchant_currencies')
+  const selected=new Set(record.selectedCurrencies.map(c=>String(c).toLowerCase()))
+  return {currencies:CRYPTO_CURRENCIES.filter(c=>selected.has(c)),ipnConfigured:!!env.NOWPAYMENTS_IPN_SECRET?.trim()}
+}
 export async function listProductionCurrencies(env:Env,fetcher:Fetcher=fetch):Promise<CryptoCurrency[]> {
   const response=await call(env,'/merchant/coins','GET',fetcher)
   if(!Array.isArray(response.selectedCurrencies) || !response.selectedCurrencies.every(v=>typeof v==='string'))

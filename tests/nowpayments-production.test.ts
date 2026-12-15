@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { createProductionPayment, readProductionPayment, verifyProductionIpn, listProductionCurrencies, checkProductionMinimum, refreshProductionEstimate, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
+import { createProductionPayment, readProductionPayment, verifyProductionIpn, listProductionCurrencies, checkProductionMinimum, refreshProductionEstimate, verifyProductionMerchant, type BoundPayment, type ReservedOrder } from '../lib/crypto/nowpayments-production'
 
 const env = { VERCEL_ENV:'production', BULLION_NOWPAYMENTS_ENABLED:'true', NOWPAYMENTS_API_KEY:'fake-test-key', NOWPAYMENTS_IPN_SECRET:'fake-test-secret' }
 const order: ReservedOrder = { id:'12345678-1234-4234-8234-123456789abc', priceCents:1500, currency:'btc' }
@@ -100,4 +100,17 @@ test('estimate refresh keeps the original payment identifier and rejects a misma
   })
   assert.deepEqual(refreshed,{payAmount:'0.00014',quoteExpiresAt})
   await assert.rejects(refreshProductionEstimate(env,'123',async()=>Response.json({id:'124',pay_amount:'0.00014',expiration_estimate_date:quoteExpiresAt})),/invalid_provider_estimate/)
+})
+
+test('merchant authentication verification is GET-only and works without enabling checkout',async()=>{
+  const verifyEnv={...env,BULLION_NOWPAYMENTS_ENABLED:'false',BULLION_NOWPAYMENTS_VERIFY_ONLY:'true'}
+  const result=await verifyProductionMerchant(verifyEnv,async(url,init)=>{
+    assert.equal(url,'https://api.nowpayments.io/v1/merchant/coins')
+    assert.equal(init.method,'GET')
+    assert.equal(init.redirect,'error')
+    return Response.json({selectedCurrencies:['BTC','usd','USDTBSC']})
+  })
+  assert.deepEqual(result,{currencies:['btc','usdtbsc'],ipnConfigured:true})
+  await assert.rejects(createProductionPayment(verifyEnv,order,never),/not_enabled/)
+  await assert.rejects(verifyProductionMerchant({...verifyEnv,VERCEL_ENV:'preview'},never),/verification_not_enabled/)
 })
