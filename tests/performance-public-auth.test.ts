@@ -11,7 +11,7 @@ const provider = read('components/public-auth-provider.tsx')
 const dashboard = read('app/dashboard/page.tsx')
 const loading = read('app/dashboard/loading.tsx')
 const admin = read('lib/supabase/admin-overview.ts')
-const checkout = read('app/api/checkout/route.ts')
+const checkout = read('app/api/checkout/nowpayments/route.ts')
 const home = read('app/(site)/page.tsx')
 const deferred = read('components/deferred-dashboard-preview.tsx')
 
@@ -25,7 +25,8 @@ describe('public-navigation performance boundaries', () => {
     assert.match(proxy, /if \(!isDashboard\) return NextResponse\.next/)
     assert.ok(proxy.indexOf('if (!isDashboard)') < proxy.indexOf('supabase.auth.getUser()'))
     assert.match(dashboard, /supabase\.auth\.getUser\(\)/)
-    assert.match(checkout, /await identity\(\)/)
+    assert.equal(checkout.split('await db.auth.getUser()').length,3)
+    assert.equal(checkout.split('!user.email_confirmed_at').length,3)
   })
   it('shares browser session with public navigation after initial session event', () => {
     assert.match(provider, /onAuthStateChange/)

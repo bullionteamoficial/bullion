@@ -63,13 +63,12 @@ test('refuse spoofed or unconfirmed transfers even if indexed by account history
  assert.equal(verify({receipt:{...receipt,log:[{...receipt.log![0],topics:[...receipt.log![0].topics.slice(0,2),'0'.repeat(64)]}]}}).kind,'ignore')
 })
 
-test('TRC20 checkout server validates order and requires a secret-keyed provider',()=>{
+test('TRC20 order creation is retired while the protected scanner remains operational',()=>{
  const api=readFileSync('app/api/checkout/tron/route.ts','utf8')
  const tron=readFileSync('lib/crypto/tron-server.ts','utf8')
  const scanner=readFileSync('lib/crypto/scan-tron-orders.ts','utf8')
- assert.match(api,/tronCheckoutEnabled\(\)/)
- assert.match(api,/checkout_create_tron_order/)
- assert.match(api,/commercialSnapshot\(networks as string\[\],powers as number\[\],welcome\)/)
+ assert.match(api,/status: 410/)
+ assert.doesNotMatch(api,/checkout_create_tron_order|crypto_payment_receivers_v2/)
  assert.match(tron,/TRON-PRO-API-KEY/)
  assert.match(tron,/walletsolidity\/gettransactioninfobyid/)
  assert.match(scanner,/checkout_settle_verified_tron/)
@@ -109,7 +108,7 @@ test('TRON pending-order expiration never disables late-payment reconciliation',
  assert.match(migration,/expires_at<=now\(\)/)
  assert.match(scanner,/checkout_expire_tron_orders/)
  assert.match(scanner,/\.in\('status',\['awaiting_payment','expired'\]\)/)
- assert.match(api,/checkout_expire_tron_orders/)
+ assert.doesNotMatch(api,/checkout_expire_tron_orders/)
  assert.match(migration,/REVOKE ALL ON FUNCTION/)
 })
 
@@ -124,10 +123,10 @@ test('activation audit reads solidified TRON account state but cannot alter wall
  assert.match(cron,/timingSafeEqual/)
 })
 
-test('real TRON checkout fails closed if any enabled receiving account is inactive',()=>{
- const api=readFileSync('app/api/checkout/tron/route.ts','utf8')
- assert.match(api,/isTronReceiverActivated\(w\.address\)/)
- assert.match(api,/wallets\.some\(w=>!tronHex\(w\.address\)\)/)
- assert.match(api,/wallets\.map\(async w=>/)
- assert.match(api,/throw Error\('TRON receiver inactive'\)/)
+test('old direct URLs return no receiving details even with a valid session',()=>{
+ for(const path of ['app/api/checkout/route.ts','app/api/checkout/tron/route.ts']){
+  const api=readFileSync(path,'utf8')
+  assert.match(api,/checkout_retired/)
+  assert.doesNotMatch(api,/address:|amount_usdt|checkout_create_|\.rpc\(/)
+ }
 })

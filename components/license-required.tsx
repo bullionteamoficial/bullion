@@ -23,14 +23,14 @@ export function LicenseRequired({
   notice,
   contactPrefs,
   cryptoCheckoutEnabled = false,
-  tronAvailable = false,
+  welcomeAllowed = null,
 }: {
   email?: string
   access?: MyAccess | null
   notice?: string
   contactPrefs?: ContactPrefs | null
   cryptoCheckoutEnabled?: boolean
-  tronAvailable?: boolean
+  welcomeAllowed?: boolean | null
 }) {
   const { lang } = useLanguage()
   const { selection, toggleNetwork, togglePower, clear } = useSelection()
@@ -39,7 +39,7 @@ export function LicenseRequired({
   const pending = state === 'pending' || state === 'approved'
   const multi = selection.networks.includes('MULTI')
   const chosen = selection.networks.length > 0
-  const q = quoteSelection(selection)
+  const q = quoteSelection(selection, welcomeAllowed === true)
   const messageInput = { lang, selection, email, requestId: contactPrefs?.latest_request_id }
   const whatsapp = whatsAppFor(messageInput)
   const telegram = telegramFor(messageInput)
@@ -105,7 +105,7 @@ export function LicenseRequired({
         <section className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[radial-gradient(ellipse_at_85%_0%,rgb(214_175_98_/_0.16),transparent_65%)] px-6 py-8 sm:px-10 sm:py-10">
           <p className="eyebrow">{c.eyebrow}</p>
           <h1 className="font-display mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-tight text-foreground sm:text-5xl">{c.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Configurá tu licencia, pagá con USDT por BEP20 y recibí acceso después de verificar tu transferencia.' : 'Configure your license, pay with USDT via BEP20, and get access once your transfer is verified.') : c.description}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Configurá tu licencia, elegí la moneda y la red en NOWPayments y recibí acceso después de verificar tu transferencia.' : 'Configure your license, choose a currency and network with NOWPayments, and get access once your transfer is verified.') : c.description}</p>
           {email ? <p className="mt-4 break-all text-xs text-gold/80">{email}</p> : null}
           <a className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" href={target}>
             {pending ? c.pending : chosen ? actionLabel : c.start}<ArrowRight className="size-4" aria-hidden="true" />
@@ -144,7 +144,7 @@ export function LicenseRequired({
                   </button>
                 </fieldset>
 
-                <WelcomeOffer location="license-required" />
+                {welcomeAllowed && <WelcomeOffer location="license-required" />}
 
                 <fieldset className="card-premium card-static rounded-2xl p-5 sm:p-7">
                   <legend className="sr-only">{c.powers}</legend>
@@ -192,7 +192,7 @@ export function LicenseRequired({
           <h2 className="mb-5 font-display text-2xl font-bold">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? '03 — Comprá tu licencia' : '03 — Buy your license') : c.ready}</h2>
           <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_0.65fr]">
             {cryptoCheckoutEnabled && !pending
-              ? <CryptoCheckoutPanel tronAvailable={tronAvailable} />
+              ? <CryptoCheckoutPanel welcomeAllowed={welcomeAllowed} />
               : <RequestAccessPanel access={access ?? null} notice={notice} email={email} contactPrefs={contactPrefs} />}
             <aside className="rounded-2xl border border-white/10 bg-surface p-6">
               <h3 className="font-display text-lg font-bold">{c.contact}</h3>

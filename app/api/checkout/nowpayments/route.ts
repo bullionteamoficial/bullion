@@ -4,7 +4,7 @@ import { NETWORK_OPTIONS, POWER_OPTIONS } from '@/lib/control-center-shared'
 import { commercialSnapshot } from '@/lib/commercial'
 import { quoteUpgrade, type UpgradeItem } from '@/lib/crypto/upgrade'
 import { CRYPTO_CURRENCIES, listProductionCurrencies, checkProductionMinimum, type CryptoCurrency } from '@/lib/crypto/nowpayments-production'
-import { DISCLOSURE_VERSION, getLatestProviderOrder, nowpaymentsAvailable, openProviderOrder, reconcileProviderOrder, safeProviderOrder } from '@/lib/crypto/nowpayments-order-server'
+import { previousPayment, welcomeEligible, DISCLOSURE_VERSION, getLatestProviderOrder, nowpaymentsAvailable, openProviderOrder, reconcileProviderOrder, safeProviderOrder } from '@/lib/crypto/nowpayments-order-server'
 
 export const dynamic='force-dynamic'
 export const runtime='nodejs'
@@ -22,7 +22,7 @@ export async function POST(request:Request) {
   if(!user||!user.email_confirmed_at)return reply({error:'authentication_required'},401)
   const admin=getOutreachAdminClient()
   if(!admin)return reply({error:'checkout_not_ready'},503)
-  let input:{networks?:unknown;powers?:unknown;upgrade?:unknown;currency?:unknown;consent?:unknown}
+  let input:{networks?:unknown;powers?:unknown;expectedPrice?:unknown;upgrade?:unknown;currency?:unknown;consent?:unknown}
   try {
     const raw=await request.text()
     if(raw.length>2048)return reply({error:'invalid_selection'},400)
@@ -49,12 +49,17 @@ export async function POST(request:Request) {
     powers=[...new Set(input.powers)] as number[]
     if(!networks.every(n=>(NETWORK_OPTIONS as readonly string[]).includes(n))||
       !powers.every(p=>(POWER_OPTIONS as readonly number[]).includes(p)))return reply({error:'invalid_selection'},400)
-    const welcome=networks.length===1
+    let welcome=false
+    if(networks.length===1){
+      try { welcome=await welcomeEligible(user.id) } catch { return reply({error:'checkout_not_ready'},503) }
+      if(!welcome && input.expectedPrice===undefined)return reply({error:'welcome_already_used'},409)
+    }
     const q=commercialSnapshot(networks,powers,welcome)
     if(q.pricePending||q.initialPrice===null||q.renewalPrice===null||q.initialPrice<=0||q.renewalPrice<=0||
       (welcome&&!q.welcome))return reply({error:'price_requires_assistance'},409)
     amount=q.initialPrice;renewal=q.renewalPrice;pricingVersion=q.pricingVersion+(welcome?'-welcome':'')
   }
+  if(input.expectedPrice!==undefined && input.expectedPrice!==amount)return reply({error:'price_changed'},409)
   const priceCents=Math.round(amount*100),renewalCents=Math.round(renewal*100)
   if(!Number.isSafeInteger(priceCents)||!Number.isSafeInteger(renewalCents)||priceCents<=0||renewalCents<=0)
     return reply({error:'price_requires_assistance'},409)
@@ -77,7 +82,8 @@ export async function GET(request:Request) {
   if(!admin)return reply({error:'checkout_not_ready'},503)
   try {
     const purpose=new URL(request.url).searchParams.get('purpose')==='upgrade'?'upgrade':'license'
-    const order=await getLatestProviderOrder(admin,user.id,purpose)
+    const [order,previous]=await Promise.all([getLatestProviderOrder(admin,user.id,purpose),previousPayment(admin,user.id)])
+    if(previous)return reply({available:true,currencies:[],order:null,previous})
     let currencies:CryptoCurrency[]=[]
     try{currencies=await listProductionCurrencies(process.env)}catch{/* existing orders remain readable */}
     if(!order)return reply({available:currencies.length>0,currencies,order:null})
