@@ -142,6 +142,11 @@ export function CryptoCheckoutPanel({tronAvailable=false}:{tronAvailable?:boolea
         </div>
       </div>
 
+      <div className="mt-5 rounded-xl border border-gold/25 bg-white/[0.025] px-4 py-3" aria-labelledby="checkout-license-disclosure">
+        <h3 id="checkout-license-disclosure" className="text-sm font-semibold text-foreground">{lang === 'es' ? 'Rendimiento estimado según tu potencia' : 'Estimated performance based on your power'}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-foreground/90">{lang === 'es' ? 'Los valores de rendimiento son ilustrativos y no representan ganancias reales de minería ni fondos disponibles para retirar. La compra corresponde a una licencia de acceso al software.' : 'Performance values are illustrative and do not represent actual mining earnings or funds available for withdrawal. Your purchase is a software access license.'}</p>
+      </div>
+
       {!order ? (
         <>
           {(networks.length === 0 || !ready) && <p className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-muted-foreground">{networks.length === 0 ? c.noSelection : c.manual}</p>}
