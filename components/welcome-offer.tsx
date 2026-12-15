@@ -13,7 +13,7 @@ export function WelcomeOffer({ location: _location }: { location: string }) {
   const applied = q.welcomeApplied
 
   return (
-    <div className="rounded-2xl border border-gold/35 bg-gradient-to-br from-gold/[0.12] via-gold/[0.04] to-transparent p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.05)] sm:p-5">
+    <div className="rounded-2xl border border-gold/30 bg-gold/[0.05] p-4">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold">
           {applied ? <CheckCircle2 className="size-5" aria-hidden="true" /> : <Sparkles className="size-5" aria-hidden="true" />}
@@ -28,18 +28,21 @@ export function WelcomeOffer({ location: _location }: { location: string }) {
             ) : null}
           </div>
           <p className="font-display mt-1 text-base font-bold text-foreground">
-            {applied ? (lang === 'es' ? 'Primer mes promocional incluido' : 'Promotional first month included') : p.welcomeTitle}
+            {applied ? (lang === 'es' ? 'USD 49 el primer mes' : '$49 for the first month') : p.welcomeTitle}
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {applied
-              ? lang === 'es' ? 'Una Network: primer mes USD 49. Renovación mensual USD 99.' : 'One Network: first month $49. Monthly renewal $99.'
+              ? lang === 'es' ? 'Después, renovación opcional a USD 99/mes.' : 'Then optional renewal at $99/month.'
               : q.multi || q.networkCount > 1
                 ? p.welcomeMulti
                 : p.welcomePickNetwork}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{p.welcomeTerms}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            {lang === 'es' ? 'Una vez por cliente nuevo, para una sola red. Sujeto a verificación en tu cuenta.' : 'Once per new customer for a single Network. Subject to account eligibility.'}
+          </p>
         </div>
       </div>
     </div>
   )
 }
+

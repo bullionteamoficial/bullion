@@ -105,7 +105,7 @@ export function LicenseRequired({
         <section className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[radial-gradient(ellipse_at_85%_0%,rgb(214_175_98_/_0.16),transparent_65%)] px-6 py-8 sm:px-10 sm:py-10">
           <p className="eyebrow">{c.eyebrow}</p>
           <h1 className="font-display mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-tight text-foreground sm:text-5xl">{c.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Configurá tu licencia, elegí la moneda y la red en NOWPayments y recibí acceso después de verificar tu transferencia.' : 'Configure your license, choose a currency and network with NOWPayments, and get access once your transfer is verified.') : c.description}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Elegí tu licencia y pagá con NOWPayments. Se activa al confirmar el pago.' : 'Choose a license and pay with NOWPayments. It activates when payment is confirmed.') : c.description}</p>
           {email ? <p className="mt-4 break-all text-xs text-gold/80">{email}</p> : null}
           <a className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" href={target}>
             {pending ? c.pending : chosen ? actionLabel : c.start}<ArrowRight className="size-4" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function LicenseRequired({
                     <p className="mt-5 text-xs text-muted-foreground">{q.pending ? pc.knownFirstMonth : pc.firstMonth}</p>
                     <p className="mt-1 font-display text-3xl font-extrabold">{money(q.firstMonth, lang)}</p>
                     {q.firstMonth !== q.renewal ? <p className="mt-2 text-sm text-muted-foreground">{pc.renewal}: <span className="font-semibold text-foreground">{money(q.renewal, lang)}{pc.perMonth}</span></p> : null}
-                    {q.welcomeApplied ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{pc.renewalNote}</p> : null}
+                    {q.welcomeApplied ? <p className="mt-2 text-xs text-gold">{lang === 'es' ? 'Welcome aplicado al primer mes' : 'Welcome applied to the first month'}</p> : null}
                     {q.pending ? <p className="mt-2 text-xs text-gold">+ {c.quote} ({[...(q.x2Pending ? ['x2'] : []), ...q.quotedPowers].join(' / ')})</p> : null}
                     <a href="#solicitud" className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">
                       {actionLabel}<ArrowRight className="size-4" />
@@ -182,7 +182,7 @@ export function LicenseRequired({
                     <button type="button" onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">{c.clear}</button>
                   </>
                 ) : <p className="mt-5 text-sm text-muted-foreground">{c.choose}</p>}
-                  <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Solo se aceptan compras con precio definido. Las potencias sin precio público requieren asistencia. La oferta Welcome se aplica a tu primera Network si cumplís las condiciones.' : 'Only fixed-price purchases are eligible. Unpriced power options require assistance. Welcome can be purchased for your first Network if eligible.') : c.note}</p>
+                  {(q.pending || !cryptoCheckoutEnabled || pending) && <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-muted-foreground">{c.note}</p>}
               </aside>
             </div>
           </section>
@@ -213,3 +213,4 @@ export function LicenseRequired({
     </div>
   )
 }
+

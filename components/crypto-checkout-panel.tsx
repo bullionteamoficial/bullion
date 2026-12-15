@@ -27,7 +27,8 @@ export function CryptoCheckoutPanel({welcomeAllowed}:{welcomeAllowed:boolean|nul
           ? (es ? 'No pudimos verificar el precio. Recargá la página antes de pagar.' : 'Price unavailable. Reload the page before paying.')
           : !networks.length ? (es ? 'Elegí una Network arriba para continuar.' : 'Choose a Network above to continue.')
           : (es ? 'Pedí una cotización a soporte para esta configuración.' : 'Ask support for a quote for this configuration.')} />
-      <div className="mt-5"><CryptoPaymentHelp location="checkout" compact /></div>
+      <div className="mt-4 border-t border-white/10 pt-2 text-xs font-medium"><CryptoPaymentHelp location="checkout" guideOnly /></div>
     </section>
   )
 }
+
