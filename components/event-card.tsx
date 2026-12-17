@@ -84,7 +84,7 @@ export const EventCard = memo(function EventCard({
             onClick={() => onWithdraw(event.id)}
           >
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            {lang === 'es' ? 'PRÁCTICA DE RETIRO' : 'WITHDRAWAL PRACTICE'}
+            {lang === 'es' ? 'RETIRAR' : 'WITHDRAW'}
           </NeonButton>
         ) : (
           <NeonButton tone={event.reviewed ? 'green' : 'ghost'} size="sm" aria-pressed={event.reviewed} onClick={() => onToggleReviewed(event.id)}>

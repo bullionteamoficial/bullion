@@ -63,8 +63,15 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
           <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} as={headingAs} />
         </div>
 
-        <div className="mt-7 grid gap-6 sm:mt-9 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <div className="space-y-6 sm:space-y-7">
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-3">
+          <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-gold">01 · {lang === 'es' ? 'Elegí' : 'Choose'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">02 · {lang === 'es' ? 'Revisá' : 'Review'}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-3 py-2">03 · {lang === 'es' ? 'Pagá en USDT' : 'Pay in USDT'}</span>
+        </div>
+        <div className="mt-7 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          <div className="space-y-7 sm:space-y-10">
             <fieldset>
               <legend className="font-display text-lg font-semibold text-foreground">1. {c.networksTitle}</legend>
               <p className="mt-1 text-sm text-muted-foreground">{c.networksHint}</p>
@@ -211,18 +218,25 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
 
               <div className="mt-4" aria-live="polite">
                 {hasNetwork ? (
-                  <SelectionSummary selection={selection} showNote={false} />
+                  <SelectionSummary selection={selection} />
                 ) : (
                   <p className="rounded-xl border border-dashed border-white/15 p-5 text-sm leading-relaxed text-muted-foreground">{c.summaryEmpty}</p>
                 )}
               </div>
 
-              {readyToPay && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs">
-                  <strong className="inline-flex items-center gap-2 text-foreground"><CreditCard className="size-4 text-gold" aria-hidden="true" />NOWPayments</strong>
-                  <span className="text-muted-foreground">BTC · ETH · USDT</span>
+              <div className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="flex items-center gap-2 text-muted-foreground"><CreditCard className="size-4 text-gold" aria-hidden="true" />{lang === 'es' ? 'Método de pago' : 'Payment method'}</span>
+                  <strong className="text-foreground">USDT · BEP20</strong>
                 </div>
-              )}
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {needsAdvisor
+                    ? (lang === 'es' ? 'Esta selección necesita revisión comercial. No generes un pago todavía.' : 'This selection needs an advisor review. Do not send payment yet.')
+                    : (lang === 'es' ? 'Sin cargo por registrarte. Recibirás el importe exacto y la dirección al crear la orden.' : 'Registration is free. The exact amount and payment address appear when you create an order.')}
+                </p>
+              </div>
+
+              <div className="mt-4"><CryptoPaymentHelp location="configurator" compact /></div>
 
               <div className="mt-5 flex flex-col gap-3">
                 {readyToPay ? (
@@ -242,14 +256,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                     {lang === 'es' ? 'Elegí una red para continuar' : 'Choose a network to continue'}
                   </a>
                 )}
-                {readyToPay && !email && <p className="text-center text-xs text-muted-foreground">{lang === 'es' ? 'Ingresá o creá tu cuenta para pagar.' : 'Sign in or create an account to pay.'}</p>}
-                <details className="group border-t border-white/10">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-foreground/85 hover:text-gold">
-                    {lang === 'es' ? 'Guía y opciones' : 'Guide and options'}
-                    <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    {readyToPay && <CryptoPaymentHelp location="configurator" guideOnly />}
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs">
                   <a href={whatsAppFor(messageInput)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-muted-foreground hover:text-gold"><MessageCircle className="size-4" aria-hidden="true" />{lang === 'es' ? 'Ayuda por WhatsApp' : 'WhatsApp support'}</a>
                   <a href={telegramFor(messageInput)} target="_blank" rel="noopener noreferrer" onClick={() => trackCta('cta_configurator_telegram', location)} className="inline-flex min-h-10 items-center text-muted-foreground hover:text-gold">Telegram</a>
                   <button
@@ -261,9 +268,13 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                     {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                     {copied ? (lang === 'es' ? 'Copiado' : 'Copied') : (lang === 'es' ? 'Copiar resumen' : 'Copy summary')}
                   </button>
-                  </div>
-                </details>
+                </div>
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {lang === 'es'
+                  ? 'La selección se conserva cuando creás tu cuenta. La licencia se activa una vez confirmado el pago.'
+                  : 'Your selection is saved when you create an account. The license activates once payment is confirmed.'}
+              </p>
             </aside>
           </Reveal>
         </div>
@@ -271,4 +282,3 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
     </section>
   )
 }
-

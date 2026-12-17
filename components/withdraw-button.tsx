@@ -36,7 +36,7 @@ export function WithdrawButton({ onClick, disabled = false, loading = false, dis
       ) : (
         <ArrowUpRight className="size-3.5" aria-hidden="true" />
       )}
-      <span>{lang === 'es' ? 'Práctica de retiro' : 'Withdrawal practice'}</span>
+      <span>{lang === 'es' ? 'Retirar' : 'Withdraw'}</span>
     </button>
   )
 }

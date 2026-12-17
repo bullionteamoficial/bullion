@@ -5,7 +5,7 @@ import { OfficialText } from '@/components/official-badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, LoaderCircle, MailCheck } from 'lucide-react'
+import { ArrowRight, Check, LoaderCircle, MailCheck } from 'lucide-react'
 import { TelegramButton, WhatsAppButton } from '@/components/contact-buttons'
 import { useLanguage } from '@/components/language-provider'
 import { BullionWordmark, LanguageToggle } from '@/components/navbar'
@@ -224,12 +224,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 {chosen ? a.panelChange : a.panelChoose} <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <details className="group mt-5 border-t border-white/10">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm text-gold">
-                {lang === 'es' ? 'Guía y soporte' : 'Guide and support'}
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="flex flex-col gap-3">
+            <div className="mt-8 flex flex-col gap-3">
               <Link href="/before-you-start" className="text-sm font-medium text-gold hover:text-gold-light">
                 {a.panelLink} <span aria-hidden="true">→</span>
               </Link>
@@ -238,12 +233,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 location="register-panel"
               />
               <TelegramButton message={buildContactMessage({ lang, selection: chosen ? selection : null })} location="register-panel" label="Telegram" />
-              </div>
-            </details>
+            </div>
           </aside>
         )}
       </main>
     </div>
   )
 }
-

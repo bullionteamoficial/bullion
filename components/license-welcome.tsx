@@ -44,7 +44,7 @@ export const WELCOME_COPY = {
     stepCurrent: 'Next',
     steps: [
       { title: 'Configure your license', text: 'Choose your networks and powers.' },
-      { title: 'Pay with NOWPayments', text: 'Create your order and send the exact amount shown.' },
+      { title: 'Pay with USDT BEP20', text: 'Create your order and send the exact amount shown.' },
       { title: 'Access your dashboard', text: 'Your eligible license activates automatically after valid payment verification.' },
     ],
     requestEyebrow: 'Purchase',
@@ -53,7 +53,7 @@ export const WELCOME_COPY = {
     assistTitle: 'Optional assistance',
     assistText: 'Questions about networks, Powers or payment? BullionTeam can help on WhatsApp or Telegram.',
     status: {
-      none: { title: 'No active license', text: 'Choose a fixed-price license and pay with NOWPayments, or ask for a quote when no public price is shown.' },
+      none: { title: 'No active license', text: 'Choose a fixed-price license and pay in USDT BEP20, or ask for a quote when no public price is shown.' },
       pending: { title: 'Quote request received', text: 'BullionTeam is reviewing your quoted configuration. You do not need to send it again.' },
       approved: { title: 'Quote approved, purchase pending', text: 'Review the approved configuration and follow the payment instructions provided for this quoted purchase.' },
       rejected: { title: 'Quote not approved', text: 'You can adjust your selection and send a new quote request.' },
@@ -93,7 +93,7 @@ export const WELCOME_COPY = {
     stepCurrent: 'Siguiente',
     steps: [
       { title: 'Configurá tu licencia', text: 'Elegí tus redes y potencias.' },
-      { title: 'Pagá con NOWPayments', text: 'Creá tu orden y enviá el importe exacto indicado.' },
+      { title: 'Pagá con USDT BEP20', text: 'Creá tu orden y enviá el importe exacto indicado.' },
       { title: 'Accedé a tu dashboard', text: 'Tu licencia disponible se activa automáticamente tras verificar válidamente el pago.' },
     ],
     requestEyebrow: 'Compra',
@@ -102,7 +102,7 @@ export const WELCOME_COPY = {
     assistTitle: 'Asistencia opcional',
     assistText: '¿Dudas sobre redes, Powers o pago? BullionTeam puede ayudarte por WhatsApp o Telegram.',
     status: {
-      none: { title: 'Sin licencia activa', text: 'Elegí una licencia con precio público y pagá con NOWPayments, o pedí una cotización cuando no se muestre un precio.' },
+      none: { title: 'Sin licencia activa', text: 'Elegí una licencia con precio público y pagá en USDT BEP20, o pedí una cotización cuando no se muestre un precio.' },
       pending: { title: 'Solicitud de cotización recibida', text: 'BullionTeam está revisando la configuración a cotizar. No necesitás enviarla de nuevo.' },
       approved: { title: 'Cotización aprobada, compra pendiente', text: 'Revisá la configuración aprobada y seguí las instrucciones de pago indicadas para esta compra cotizada.' },
       rejected: { title: 'Cotización no aprobada', text: 'Podés ajustar tu selección y enviar una nueva solicitud de cotización.' },

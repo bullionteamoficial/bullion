@@ -32,12 +32,11 @@ test('fixed-price choices go through sign-up to checkout without replacing serve
 test('summary displays first month, monthly renewal and payment method', () => {
   const summary = read('components/selection-summary.tsx')
   const configurator = read('components/configurator.tsx')
-  assert.match(summary, /Primer mes/)
-  assert.match(summary, /Renovación mensual opcional/)
-  assert.match(configurator, /NOWPayments/)
+  assert.match(summary, /primer mes/)
+  assert.match(summary, /Renovación mensual/)
+  assert.match(configurator, /USDT · BEP20/)
   assert.match(configurator, /Ayuda por WhatsApp/)
-  assert.match(configurator, /<details className="group border-t border-white\/10">/)
-  assert.match(configurator, /<CryptoPaymentHelp location="configurator" guideOnly \/>/)
+  assert.match(configurator, /<CryptoPaymentHelp location="configurator" compact \/>/)
 })
 
 test('support is secondary and Welcome checkout is self-service for eligible first Network', () => {
@@ -65,8 +64,8 @@ test('public commercial copy describes NOWPayments checkout and keeps quoted con
   const salesEmail = read('lib/request-sales-mail.ts')
   const audited = [copy, welcome, accountEmail, salesEmail].join('\n')
 
-  assert.match(copy, /NOWPayments accepts BTC, ETH and USDT/)
-  assert.match(copy, /NOWPayments acepta BTC, ETH y USDT/)
+  assert.match(copy, /Direct checkout uses USDT on BNB Smart Chain \(BEP20\)/)
+  assert.match(copy, /El checkout directo usa USDT por BNB Smart Chain \(BEP20\)/)
   assert.match(copy, /Configurations without a public price remain available by quote/)
   assert.match(copy, /Las configuraciones sin precio público siguen disponibles a cotizar/)
   assert.match(accountEmail, /se activará automáticamente después de verificar válidamente el pago/)
