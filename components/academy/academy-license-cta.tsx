@@ -41,7 +41,7 @@ export function AcademyLicenseCta({ locale, guideId }: { locale: Lang; guideId?:
         <h2 id="academy-license-title" className="mt-5 max-w-[26ch] font-display text-[clamp(1.65rem,3.4vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-0.035em] text-pretty">{title}</h2>
         <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-foreground/80 sm:text-base">{copy.licenseDescription}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <AcademyLocaleLink locale={locale} href="/plans#configurator" prefetch={false} tracking={{ event: 'cta_buy_license', location }} className={`btn-gold ${actionClass}`}>
+                <AcademyLocaleLink locale={locale} href="/register" prefetch={false} tracking={{ event: 'cta_buy_license', location }} className={`btn-gold ${actionClass}`}>
             {copy.licenseBuy}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </AcademyLocaleLink>
           <AcademyLocaleLink locale={locale} href="/register" prefetch={false} tracking={{ event: 'cta_create_account', location }} className={`btn-ghost text-foreground ${actionClass}`}>

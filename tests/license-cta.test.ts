@@ -10,18 +10,18 @@ test('purchase CTA is localized in Spanish and English', () => {
   assert.match(copy, /buyLicense: 'Buy license'/)
 })
 
-test('main hero and final CTA lead to existing plan configurator', () => {
+test('main hero and final CTA lead to registration', () => {
   const hero = read('components/hero.tsx')
   const final = read('components/final-cta.tsx')
-  assert.match(hero, /href="\/plans#configurator" event="cta_buy_license"/)
+  assert.match(hero, /href="\/register" event="cta_buy_license"/)
   assert.match(hero, /\{offer\.buyLicense\}/)
-  assert.match(final, /href="\/plans#configurator" event="cta_buy_license"/)
+  assert.match(final, /href="\/register" event="cta_buy_license"/)
   assert.match(final, /\{buyLabel\}/)
 })
 
 test('mobile CTA links to purchase flow without replacing member dashboard', () => {
   const mobile = read('components/mobile-cta-bar.tsx')
-  assert.match(mobile, /authenticated \? "\/dashboard" : "\/plans#configurator"/)
+  assert.match(mobile, /authenticated \? "\/dashboard" : "\/register"/)
   assert.match(mobile, /authenticated \? "cta_dashboard" : "cta_buy_license"/)
 })
 

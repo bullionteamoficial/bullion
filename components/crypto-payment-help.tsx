@@ -40,8 +40,8 @@ export function CryptoPaymentHelp({ location, compact = false, guideOnly = false
           <p className="text-sm font-semibold text-foreground">{es ? '¿Necesitás ayuda con NOWPayments?' : 'Need help with NOWPayments?'}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {es
-              ? 'Consultá cómo enviar BTC, ETH o USDT por la red de tu orden. Si ya pagaste, no repitas el envío.'
-              : 'Learn how to send BTC, ETH or USDT on the network in your order. If you already paid, do not send again.'}
+              ? 'Pagá con BTC, ETH o tarjeta a través de NOWPayments. Si ya pagaste, no repitas el envío.'
+              : 'Pay with BTC, ETH or card through NOWPayments. If you already paid, do not send again.'}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium">
             {location !== 'crypto-guide-end' && guide}

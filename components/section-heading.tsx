@@ -65,8 +65,8 @@ function VaultSeal() {
           <circle cx="180" cy="180" r="160" fill="none" stroke="rgb(214 175 98)" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="1.5 9" strokeLinecap="round" />
           {[0, 60, 120, 180, 240, 300].map((angle) => {
             const rad = (angle * Math.PI) / 180
-            const x = 180 + Math.cos(rad) * 146
-            const y = 180 + Math.sin(rad) * 146
+             const x = Number((180 + Math.cos(rad) * 146).toFixed(4))
+             const y = Number((180 + Math.sin(rad) * 146).toFixed(4))
             return <circle key={angle} cx={x} cy={y} r="3.2" fill="#0a0a0d" stroke="#d6af62" strokeWidth="1.2" />
           })}
         </g>

@@ -119,7 +119,7 @@ export function Hero() {
           </div>
 
           <div className="animate-enter mt-7 flex flex-col gap-3 [animation-delay:260ms] sm:flex-row">
-            <CtaLink href="/plans#configurator" event="cta_buy_license" location="hero" className="min-h-12 sm:px-7">
+            <CtaLink href="/register" event="cta_buy_license" location="hero" className="min-h-12 sm:px-7">
               {offer.buyLicense}
               <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-black/10 transition-transform duration-200 group-hover:translate-x-0.5">
                 <ArrowRight className="size-3.5" />
@@ -294,7 +294,7 @@ export function Hero() {
                 NOWPayments
               </span>
               <span aria-hidden="true" className="h-3 w-px bg-white/15" />
-              <span className="font-mono text-[0.62rem] tracking-wide text-muted-foreground">BTC · ETH · USDT</span>
+              <span className="font-mono text-[0.62rem] tracking-wide text-muted-foreground">BTC · ETH · USDT · CARD</span>
             </div>
           </div>
         </div>

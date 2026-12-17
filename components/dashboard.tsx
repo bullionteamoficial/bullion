@@ -105,6 +105,7 @@ export function Dashboard({
   const [withdrawAddress, setWithdrawAddress] = useState('')
   const [withdrawError, setWithdrawError] = useState('')
   const [withdrawSuccess, setWithdrawSuccess] = useState(false)
+  const [refCopied, setRefCopied] = useState(false)
   const { lang, ready: languageReady } = useLanguage()
   const copy = lang === 'es'
     ? {
@@ -139,6 +140,7 @@ export function Dashboard({
         success: 'Solicitud de retiro registrada correctamente.', progress: 'Progreso para retirar',
         accumulated: 'Acumulado', target: 'Objetivo', remaining: 'Faltante',
         ready: 'Objetivo alcanzado. Ya podés continuar con el retiro.',
+        minimum: 'Retiro mínimo bajo',
         pending: `Todavía faltan ${formatUsd(withdrawalMissing)} para habilitar el retiro.`,
       }
     : {
@@ -149,6 +151,7 @@ export function Dashboard({
         success: 'Withdrawal request registered successfully.', progress: 'Withdrawal progress',
         accumulated: 'Accumulated', target: 'Target', remaining: 'Remaining',
         ready: 'Target reached. You can continue with the withdrawal.',
+        minimum: 'Low minimum withdrawal',
         pending: `${formatUsd(withdrawalMissing)} is still required to enable the withdrawal.`,
       }
   const withdrawalBlockedReason = !withdrawalsEnabled
@@ -295,6 +298,16 @@ export function Dashboard({
             <OfficialText>{notice.text}</OfficialText>
           </p>
         ) : null}
+
+        <section className="dashboard-card glass-panel flex flex-col gap-3 border border-neon-green/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-neon-green">{lang === 'es' ? 'Invita y cobra comisión' : 'Invite and earn commission'}</p>
+            <p className="mt-1 break-all text-[11px] text-dim">/?ref={encodeURIComponent(userId)}</p>
+          </div>
+          <button type="button" onClick={async () => { const link = `${window.location.origin}/?ref=${encodeURIComponent(userId)}`; await navigator.clipboard?.writeText(link); setRefCopied(true); window.setTimeout(() => setRefCopied(false), 1800) }} className="min-h-10 shrink-0 rounded-full border border-neon-green/30 px-4 text-xs font-semibold text-neon-green">
+            {refCopied ? (lang === 'es' ? 'Copiado' : 'Copied') : (lang === 'es' ? 'Copiar enlace' : 'Copy link')}
+          </button>
+        </section>
 
         <DashboardHeader
           status={state.status}
@@ -521,7 +534,7 @@ export function Dashboard({
             </p>
           ) : (
             <div>
-              <p className="mb-4 text-xs leading-relaxed text-neon-green">{withdrawalCopy.ready}</p>
+              <p className="mb-4 text-xs leading-relaxed text-neon-green">{withdrawalCopy.ready} · {withdrawalCopy.minimum}: {formatUsd(withdrawalTarget)}</p>
               <label className="block text-[10px] font-semibold uppercase tracking-widest text-dim" htmlFor="withdraw-network">
                 {withdrawalCopy.network}
               </label>

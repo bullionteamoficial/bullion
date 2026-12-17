@@ -28,7 +28,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState('')
   const [needsConfirmation, setNeedsConfirmation] = useState(false)
-  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const { selection } = useSelection()
   const chosen = hasSelection(selection) && selection.networks.length > 0
   const isPreview = process.env.NEXT_PUBLIC_BULLION_PREVIEW_MODE === 'true'
@@ -46,7 +45,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     if (mode === 'login') {
       result = await supabase.auth.signInWithPassword({ email, password })
     } else {
-      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { marketing_opt_in: marketingOptIn, marketing_opt_in_at: marketingOptIn ? new Date().toISOString() : null } } })
+      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl() } })
     }
     setLoading(false)
     if (result.error) {
@@ -203,12 +202,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                       />
                     </label>
                   )}
-                  {!isLogin && (
-                    <label className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.018] p-3 text-xs leading-relaxed text-muted-foreground">
-                      <input type="checkbox" className="mt-0.5 accent-[#d6af62]" checked={marketingOptIn} onChange={e => setMarketingOptIn(e.target.checked)} />
-                      <span>{lang === 'es' ? 'Quiero recibir por email recordatorios opcionales sobre mi licencia y asistencia comercial. Puedo darme de baja en cualquier momento.' : 'I want to receive optional license reminders and sales assistance by email. I can unsubscribe at any time.'}</span>
-                    </label>
-                  )}
                   {error && (
                     <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
                       {error}
@@ -293,7 +286,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   <SelectionSummary selection={selection} showNote={false} />
                 </div>
               ) : null}
-              <Link href="/plans#configurator" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-gold hover:text-gold-light">
+              <Link href="/register" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-gold hover:text-gold-light">
                 {chosen ? a.panelChange : a.panelChoose} <span aria-hidden="true">→</span>
               </Link>
             </div>

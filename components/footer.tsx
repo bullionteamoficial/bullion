@@ -72,11 +72,10 @@ export function Footer() {
                 </>
               )}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{f.tagline}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="meta-chip">
                 <span className="size-1 rounded-full bg-gold" />
-                BTC · ETH · USDT
+                 BTC · ETH · USDT · CARD
               </span>
               <span className="meta-chip">NOWPayments</span>
             </div>

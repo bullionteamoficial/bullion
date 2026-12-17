@@ -83,7 +83,7 @@ export function FinalCta({ location = 'final' }: { location?: string }) {
                   <OfficialText>{t.final.text}</OfficialText>
                 </p>
                 <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                  <CtaLink href="/plans#configurator" event="cta_buy_license" location={location} className="min-h-12 max-w-full text-center sm:px-8">
+                  <CtaLink href="/register" event="cta_buy_license" location={location} className="min-h-12 max-w-full text-center sm:px-8">
                     {buyLabel}
                     <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                   </CtaLink>

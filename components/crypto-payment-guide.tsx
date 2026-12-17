@@ -43,7 +43,7 @@ export function CryptoPaymentGuide() {
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div>
-          <Link href="/plans#configurator" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold transition-colors hover:text-gold-light">
+          <Link href="/register" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold transition-colors hover:text-gold-light">
             <ArrowLeft className="size-4" aria-hidden="true" />
             {es ? 'Volver a las licencias' : 'Back to licenses'}
           </Link>

@@ -4,6 +4,7 @@ import { Footer } from '@/components/footer'
 import { MobileCtaBar } from '@/components/mobile-cta-bar'
 import { Navbar } from '@/components/navbar'
 import { SiteEffects } from '@/components/site-effects'
+import { FloatingSupport } from '@/components/floating-support'
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   // Keep a request-bound render for per-request CSP nonces. No auth query on public routes.
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       <Footer />
       <MobileCtaBar />
+      <FloatingSupport />
       <SiteEffects />
     </div>
     </PublicAuthProvider>

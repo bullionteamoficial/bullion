@@ -77,7 +77,7 @@ export function PlansPage() {
                   <p className="relative mt-2 text-sm font-medium text-gold-light">{o.welcomeCardThen}</p>
                   <div className="relative mt-6 flex-1"><CheckList items={o.welcomeCardFeatures} /></div>
                   <p className="relative mt-5 text-xs leading-relaxed text-muted-foreground">{o.welcomeTerms}</p>
-                  <CtaLink href="#configurator" event="cta_welcome_offer" location="plans-welcome-card" className="relative mt-6 w-full sm:w-fit">
+                  <CtaLink href="/register" event="cta_welcome_offer" location="plans-welcome-card" className="relative mt-6 w-full sm:w-fit">
                     {o.chooseFirst}
                   </CtaLink>
                 </div>
@@ -102,7 +102,7 @@ export function PlansPage() {
                 </p>
                 <p className="mt-2 text-sm font-medium text-muted-foreground">{n.includes}</p>
                 <div className="mt-6 flex-1"><CheckList items={o.standardFeatures} /></div>
-                <CtaLink href="#configurator" event="cta_configurator_register" location="plans-standard-card" variant="ghost" className="mt-6 w-full sm:w-fit">
+                <CtaLink href="/register" event="cta_configurator_register" location="plans-standard-card" variant="ghost" className="mt-6 w-full sm:w-fit">
                   {o.consultNetwork}
                 </CtaLink>
               </article>

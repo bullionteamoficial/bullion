@@ -44,7 +44,7 @@ function PowerPips({ count }: { count: number }) {
 const coinTint: Record<string, string> = {
   BTC: '#f7931a',
   ETH: '#9a8cf5',
-  USDT: '#3fb68b',
+  CARD: '#5da9e9',
 }
 
 export function Configurator({ location = 'configurator', headingAs = 'h2' }: { location?: string; headingAs?: 'h1' | 'h2' }) {
@@ -343,7 +343,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                       <strong className="font-display text-base font-extrabold tracking-tight text-gold-light">NOWPayments</strong>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                      {['BTC', 'ETH', 'USDT'].map((coin) => (
+                      {['BTC', 'ETH', 'CARD'].map((coin) => (
                         <span
                           key={coin}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-2.5 py-1 font-mono text-[0.64rem] font-semibold tracking-wide text-foreground/90"

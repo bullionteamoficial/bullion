@@ -16,7 +16,7 @@ export function MobileCtaBar() {
         {!ready ? (
           <div aria-hidden="true" className="h-12 min-w-0 flex-1 rounded-full bg-white/[0.06]" />
         ) : (
-          <CtaLink href={authenticated ? "/dashboard" : "/plans#configurator"} event={authenticated ? "cta_dashboard" : "cta_buy_license"} location="mobile-bar" className="min-w-0 flex-1 text-center">
+          <CtaLink href={authenticated ? "/dashboard" : "/register"} event={authenticated ? "cta_dashboard" : "cta_buy_license"} location="mobile-bar" className="min-w-0 flex-1 text-center">
             {authenticated ? (lang === 'es' ? 'Mi dashboard' : 'My dashboard') : (lang === 'es' ? 'Comprar licencia' : 'Buy a license')}
           </CtaLink>
         )}

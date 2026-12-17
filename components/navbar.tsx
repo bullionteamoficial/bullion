@@ -31,6 +31,8 @@ export function BullionWordmark({ className = '' }: { className?: string }) {
 
 export function LanguageToggle({ className = '' }: { className?: string }) {
   const { lang, setLang, t } = useLanguage()
+  const router = useRouter()
+  const pathname = usePathname()
   const options: Lang[] = ['en', 'es']
   return (
     <div
@@ -42,7 +44,13 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
         <button
           key={code}
           type="button"
-          onClick={() => setLang(code)}
+          onClick={() => {
+            if (pathname === '/es' || pathname === '/en' || pathname === '/es/' || pathname === '/en/') {
+              router.push(`/${code}/`)
+              return
+            }
+            setLang(code)
+          }}
           aria-pressed={lang === code}
           className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 uppercase transition-all duration-200 ${
             lang === code
@@ -70,6 +78,7 @@ export function Navbar() {
   const accountLabel = email ? email.split('@')[0] : ''
   const { t } = useLanguage()
   const pathname = usePathname()
+  const localePrefix = pathname?.match(/^\/(es|en)(?=\/|$)/)?.[0] ?? ''
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -101,11 +110,11 @@ export function Navbar() {
   }, [open])
 
   const links = [
-    { href: '/how-it-works', label: t.nav.howItWorks },
-    { href: '/plans', label: t.nav.plans },
-    { href: '/before-you-start', label: t.nav.before },
-    { href: '/help', label: t.nav.help },
-    { href: '/contact', label: t.nav.contact },
+    { href: `${localePrefix}/how-it-works`, label: t.nav.howItWorks },
+    { href: `${localePrefix}/plans`, label: t.nav.plans },
+    { href: `${localePrefix}/before-you-start`, label: t.nav.before },
+    { href: `${localePrefix}/help`, label: t.nav.help },
+    { href: `${localePrefix}/contact`, label: t.nav.contact },
   ]
 
   const shell = scrolled || open
@@ -121,7 +130,7 @@ export function Navbar() {
               : 'border border-transparent bg-transparent'
           }`}
         >
-          <Link href="/" aria-label="BULLION" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-xl">
+          <Link href={localePrefix ? `${localePrefix}/` : '/'} aria-label="BULLION" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-xl">
             <BullionWordmark />
           </Link>
 

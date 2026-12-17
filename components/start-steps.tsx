@@ -20,7 +20,7 @@ export function StepList({ details }: { details?: readonly string[] }) {
           className="pointer-events-none absolute bottom-12 left-[2.75rem] top-12 hidden w-px bg-gradient-to-b from-gold/55 via-gold/25 to-transparent sm:block"
         />
         <ol className="relative space-y-4 sm:space-y-5">
-          {steps.map((step, i) => (
+          {steps.slice(0, details.length).map((step, i) => (
             <li key={step.title} className="h-full">
               <Reveal delay={i * 60} className="h-full">
                 <div

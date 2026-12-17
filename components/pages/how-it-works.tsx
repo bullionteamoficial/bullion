@@ -1,7 +1,7 @@
 'use client'
 
 import { OfficialText } from '@/components/official-badge'
-import { Activity, Coins, Gauge, Layers3, Play, Settings } from 'lucide-react'
+import { Activity, Coins, Gauge, Layers3, Play, Settings, Smartphone, Wallet, Cpu, type LucideIcon } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Reveal } from '@/components/reveal'
 import { Container, PageHeader, SectionHeading } from '@/components/section-heading'
@@ -13,8 +13,9 @@ const dashIcons = [Play, Activity, Coins, Settings]
 const compareIcons = [Layers3, Gauge]
 
 export function HowItWorksPage() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const p = t.pages.how
+  const es = lang === 'es'
 
   return (
     <>
@@ -23,9 +24,38 @@ export function HowItWorksPage() {
       <section className="relative overflow-hidden py-16 sm:py-24" aria-label={p.title}>
         <div aria-hidden="true" className="bg-dots-fade pointer-events-none absolute inset-x-0 top-0 h-72 opacity-25" />
         <Container className="relative max-w-4xl">
-          <StepList details={p.details} />
+          <div className="mb-8 grid gap-3 sm:grid-cols-3">
+            {([
+              [Smartphone, '30 s', es ? 'Registro rápido' : 'Fast registration'],
+              [Wallet, '0 meses', es ? 'Sin permanencia' : 'No lock-in'],
+              [Cpu, '0 equipos', es ? 'Sin hardware' : 'No hardware'],
+            ] as [LucideIcon, string, string][]).map(([Icon, value, label]) => (
+              <div key={label} className="surface-panel rounded-2xl p-4">
+                <Icon className="size-5 text-gold" aria-hidden="true" />
+                <strong className="mt-3 block font-display text-xl text-foreground">{value}</strong>
+                <span className="text-xs text-muted-foreground">{label}</span>
+              </div>
+            ))}
+          </div>
+          <StepList details={p.details.slice(0, 3)} />
           <div className="mt-6">
             <ActivationNote />
+          </div>
+        </Container>
+      </section>
+
+      <section className="section-rule bg-surface/40 py-12 sm:py-16" aria-label="Purchase screenshots">
+        <Container>
+          <SectionHeading eyebrow="03 · Checkout" title={es ? 'Elige, paga y activa.' : 'Choose, pay and activate.'} subtitle={es ? 'La pantalla de pago muestra el importe y el método antes de confirmar.' : 'The payment screen shows the amount and method before you confirm.'} />
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {(es ? ['01 · Elige potencia', '02 · Paga con NOWPayments', '03 · Revisa tu panel'] : ['01 · Choose power', '02 · Pay with NOWPayments', '03 · Review your panel']).map((label, index) => (
+              <div key={label} className="aspect-[4/3] rounded-3xl border border-gold/20 bg-[linear-gradient(145deg,rgba(214,175,98,0.16),rgba(12,12,16,0.96))] p-5 shadow-xl">
+                <div className="h-full rounded-2xl border border-white/10 bg-black/35 p-4">
+                  <span className="font-mono text-[0.62rem] text-gold">{label}</span>
+                  <div className="mt-6 space-y-2"><span className="block h-3 w-2/3 rounded bg-white/15" /><span className="block h-3 w-full rounded bg-white/10" /><span className="mt-6 block h-10 rounded-full bg-gold/70" /></div>
+                </div>
+              </div>
+            ))}
           </div>
         </Container>
       </section>

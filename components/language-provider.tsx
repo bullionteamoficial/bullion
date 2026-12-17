@@ -27,12 +27,14 @@ function preferredBrowserLanguage(): Lang {
 export function LanguageProvider({
   children,
   storageKey = DEFAULT_LANGUAGE_STORAGE_KEY,
+  initialLang,
 }: {
   children: React.ReactNode
   storageKey?: string
+  initialLang?: Lang
 }) {
   // Keep SSR and first hydration consistent; resolve the visitor's preference in the browser.
-  const [lang, setLanguage] = useState<Lang>('en')
+  const [lang, setLanguage] = useState<Lang>(initialLang ?? 'en')
   const [preference, setStoredPreference] = useState<LanguagePreference>('auto')
   const [ready, setReady] = useState(false)
 
@@ -45,16 +47,16 @@ export function LanguageProvider({
     }
     const nextPreference: LanguagePreference = saved === 'es' || saved === 'en' ? saved : 'auto'
     setStoredPreference(nextPreference)
-    setLanguage(nextPreference === 'auto' ? preferredBrowserLanguage() : nextPreference)
+    setLanguage(initialLang ?? (nextPreference === 'auto' ? preferredBrowserLanguage() : nextPreference))
     setReady(true)
-  }, [storageKey])
+  }, [initialLang, storageKey])
 
   useEffect(() => {
-    if (preference !== 'auto') return
+    if (initialLang || preference !== 'auto') return
     const syncBrowserLanguage = () => setLanguage(preferredBrowserLanguage())
     window.addEventListener('languagechange', syncBrowserLanguage)
     return () => window.removeEventListener('languagechange', syncBrowserLanguage)
-  }, [preference])
+  }, [initialLang, preference])
 
   const pathname = usePathname()
   useEffect(() => {

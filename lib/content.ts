@@ -2,6 +2,12 @@ import { PRICING } from '@/lib/pricing'
 
 export const TELEGRAM_URL = 'https://t.me/bullionteam'
 
+export const SEO_SLUGS = {
+  mobileBitcoin: { es: 'como-minar-bitcoin-desde-el-movil', en: 'how-to-mine-bitcoin-from-mobile' },
+  affordableCloudMining: { es: 'cloud-mining-barato', en: 'affordable-cloud-mining' },
+  bitcoinWithoutHardware: { es: 'minar-bitcoin-sin-hardware', en: 'mine-bitcoin-without-hardware' },
+} as const
+
 export type Lang = 'en' | 'es'
 
 export const NETWORKS = [
@@ -134,11 +140,10 @@ const en = {
     title: 'The essentials',
     more: 'See all questions',
     items: [
-      { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
-      { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. New customers can start their first Network for $49 the first month (Welcome offer), then $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $99/month on a single Network; other Powers are priced through BullionTeam.' },
-      { q: 'Do I get access when I register?', a: 'No. Registering is free. An eligible license activates only after its payment is validly verified.' },
-      { q: 'How do I buy?', a: 'Create your account, confirm your email, choose an available license in your Dashboard and pay with NOWPayments. The system verifies the payment and activates eligible licenses automatically.' },
-      { q: 'Can I cancel my license?', a: 'Yes. Licenses last one month and you can cancel whenever you want.' },
+      { q: 'What is the minimum withdrawal?', a: 'The minimum is kept low and is shown clearly in your Dashboard before you withdraw.' },
+      { q: 'Which payment methods are available?', a: 'Pay through NOWPayments with BTC, ETH or card. Create the order first and follow the exact amount shown.' },
+      { q: 'When do you pay?', a: 'Payments are processed within 24 hours after the request passes the required checks.' },
+      { q: 'Is there a lock-in?', a: 'No. There is no lock-in. Your monthly license can be cancelled whenever you want.' },
     ],
   },
   final: {
@@ -262,8 +267,8 @@ const en = {
   pages: {
     how: {
       eyebrow: 'How it works',
-      title: 'From sign-up to Dashboard.',
-      subtitle: 'Every step of the journey, and what to expect at each one.',
+      title: 'Start in 30 seconds. No hardware.',
+      subtitle: 'Choose your power, pay online and manage everything from your phone.',
       details: [
         'Sign up with your email and password and confirm your email. Registration is free and never grants paid access by itself.',
         'Sign in and choose your license. A Network costs $99/month, eligible new customers pay $49 for the first month, Multi-Chain costs $495/month, and Power x2 adds $99/month on one Network.',
@@ -295,8 +300,8 @@ const en = {
     },
     plans: {
       eyebrow: 'Plans & Powers',
-      title: 'Simple monthly pricing.',
-      subtitle: 'One license per Network, Power x1 included, and optional Powers on top.',
+      title: 'Cloud mining barato desde 49$.',
+      subtitle: '49$ el primer mes. Power x1 incluido. Sin permanencia y sin hardware.',
       networksTitle: 'Network licenses',
       networksText: 'Each license lasts one month, renews monthly and can be cancelled whenever you want.',
       includesTitle: 'Every Network license includes',
@@ -620,11 +625,10 @@ const es: Dict = {
     title: 'Lo esencial',
     more: 'Ver todas las preguntas',
     items: [
-      { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
-      { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Los clientes nuevos pueden empezar su primera Red por USD 49 el primer mes (oferta Welcome) y luego USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 99/mes en una sola Red; los demás Powers se consultan con BullionTeam.' },
-      { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis. Una licencia disponible se activa solo después de verificar válidamente su pago.' },
-      { q: '¿Cómo compro?', a: 'Crea tu cuenta, confirma tu correo, elige una licencia disponible en tu Dashboard y paga con NOWPayments. El sistema verifica el pago y activa automáticamente la licencia.' },
-      { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Las licencias duran un mes y puedes cancelar cuando quieras.' },
+      { q: '¿Cuál es el retiro mínimo?', a: 'El mínimo es bajo y se muestra claramente en tu Dashboard antes de retirar.' },
+      { q: '¿Qué métodos de pago hay?', a: 'Paga con BTC, ETH o tarjeta a través de NOWPayments. Crea la orden y sigue el importe exacto.' },
+      { q: '¿Cuándo pagan?', a: 'Procesamos los pagos en un máximo de 24 horas después de superar los controles necesarios.' },
+      { q: '¿Hay permanencia?', a: 'No. No hay permanencia. Puedes cancelar tu licencia mensual cuando quieras.' },
     ],
   },
   final: {
