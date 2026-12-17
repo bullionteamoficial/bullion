@@ -111,7 +111,7 @@ const en = {
       { title: 'Create your free account', text: 'Register with your email and password. Registering does not activate a license.' },
       { title: 'Confirm your email', text: 'Open the confirmation link, then sign in to your BULLION account.' },
       { title: 'Choose your license', text: 'Select a fixed-price Network, Multi-Chain or eligible Power. Configurations without a public price require a quote.' },
-      { title: 'Pay with USDT BEP20', text: 'Create the order in your Dashboard and send the exact amount through BNB Smart Chain (BEP20).' },
+      { title: 'Pay with NOWPayments', text: 'Create the order in your Dashboard and pay the exact amount shown on screen.' },
       { title: 'Access the software', text: 'The backend verifies the blockchain payment and activates eligible licenses automatically after valid confirmation.' },
     ],
     note: 'Creating an account does not activate a license. Access is enabled only after a valid payment is verified.',
@@ -137,7 +137,7 @@ const en = {
       { q: 'What is BULLION?', a: 'BULLION provides access to professional digital mining software and infrastructure across supported Networks, managed from a single Dashboard.' },
       { q: 'How much does it cost?', a: 'Each individual Network costs $99/month. New customers can start their first Network for $49 the first month (Welcome offer), then $99/month. Multi-Chain gives you all six Networks for $495/month. Power x1 is included; Power x2 adds $99/month on a single Network; other Powers are priced through BullionTeam.' },
       { q: 'Do I get access when I register?', a: 'No. Registering is free. An eligible license activates only after its payment is validly verified.' },
-      { q: 'How do I buy?', a: 'Create your account, confirm your email, choose an available license in your Dashboard and pay with USDT BEP20. The system verifies the payment and activates eligible licenses automatically.' },
+      { q: 'How do I buy?', a: 'Create your account, confirm your email, choose an available license in your Dashboard and pay with NOWPayments. The system verifies the payment and activates eligible licenses automatically.' },
       { q: 'Can I cancel my license?', a: 'Yes. Licenses last one month and you can cancel whenever you want.' },
     ],
   },
@@ -206,13 +206,13 @@ const en = {
     },
   },
   preview: {
-    eyebrow: 'Dashboard preview',
+    eyebrow: 'BULLION Dashboard',
     title: 'See the experience before you sign up.',
     subtitle: 'A look at the Dashboard you use once your license is active.',
     badge: 'Active license',
     disclaimer:
-      'Preview of the Dashboard. It does not promise or show results or earnings. The full Dashboard is available only with an active license.',
-    windowTitle: 'BULLION Dashboard (preview)',
+      'The full Dashboard is available only with an active license.',
+    windowTitle: 'BULLION Dashboard',
     status: 'Status',
     running: 'Running',
     metrics: [
@@ -246,7 +246,7 @@ const en = {
       items: [
         'Free account creation with email confirmation',
         'Direct checkout for configurations with a public price',
-        'USDT payment through BNB Smart Chain (BEP20)',
+        'Payment with NOWPayments in BTC, ETH or USDT',
         'Automatic activation after valid blockchain payment verification',
       ],
     },
@@ -267,7 +267,7 @@ const en = {
       details: [
         'Sign up with your email and password and confirm your email. Registration is free and never grants paid access by itself.',
         'Sign in and choose your license. A Network costs $99/month, eligible new customers pay $49 for the first month, Multi-Chain costs $495/month, and Power x2 adds $99/month on one Network.',
-        'For a configuration with a public price, create the order in your Dashboard and pay the exact amount in USDT through BNB Smart Chain (BEP20).',
+        'For a configuration with a public price, create the order in your Dashboard and pay the exact amount with NOWPayments.',
         'The backend verifies the blockchain transfer. After a valid confirmation, the eligible license activates automatically; you do not need manual approval or to send a receipt.',
         'Configurations without a public price remain available by quote. WhatsApp and Telegram are optional support channels for quotes or purchase help.',
       ],
@@ -333,11 +333,11 @@ const en = {
         'A Dashboard enabled for your license',
       ],
       howTitle: 'How you get access',
-      howText: 'Create your free account, confirm your email and sign in. Choose a publicly priced license, create the order and pay in USDT BEP20. The eligible license activates automatically after valid payment verification.',
+      howText: 'Create your free account, confirm your email and sign in. Choose a publicly priced license, create the order and pay with NOWPayments. The eligible license activates automatically after valid payment verification.',
       paymentTitle: 'Payment',
-      paymentText: 'Direct checkout uses USDT on BNB Smart Chain (BEP20). Always use the exact amount, address and network shown in your active order. Configurations without a public price require a quote before payment.',
+      paymentText: 'NOWPayments accepts BTC, ETH and USDT. Always use the exact amount, address and network shown in your active order. Configurations without a public price require a quote before payment.',
       requirementsTitle: 'What you need',
-      requirements: ['A valid email address and confirmed BULLION account', 'The Network (or Multi-Chain) and Powers you want', 'USDT available on BNB Smart Chain (BEP20) for direct checkout'],
+      requirements: ['A valid email address and confirmed BULLION account', 'The Network (or Multi-Chain) and Powers you want', 'BTC, ETH or USDT on a network listed in your order'],
       risksTitle: 'Risks and limitations',
       risks: [
         'Digital assets involve risk. Nothing on this site is financial advice or a guarantee of returns.',
@@ -384,15 +384,15 @@ const en = {
         {
           title: 'Purchase and activation',
           items: [
-            { q: 'How do I buy BULLION?', a: 'Create your free account, confirm your email, sign in, choose an available license and create a payment order. Pay the exact amount in USDT BEP20; eligible access activates automatically after valid verification.' },
+            { q: 'How do I buy BULLION?', a: 'Create your free account, confirm your email, sign in, choose an available license and create a payment order. Pay the exact amount shown by NOWPayments; eligible access activates automatically after valid verification.' },
             { q: 'Do I get access just by registering?', a: 'No. Registering is free and does not activate a license. Access is enabled only after a valid purchase payment is verified.' },
-            { q: 'Which payment method is used?', a: 'Direct checkout uses USDT on BNB Smart Chain (BEP20). Follow the exact amount, address and network shown in your active order. Do not send funds before creating it.' },
+            { q: 'Which payment method is used?', a: 'NOWPayments accepts BTC, ETH and USDT. Follow the exact amount, address and network shown in your active order. Do not send funds before creating it.' },
           ],
         },
         {
           title: 'Account and Dashboard',
           items: [
-            { q: 'What happens if I sign in without a license?', a: 'You will see the available licenses and direct checkout. Fixed-price configurations can be paid in USDT BEP20; configurations without a public price can be sent to support for a quote. The Dashboard stays locked until a license is active.' },
+            { q: 'What happens if I sign in without a license?', a: 'You will see the available licenses and direct checkout. Fixed-price configurations can be paid with NOWPayments; configurations without a public price can be sent to support for a quote. The Dashboard stays locked until a license is active.' },
             { q: 'How do withdrawals work?', a: 'Available cryptocurrency can be withdrawn manually by the user to their own wallet. Withdrawals are never automatic and have no fee.' },
             { q: 'Can I change my withdrawal wallet?', a: 'Yes. You can change the wallet you use for withdrawals.' },
           ],
@@ -454,7 +454,7 @@ const en = {
     panelPoints: [
       'Six Networks from $99/month, Power x1 included.',
       'Registering is free and does not activate a license.',
-      'Buy available licenses in your Dashboard with USDT BEP20. Eligible purchases activate automatically after payment verification.',
+      'Buy available licenses in your Dashboard with NOWPayments. Eligible purchases activate automatically after payment verification.',
     ],
     panelLink: 'Read the full guide',
     panelTelegram: 'Talk to BullionTeam',
@@ -468,7 +468,7 @@ const en = {
       steps: [
         'Open the confirmation email and click the link.',
         'Sign in. Your account will show a pending license.',
-        'Choose an available license in your Dashboard and complete checkout with USDT BEP20.',
+        'Choose an available license in your Dashboard and pay with NOWPayments.',
         'Your eligible license activates automatically once your payment is verified.',
       ],
       spam: 'Cannot find it? Check your spam folder.',
@@ -490,7 +490,7 @@ const en = {
     steps: [
       { title: 'Account created', text: 'Your email is confirmed and you are signed in.' },
       { title: 'Choose your Networks and Powers', text: 'Review plans or use the configurator to prepare your purchase. Items without a public price require a quote.' },
-      { title: 'Purchase in your Dashboard', text: 'Choose an available license and complete checkout with USDT BEP20. Support is optional.' },
+      { title: 'Purchase in your Dashboard', text: 'Choose an available license and pay with NOWPayments. Support is optional.' },
       { title: 'Activation', text: 'Your eligible license activates automatically after payment verification.' },
     ],
     selectionTitle: 'Your saved selection',
@@ -597,7 +597,7 @@ const es: Dict = {
       { title: 'Crea tu cuenta gratis', text: 'Regístrate con tu correo y contraseña. Registrarte no activa una licencia.' },
       { title: 'Confirma tu correo', text: 'Abre el enlace de confirmación y luego ingresa a tu cuenta BULLION.' },
       { title: 'Elige tu licencia', text: 'Selecciona una Red, Multi-Chain o Power con precio público. Las configuraciones sin precio público requieren cotización.' },
-      { title: 'Paga con USDT BEP20', text: 'Crea la orden en tu Dashboard y envía el importe exacto por BNB Smart Chain (BEP20).' },
+      { title: 'Paga con NOWPayments', text: 'Crea la orden en tu Dashboard y paga el importe exacto que se muestra en pantalla.' },
       { title: 'Accede al software', text: 'El backend verifica el pago en la blockchain y activa automáticamente las licencias disponibles tras una confirmación válida.' },
     ],
     note: 'Crear una cuenta no activa una licencia. El acceso se habilita solo después de verificar un pago válido.',
@@ -623,7 +623,7 @@ const es: Dict = {
       { q: '¿Qué es BULLION?', a: 'BULLION da acceso a software e infraestructura profesional de minería digital en las Redes compatibles, gestionado desde un único Dashboard.' },
       { q: '¿Cuánto cuesta?', a: 'Cada Red individual cuesta USD 99/mes. Los clientes nuevos pueden empezar su primera Red por USD 49 el primer mes (oferta Welcome) y luego USD 99/mes. Multi-Chain te da las seis Redes por USD 495/mes. El Power x1 está incluido; Power x2 suma USD 99/mes en una sola Red; los demás Powers se consultan con BullionTeam.' },
       { q: '¿Tengo acceso al registrarme?', a: 'No. Registrarse es gratis. Una licencia disponible se activa solo después de verificar válidamente su pago.' },
-      { q: '¿Cómo compro?', a: 'Crea tu cuenta, confirma tu correo, elige una licencia disponible en tu Dashboard y paga con USDT BEP20. El sistema verifica el pago y activa automáticamente la licencia.' },
+      { q: '¿Cómo compro?', a: 'Crea tu cuenta, confirma tu correo, elige una licencia disponible en tu Dashboard y paga con NOWPayments. El sistema verifica el pago y activa automáticamente la licencia.' },
       { q: '¿Puedo cancelar mi licencia?', a: 'Sí. Las licencias duran un mes y puedes cancelar cuando quieras.' },
     ],
   },
@@ -692,13 +692,13 @@ const es: Dict = {
     },
   },
   preview: {
-    eyebrow: 'Vista previa del Dashboard',
+    eyebrow: 'Dashboard de BULLION',
     title: 'Conoce la experiencia antes de registrarte.',
     subtitle: 'Un vistazo al Dashboard que usas cuando tu licencia está activa.',
     badge: 'Licencia activa',
     disclaimer:
-      'Vista previa del Dashboard. No promete ni muestra resultados o ganancias. El Dashboard completo está disponible solo con una licencia activa.',
-    windowTitle: 'Dashboard de BULLION (vista previa)',
+      'El Dashboard completo está disponible solo con una licencia activa.',
+    windowTitle: 'Dashboard de BULLION',
     status: 'Estado',
     running: 'En ejecución',
     metrics: [
@@ -732,7 +732,7 @@ const es: Dict = {
       items: [
         'Creación de cuenta gratis con confirmación por correo',
         'Checkout directo para configuraciones con precio público',
-        'Pago en USDT por BNB Smart Chain (BEP20)',
+        'Pago con NOWPayments en BTC, ETH o USDT',
         'Activación automática tras verificar válidamente el pago en la blockchain',
       ],
     },
@@ -753,7 +753,7 @@ const es: Dict = {
       details: [
         'Regístrate con tu correo y contraseña y confirma tu correo. El registro es gratis y nunca otorga acceso pago por sí solo.',
         'Ingresa y elige tu licencia. Una Red cuesta USD 99/mes, los clientes nuevos elegibles pagan USD 49 el primer mes, Multi-Chain cuesta USD 495/mes y Power x2 suma USD 99/mes en una Red.',
-        'Para una configuración con precio público, crea la orden en tu Dashboard y paga el importe exacto en USDT por BNB Smart Chain (BEP20).',
+        'Para una configuración con precio público, crea la orden en tu Dashboard y paga el importe exacto con NOWPayments.',
         'El backend verifica la transferencia en la blockchain. Tras una confirmación válida, la licencia disponible se activa automáticamente; no necesitas aprobación manual ni enviar comprobantes.',
         'Las configuraciones sin precio público siguen disponibles a cotizar. WhatsApp y Telegram son canales opcionales de soporte para cotizaciones o ayuda con la compra.',
       ],
@@ -819,11 +819,11 @@ const es: Dict = {
         'Un Dashboard habilitado para tu licencia',
       ],
       howTitle: 'Cómo obtienes el acceso',
-      howText: 'Crea tu cuenta gratis, confirma tu correo e ingresa. Elige una licencia con precio público, crea la orden y paga en USDT BEP20. La licencia disponible se activa automáticamente tras verificar válidamente el pago.',
+      howText: 'Crea tu cuenta gratis, confirma tu correo e ingresa. Elige una licencia con precio público, crea la orden y paga con NOWPayments. La licencia disponible se activa automáticamente tras verificar válidamente el pago.',
       paymentTitle: 'Pago',
-      paymentText: 'El checkout directo usa USDT por BNB Smart Chain (BEP20). Utiliza siempre el importe, la dirección y la red exactos de tu orden activa. Las configuraciones sin precio público requieren cotización antes de pagar.',
+      paymentText: 'NOWPayments acepta BTC, ETH y USDT. Utiliza siempre el importe, la dirección y la red exactos de tu orden activa. Las configuraciones sin precio público requieren cotización antes de pagar.',
       requirementsTitle: 'Qué necesitas',
-      requirements: ['Un correo válido y una cuenta BULLION confirmada', 'La Red (o Multi-Chain) y los Powers que quieres', 'USDT disponible en BNB Smart Chain (BEP20) para el checkout directo'],
+      requirements: ['Un correo válido y una cuenta BULLION confirmada', 'La Red (o Multi-Chain) y los Powers que quieres', 'BTC, ETH o USDT en una red indicada en tu orden'],
       risksTitle: 'Riesgos y limitaciones',
       risks: [
         'Los activos digitales implican riesgo. Nada en este sitio es asesoramiento financiero ni garantía de rendimientos.',
@@ -870,15 +870,15 @@ const es: Dict = {
         {
           title: 'Compra y activación',
           items: [
-            { q: '¿Cómo compro BULLION?', a: 'Crea tu cuenta gratis, confirma tu correo, ingresa, elige una licencia disponible y crea una orden de pago. Paga el importe exacto en USDT BEP20; el acceso se activa automáticamente tras una verificación válida.' },
+            { q: '¿Cómo compro BULLION?', a: 'Crea tu cuenta gratis, confirma tu correo, ingresa, elige una licencia disponible y crea una orden de pago. Paga el importe exacto que muestra NOWPayments; el acceso se activa automáticamente tras una verificación válida.' },
             { q: '¿Tengo acceso solo por registrarme?', a: 'No. Registrarse es gratis y no activa una licencia. El acceso se habilita solo después de verificar un pago de compra válido.' },
-            { q: '¿Qué método de pago se usa?', a: 'El checkout directo usa USDT por BNB Smart Chain (BEP20). Sigue el importe, la dirección y la red exactos de tu orden activa. No envíes fondos antes de crearla.' },
+            { q: '¿Qué método de pago se usa?', a: 'NOWPayments acepta BTC, ETH y USDT. Sigue el importe, la dirección y la red exactos de tu orden activa. No envíes fondos antes de crearla.' },
           ],
         },
         {
           title: 'Cuenta y Dashboard',
           items: [
-            { q: '¿Qué pasa si ingreso sin licencia?', a: 'Verás las licencias disponibles y el checkout directo. Las configuraciones con precio público se pagan en USDT BEP20; las configuraciones sin precio público pueden enviarse a soporte para cotizar. El Dashboard permanece bloqueado hasta que haya una licencia activa.' },
+            { q: '¿Qué pasa si ingreso sin licencia?', a: 'Verás las licencias disponibles y el checkout directo. Las configuraciones con precio público se pagan con NOWPayments; las configuraciones sin precio público pueden enviarse a soporte para cotizar. El Dashboard permanece bloqueado hasta que haya una licencia activa.' },
             { q: '¿Cómo funcionan los retiros?', a: 'Las criptomonedas disponibles pueden ser retiradas manualmente por el usuario a su propia billetera. Los retiros nunca son automáticos y no tienen comisión.' },
             { q: '¿Puedo cambiar mi billetera de retiro?', a: 'Sí. Puedes cambiar la billetera que usas para tus retiros.' },
           ],
@@ -940,7 +940,7 @@ const es: Dict = {
     panelPoints: [
       'Seis Redes desde USD 99/mes, Power x1 incluido.',
       'Registrarse es gratis y no activa una licencia.',
-      'Comprá las licencias disponibles desde tu Dashboard con USDT BEP20. Se activan automáticamente al verificar el pago.',
+      'Comprá las licencias disponibles desde tu Dashboard con NOWPayments. Se activan automáticamente al verificar el pago.',
     ],
     panelLink: 'Leer la guía completa',
     panelTelegram: 'Hablar con BullionTeam',
@@ -954,7 +954,7 @@ const es: Dict = {
       steps: [
         'Abre el correo de confirmación y haz clic en el enlace.',
         'Ingresa. Tu cuenta mostrará una licencia pendiente.',
-        'Elegí una licencia disponible en tu Dashboard y completá el pago con USDT BEP20.',
+        'Elegí una licencia disponible en tu Dashboard y pagá con NOWPayments.',
         'Tu licencia se activa automáticamente cuando se verifica el pago.',
       ],
       spam: '¿No lo encuentras? Revisa tu carpeta de spam.',
@@ -976,7 +976,7 @@ const es: Dict = {
     steps: [
       { title: 'Cuenta creada', text: 'Tu correo está confirmado y ya ingresaste.' },
       { title: 'Elige tus Redes y Powers', text: 'Revisa los planes o usa el configurador para preparar tu compra. Los productos sin precio público requieren cotización.' },
-      { title: 'Comprá desde tu Dashboard', text: 'Elegí una licencia disponible y pagá con USDT BEP20. El soporte es opcional.' },
+      { title: 'Comprá desde tu Dashboard', text: 'Elegí una licencia disponible y pagá con NOWPayments. El soporte es opcional.' },
       { title: 'Activación', text: 'Tu licencia disponible se activa automáticamente cuando se verifica el pago.' },
     ],
     selectionTitle: 'Tu selección guardada',

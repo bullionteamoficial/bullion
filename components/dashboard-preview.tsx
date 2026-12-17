@@ -180,8 +180,8 @@ function MiningDemo({ es }: { es: boolean }) {
   const confirmed = Math.max(0, sequence - 3)
   const latest = hits[0]
   const copy = es
-    ? { accumulated: 'Valor acumulado', total: 'TOTAL HITS', confirmed: 'HITS confirmados', networks: 'Redes activas', power: 'Potencia', latest: 'Último HIT', newHit: 'Nuevo HIT', recent: 'HITS recientes', start: 'Iniciar', pause: 'Pausar', reset: 'Reiniciar', simulation: 'Simulación visual' }
-    : { accumulated: 'Accumulated value', total: 'TOTAL HITS', confirmed: 'Confirmed HITS', networks: 'Active networks', power: 'Power', latest: 'Latest HIT', newHit: 'New HIT', recent: 'Recent HITS', start: 'Start', pause: 'Pause', reset: 'Reset', simulation: 'Visual simulation' }
+    ? { accumulated: 'Valor acumulado', total: 'TOTAL HITS', confirmed: 'HITS confirmados', networks: 'Redes activas', power: 'Potencia', latest: 'Último HIT', newHit: 'Nuevo HIT', recent: 'HITS recientes', start: 'Iniciar', pause: 'Pausar', reset: 'Reiniciar', simulation: 'Dashboard' }
+    : { accumulated: 'Accumulated value', total: 'TOTAL HITS', confirmed: 'Confirmed HITS', networks: 'Active networks', power: 'Power', latest: 'Latest HIT', newHit: 'New HIT', recent: 'Recent HITS', start: 'Start', pause: 'Pause', reset: 'Reset', simulation: 'Dashboard' }
 
   function toggleNetwork(network: Network) {
     setActive(current => current.includes(network) ? (current.length === 1 ? current : current.filter(item => item !== network)) : [...current, network])
@@ -205,13 +205,13 @@ function MiningDemo({ es }: { es: boolean }) {
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="grid size-8 place-items-center rounded-full border border-gold/35 bg-gold/10 text-gold"><Zap className="size-4" aria-hidden="true" /></span>
-          <div><p className="font-display text-xs font-black tracking-[0.2em] text-gold sm:text-sm">BULLION MINING</p><p className="font-mono text-[0.55rem] uppercase tracking-[0.2em] text-muted-foreground">Public node simulator</p></div>
+          <div><p className="font-display text-xs font-black tracking-[0.2em] text-gold sm:text-sm">BULLION MINING</p><p className="font-mono text-[0.55rem] uppercase tracking-[0.2em] text-muted-foreground">Mining dashboard</p></div>
         </div>
         <span className="rounded-full border border-gold/30 bg-gold/[0.07] px-3 py-1 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-gold">{copy.simulation}</span>
       </header>
 
       <div className="flex flex-col gap-3 p-3 sm:p-4">
-        <section className="grid grid-cols-2 gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen simulado' : 'Simulated summary'}>
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-[1.45fr_.8fr_.8fr]" aria-label={es ? 'Resumen del dashboard' : 'Dashboard summary'}>
           <div className="col-span-2 rounded-xl border border-gold/20 bg-[radial-gradient(circle_at_10%_0%,rgba(214,175,98,.13),transparent_55%)] px-4 py-3 sm:col-span-1 sm:px-5">
             <p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-foreground">{copy.accumulated}</p>
             <div className="mt-0.5 flex items-end justify-between gap-3"><p key={balance} className="min-w-0 break-words font-display text-[clamp(1.65rem,6vw,1.875rem)] font-black tabular-nums text-gold drop-shadow-[0_0_18px_rgba(214,175,98,.25)] sm:text-4xl">${formatAmount(balance)}</p><p className="pb-1 font-mono text-[0.52rem] uppercase tracking-wider text-emerald-300">{intensity}</p></div>

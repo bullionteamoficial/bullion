@@ -8,7 +8,7 @@ import { useLanguage } from '@/components/language-provider'
 const steps = {
   es: [
     ['Elegí tu licencia', 'Entrá al Dashboard con tu correo confirmado. Elegí las Networks y los Powers que querés comprar y revisá el total en USD. La Network de tu licencia y la red de pago se eligen por separado.'],
-    ['Elegí la moneda de pago', 'En NOWPayments seleccioná BTC por Bitcoin, ETH por Ethereum o USDT por BNB Smart Chain (BEP20), TRON (TRC20) o Ethereum (ERC20). Verificá que tu billetera permita enviar por esa misma red.'],
+    ['Elegí la moneda de pago', 'En NOWPayments seleccioná BTC, ETH o USDT y la red que muestra tu orden. Verificá que tu billetera permita enviar por esa misma red.'],
     ['Generá una sola orden', 'Revisá la selección y aceptá las condiciones de la licencia. Tocá “Generar orden de pago”. Usá el importe en cripto que figura en esa orden mientras la cotización esté vigente.'],
     ['Copiá los datos de la orden', 'Copiá la dirección completa y el importe exacto. Si aparece una etiqueta o memo, copialo también. No reutilices direcciones de compras anteriores.'],
     ['Verificá antes de enviar', 'Revisá la moneda, la red, la dirección y el monto neto que llegará después de la comisión de retiro. Si la cotización venció, actualizá el estado antes de enviar.'],
@@ -16,7 +16,7 @@ const steps = {
   ],
   en: [
     ['Choose your license', 'Sign in to your Dashboard with a confirmed email. Choose your Networks and Powers and review the USD total. Your license Network and your payment network are separate choices.'],
-    ['Select a payment currency', 'In NOWPayments, choose BTC on Bitcoin, ETH on Ethereum or USDT on BNB Smart Chain (BEP20), TRON (TRC20) or Ethereum (ERC20). Check that your wallet supports the same network.'],
+    ['Select a payment currency', 'In NOWPayments, choose BTC, ETH or USDT and the network shown in your order. Check that your wallet supports the same network.'],
     ['Create one order', 'Review your selection, accept the license terms and select “Create payment order”. Use the crypto amount on this order while the quote is valid.'],
     ['Copy your order details', 'Copy the full address and the exact amount. Include the memo or tag if shown. Never reuse an address from a previous purchase.'],
     ['Check before sending', 'Check the currency, network, address and net amount after withdrawal fees. If the quote has expired, refresh the status before sending.'],

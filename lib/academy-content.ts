@@ -129,20 +129,20 @@ export const guides: readonly AcademyGuide[] = [
     es: {
       slug: 'software-mineria-digital',
       title: 'Software de minería digital: tipos y funciones',
-      description: 'Conoce las diferencias entre programas de minería, herramientas de monitoreo, pools y simuladores.',
+      description: 'Conoce las diferencias entre programas de minería, herramientas de monitoreo y pools.',
       sections: [
         ['Programas y equipos', 'El software de minería coordina el trabajo de hardware compatible con un algoritmo. Puede conectarse a un pool, recibir tareas y devolver resultados. Un ASIC es un dispositivo especializado; algunas redes también admiten otros tipos de procesadores.'],
-        ['Monitoreo y administración', 'Un panel puede mostrar temperatura, hasrate, conexiones y errores cuando recibe mediciones reales del equipo. Un panel de práctica o simulación permite explorar conceptos y controles mediante datos generados.'],
+        ['Monitoreo y administración', 'Un panel puede mostrar temperatura, hasrate, conexiones y errores cuando recibe mediciones reales del equipo. Un panel de práctica permite explorar conceptos y controles en un entorno de aprendizaje.'],
         ['Dashboard y experiencia de usuario', 'Los dashboards permiten organizar información, visualizar métricas y acceder a diferentes herramientas desde una interfaz centralizada. Su diseño facilita la navegación y la interpretación de los datos disponibles.'],
       ],
     },
     en: {
       slug: 'crypto-mining-software',
       title: 'Crypto mining software: types and functions',
-      description: 'Learn the differences between mining programs, monitoring tools, pools and simulators.',
+      description: 'Learn the differences between mining programs, monitoring tools and pools.',
       sections: [
         ['Software and equipment', 'Mining software coordinates hardware compatible with an algorithm. It may connect to a pool, receive tasks and return results. An ASIC is a specialized device; some networks also support other types of processors.'],
-        ['Monitoring and management', 'A dashboard may display temperature, hashrate, connections and errors when it receives real equipment measurements. A practice or simulation dashboard lets users explore concepts and controls using generated data.'],
+        ['Monitoring and management', 'A dashboard may display temperature, hashrate, connections and errors when it receives real equipment measurements. A practice dashboard lets users explore concepts and controls in a learning environment.'],
         ['Dashboards and user experience', 'Dashboards organize information, visualize metrics and provide access to different tools through a central interface. Their design makes navigation and interpretation of the available data easier.'],
       ],
     },

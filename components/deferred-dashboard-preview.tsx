@@ -12,7 +12,7 @@ const DashboardPreview = dynamic(
 
 function DemoPlaceholder() {
   return (
-    <section aria-label="Dashboard preview" aria-busy="true"
+    <section aria-label="Dashboard" aria-busy="true"
       className="section-rule min-w-0 bg-surface/40 px-5 py-12 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto h-7 w-56 max-w-full rounded bg-white/[0.06]" aria-hidden="true" />

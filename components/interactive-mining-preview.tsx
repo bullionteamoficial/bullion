@@ -75,21 +75,19 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
     Math.round(17 + 78 * Math.abs(Math.sin(index * .59 + tick * .37 + NETWORKS.indexOf(network) * .7)))), [tick, network])
   const latest = hits[0] ?? null
   const words = es ? {
-    preview: 'DEMO INTERACTIVA', example: 'VALORES DE EJEMPLO', mode: 'BULLION MINING', running: 'EN LÍNEA', paused: 'PAUSADO',
+    preview: 'DASHBOARD BULLION', example: 'ACTIVIDAD DE LA RED', mode: 'BULLION MINING', running: 'EN LÍNEA', paused: 'PAUSADO',
     accumulated: 'VALOR ACUMULADO', total: 'TOTAL HITS', confirmed: 'HITS CONFIRMADOS', network: 'REDES', power: 'POTENCIA',
     recent: 'HITS RECIENTES', latest: 'ÚLTIMO HIT', newHit: 'NUEVO HIT', verified: 'CONFIRMADO',
     start: 'Iniciar', pause: 'Pausar', reset: 'Reiniciar', activity: 'ACTIVIDAD DEL NODO', empty: 'Esperando el primer HIT',
-    tooltip: 'Probá cambiar la potencia: los HITS de ejemplo aparecen más rápido.',
-    foot: 'Simulación visual: los montos y HITS son ficticios y no representan saldos o rendimientos reales.',
-    press: 'Generar HIT de muestra',
+    tooltip: 'Probá cambiar la potencia: los HITS aparecen más rápido.',
+    press: 'Generar HIT',
   } : {
-    preview: 'INTERACTIVE DEMO', example: 'SAMPLE VALUES', mode: 'BULLION MINING', running: 'ONLINE', paused: 'PAUSED',
+    preview: 'BULLION DASHBOARD', example: 'NETWORK ACTIVITY', mode: 'BULLION MINING', running: 'ONLINE', paused: 'PAUSED',
     accumulated: 'ACCUMULATED VALUE', total: 'TOTAL HITS', confirmed: 'CONFIRMED HITS', network: 'NETWORKS', power: 'POWER',
     recent: 'RECENT HITS', latest: 'LATEST HIT', newHit: 'NEW HIT', verified: 'CONFIRMED',
     start: 'Start', pause: 'Pause', reset: 'Reset', activity: 'NODE ACTIVITY', empty: 'Waiting for the first HIT',
-    tooltip: 'Try changing the power: sample HITS appear faster.',
-    foot: 'Visual simulation: amounts and HITS are fictional, not real balances or returns.',
-    press: 'Generate a sample HIT',
+    tooltip: 'Try changing the power: HITS appear faster.',
+    press: 'Generate a HIT',
   }
 
   function restart() {
@@ -199,7 +197,6 @@ export function InteractiveMiningPreview({ es }: { es: boolean }) {
           </li>) : <li className="py-2 text-xs text-muted-foreground">{words.empty}</li>}
         </ul>
       </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-white/45">{words.foot}</p>
     </div>
   )
 }

@@ -534,7 +534,7 @@ export function Dashboard({
                 <option value="">—</option>
                 <option value="btc">Bitcoin (BTC)</option>
                 <option value="eth">Ethereum (ERC-20)</option>
-                <option value="bnb">BNB Smart Chain (BEP-20)</option>
+                <option value="bnb">BNB Smart Chain</option>
                 <option value="tron">TRON (TRC-20)</option>
                 <option value="sol">Solana (SOL)</option>
               </select>

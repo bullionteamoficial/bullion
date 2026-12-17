@@ -5,7 +5,7 @@ import { Loader2, Wallet, Copy, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 
 const CURRENCIES=[
-  ['usdtbsc','USDT','BNB Smart Chain (BEP20)'],
+  ['usdtbsc','USDT','BNB Smart Chain'],
   ['usdttrc20','USDT','TRON (TRC20)'],
   ['usdterc20','USDT','Ethereum (ERC20)'],
   ['btc','BTC','Bitcoin'],
@@ -156,7 +156,7 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
       </fieldset>
       <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-foreground/90 sm:text-sm">
         <input type="checkbox" disabled={busy} checked={consent} onChange={e=>setAccepted(e.currentTarget.checked?selection:'')} className="mt-0.5 size-5 shrink-0 accent-[#d6af62]"/>
-          <span>{es?'Entiendo que compro una licencia de simulación de minería. Los HITS y valores mostrados no son ganancias reales ni fondos retirables.':'I understand that I am purchasing a mining simulator license. Displayed HITS and values are not actual earnings or withdrawable funds.'}</span>
+          <span>{es?'Acepto las condiciones de la licencia.':'I accept the license terms.'}</span>
         </label>
         <button type="button" onClick={()=>void start()} disabled={busy||!currency||!consent} className="btn-gold flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-3 font-semibold disabled:opacity-50">
           {busy&&<Loader2 className="size-4 animate-spin" aria-hidden="true"/>}{busy?(es?'Generando orden…':'Creating order…'):(es?'Generar orden de pago':'Create payment order')}

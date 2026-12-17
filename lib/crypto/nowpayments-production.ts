@@ -135,7 +135,7 @@ export async function createProductionPayment(env: Env, order: ReservedOrder, fe
   assertQuote(order)
   const response = await call(env, '/payment', 'POST', fetcher, {
     price_amount: order.priceCents / 100, price_currency: 'usd', pay_currency: order.currency,
-    order_id: order.id, order_description: 'BULLION mining simulator license — no real mining or earnings',
+    order_id: order.id, order_description: 'BULLION software license — licensed by Network',
     ipn_callback_url: CALLBACK, is_fixed_rate: true, is_fee_paid_by_user: false,
   })
   const { status, ...payment } = paymentFields(response, order)

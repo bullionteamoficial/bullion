@@ -68,7 +68,7 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
           <ArrowRight className="size-3.5" aria-hidden="true" />
           <span className="rounded-full border border-white/10 px-3 py-2">02 · {lang === 'es' ? 'Revisá' : 'Review'}</span>
           <ArrowRight className="size-3.5" aria-hidden="true" />
-          <span className="rounded-full border border-white/10 px-3 py-2">03 · {lang === 'es' ? 'Pagá en USDT' : 'Pay in USDT'}</span>
+          <span className="rounded-full border border-white/10 px-3 py-2">03 · {lang === 'es' ? 'Pagá y activá' : 'Pay & activate'}</span>
         </div>
         <div className="mt-7 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <div className="space-y-7 sm:space-y-10">
@@ -224,15 +224,21 @@ export function Configurator({ location = 'configurator', headingAs = 'h2' }: { 
                 )}
               </div>
 
-              <div className="mt-5 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="flex items-center gap-2 text-muted-foreground"><CreditCard className="size-4 text-gold" aria-hidden="true" />{lang === 'es' ? 'Método de pago' : 'Payment method'}</span>
-                  <strong className="text-foreground">USDT · BEP20</strong>
+              <div className="mt-5 overflow-hidden rounded-2xl border border-gold/35 bg-[linear-gradient(135deg,rgba(214,175,98,0.16),rgba(214,175,98,0.03)_55%,transparent)] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-muted-foreground"><CreditCard className="size-4 text-gold" aria-hidden="true" />{lang === 'es' ? 'Método de pago' : 'Payment method'}</span>
+                  <strong className="font-display text-base font-bold tracking-tight text-gold">NOWPayments</strong>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {['BTC', 'ETH', 'USDT'].map((coin) => (
+                    <span key={coin} className="rounded-full border border-gold/25 bg-black/25 px-2.5 py-1 font-mono text-[0.65rem] font-semibold tracking-wide text-foreground/90">{coin}</span>
+                  ))}
+                  <span className="ml-auto text-[0.68rem] font-medium text-gold/90">{lang === 'es' ? 'Pago online seguro' : 'Secure online payment'}</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                   {needsAdvisor
                     ? (lang === 'es' ? 'Esta selección necesita revisión comercial. No generes un pago todavía.' : 'This selection needs an advisor review. Do not send payment yet.')
-                    : (lang === 'es' ? 'Sin cargo por registrarte. Recibirás el importe exacto y la dirección al crear la orden.' : 'Registration is free. The exact amount and payment address appear when you create an order.')}
+                    : (lang === 'es' ? 'Pagá desde la web y activá tu licencia al confirmar el pago.' : 'Pay on the web and activate your license once payment is confirmed.')}
                 </p>
               </div>
 

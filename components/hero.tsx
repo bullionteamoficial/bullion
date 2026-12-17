@@ -43,7 +43,7 @@ export function Hero() {
               <ArrowRight className="size-4" aria-hidden="true" />
             </CtaLink>
             <CtaLink href="/how-it-works#dashboard-demo" event="cta_how_it_works" location="hero" variant="ghost">
-              {lang === 'es' ? 'Ver demo del dashboard' : 'View dashboard demo'}
+              {lang === 'es' ? 'Conocé el dashboard' : 'Explore the dashboard'}
             </CtaLink>
           </div>
 

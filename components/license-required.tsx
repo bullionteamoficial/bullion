@@ -105,7 +105,7 @@ export function LicenseRequired({
         <section className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[radial-gradient(ellipse_at_85%_0%,rgb(214_175_98_/_0.16),transparent_65%)] px-6 py-8 sm:px-10 sm:py-10">
           <p className="eyebrow">{c.eyebrow}</p>
           <h1 className="font-display mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-tight text-foreground sm:text-5xl">{c.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Configurá tu licencia, pagá con USDT por BEP20 y recibí acceso después de verificar tu transferencia.' : 'Configure your license, pay with USDT via BEP20, and get access once your transfer is verified.') : c.description}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{cryptoCheckoutEnabled && !pending ? (lang === 'es' ? 'Elegí tu licencia, pagá con NOWPayments y activala al confirmar el pago.' : 'Choose your license, pay with NOWPayments and activate it once payment is confirmed.') : c.description}</p>
           {email ? <p className="mt-4 break-all text-xs text-gold/80">{email}</p> : null}
           <a className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" href={target}>
             {pending ? c.pending : chosen ? actionLabel : c.start}<ArrowRight className="size-4" aria-hidden="true" />

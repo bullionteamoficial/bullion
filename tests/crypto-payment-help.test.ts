@@ -19,9 +19,9 @@ test('public bilingual checkout guide covers exact payment amount and safety',()
  const guide=read('components/crypto-payment-guide.tsx')
  const route=read('app/(site)/guia-pago-cripto/page.tsx')
  assert.match(route,/<CryptoPaymentGuide/)
- assert.match(guide,/BNB Smart Chain \(BEP20\)/)
- assert.match(guide,/ERC20/)
- assert.match(guide,/TRC20/)
+ assert.match(guide,/In NOWPayments, choose BTC, ETH or USDT/)
+ assert.match(guide,/En NOWPayments seleccioná BTC, ETH o USDT/)
+ assert.doesNotMatch(guide,/BEP20/)
  assert.match(guide,/frase semilla/)
  assert.match(guide,/amount/)
  assert.ok(guide.includes('<CryptoPaymentHelp location="crypto-guide-end"'))
@@ -40,7 +40,7 @@ test('the retired checkout cannot allocate a direct order and its monitor remain
 
 test('complete beginner guide explains exchange checkout, self-custody wallet, fees and exact payment terms',()=>{
  const guide=read('components/crypto-payment-guide.tsx')
- for (const phrase of ['Nunca compraste criptomonedas','Desde un exchange','Desde tu billetera','Copiá los datos de la orden','comisión de retiro','monto neto','BNB Smart Chain']) {
+ for (const phrase of ['Nunca compraste criptomonedas','Desde un exchange','Desde tu billetera','Copiá los datos de la orden','comisión de retiro','monto neto','NOWPayments']) {
   assert.ok(guide.includes(phrase), 'Missing beginner topic: ' + phrase)
  }
 })
