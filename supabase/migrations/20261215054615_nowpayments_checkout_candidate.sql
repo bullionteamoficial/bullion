@@ -9,7 +9,7 @@ CREATE TABLE public.nowpayments_checkout_orders (
   renewal_cents integer NOT NULL CHECK (renewal_cents BETWEEN 1 AND 10000000),
   pricing_version text NOT NULL CHECK (length(pricing_version) BETWEEN 1 AND 80),
   pay_currency text NOT NULL CHECK (pay_currency IN ('btc','eth','usdtbsc','usdttrc20','usdterc20')),
-  consent_version text NOT NULL CHECK (consent_version = 'simulator-no-earnings-v1'),
+  consent_version text NOT NULL CHECK (consent_version = 'nowpayments-checkout-v1'),
   consent_at timestamptz NOT NULL DEFAULT now(),
   state text NOT NULL DEFAULT 'creating' CHECK (state IN ('creating','pending','review','expired','activated','refunded')),
   provider_status text CHECK (provider_status IN ('waiting','confirming','confirmed','sending','partially_paid','finished','failed','expired','refunded')),
@@ -66,7 +66,7 @@ DECLARE
   v_networks text[]; v_powers integer[]; v_current_powers integer[];
   v_ent public.client_entitlements; v_upgrade boolean;
 BEGIN
-  IF p_user_id IS NULL OR p_consent_version IS DISTINCT FROM 'simulator-no-earnings-v1' OR
+  IF p_user_id IS NULL OR p_consent_version IS DISTINCT FROM 'nowpayments-checkout-v1' OR
      p_price_cents IS NULL OR p_price_cents NOT BETWEEN 1 AND 10000000 OR
      p_renewal_cents IS NULL OR p_renewal_cents NOT BETWEEN 1 AND 10000000 OR
      p_pricing_version IS NULL OR length(p_pricing_version) NOT BETWEEN 1 AND 80 OR

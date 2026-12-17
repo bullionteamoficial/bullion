@@ -93,7 +93,7 @@ export function NowPaymentsCheckout({purchase,purpose,ready,price,renewal,unavai
     setBusy(true);setError('');setCopied('')
     try{
       const resp=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...purchase,currency,expectedPrice:price,consent:'simulator-no-earnings-v1'})})
+        body:JSON.stringify({...purchase,currency,expectedPrice:price,consent:'nowpayments-checkout-v1'})})
       const data=await resp.json() as {order?:Order;error?:string}
       if(!resp.ok||!data.order)throw Error(data.error||'not_ready')
       setClock(Date.now())

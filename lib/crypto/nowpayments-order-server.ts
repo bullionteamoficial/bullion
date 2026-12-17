@@ -2,7 +2,7 @@ import 'server-only'
 import { getOutreachAdminClient } from '@/lib/outreach-server'
 import { createProductionPayment, readProductionPayment, refreshProductionEstimate, nowpaymentsProductionReady, type BoundPayment, type CryptoCurrency } from '@/lib/crypto/nowpayments-production'
 
-export const DISCLOSURE_VERSION = 'simulator-no-earnings-v1'
+export const DISCLOSURE_VERSION = 'nowpayments-checkout-v1'
 type Admin = NonNullable<ReturnType<typeof getOutreachAdminClient>>
 type OrderState = 'creating'|'pending'|'review'|'expired'|'activated'|'refunded'
 export type ProviderOrder = {

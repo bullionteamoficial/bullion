@@ -24,10 +24,10 @@ BEGIN
     PERFORM public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','unaccepted');
     RAISE EXCEPTION 'missing consent was accepted';
   EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
-  v_first:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','simulator-no-earnings-v1');
+  v_first:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','nowpayments-checkout-v1');
   v_order:=(v_first->'order'->>'id')::uuid;
   IF NOT (v_first->>'created')::boolean THEN RAISE EXCEPTION 'first reservation did not create'; END IF;
-  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','simulator-no-earnings-v1');
+  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC'],ARRAY[]::integer[],4900,9900,'test-v1-welcome','btc','nowpayments-checkout-v1');
   IF (v_second->>'created')::boolean OR (v_second->'order'->>'id')::uuid<>v_order THEN RAISE EXCEPTION 'duplicate order'; END IF;
   BEGIN
     PERFORM public.checkout_bind_nowpayments_quote(v_order,'999999999999999999','bc1qfictionaltestaddress',0.0005,NULL,now()-interval '1 minute');
@@ -63,7 +63,7 @@ BEGIN
   THEN RAISE EXCEPTION 'entitlement missing or withdrawal unexpectedly enabled'; END IF;
   -- An expired quote paid late must be recorded for review, not grant a second
   -- entitlement or pretend an expired order was paid on time.
-  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[]::integer[],9900,19800,'test-v1-upgrade','btc','simulator-no-earnings-v1');
+  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[]::integer[],9900,19800,'test-v1-upgrade','btc','nowpayments-checkout-v1');
   v_order:=(v_second->'order'->>'id')::uuid;
   PERFORM public.checkout_bind_nowpayments(v_order,'999999999999999998','bc1qfictionaltestaddress2',0.0006,NULL);
   PERFORM public.checkout_note_nowpayments(v_order,'999999999999999998','expired',0);
@@ -74,7 +74,7 @@ BEGIN
   THEN RAISE EXCEPTION 'late payment incorrectly granted an upgrade'; END IF;
   UPDATE public.licenses SET starts_at=now()-interval '32 days',expires_at=now()-interval '2 days',status='expired' WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8';
   UPDATE public.client_entitlements SET powers=ARRAY[2],powers_expires_at=now()-interval '1 day' WHERE user_id='d87bd6f4-4bee-4e92-aed3-650ebb91d1d8';
-  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[2],29700,29700,'test-v1','btc','simulator-no-earnings-v1');
+  v_second:=public.checkout_reserve_nowpayments('d87bd6f4-4bee-4e92-aed3-650ebb91d1d8',ARRAY['BTC','ETH'],ARRAY[2],29700,29700,'test-v1','btc','nowpayments-checkout-v1');
   v_order:=(v_second->'order'->>'id')::uuid;
   PERFORM public.checkout_bind_nowpayments_quote(v_order,'999999999999999997','bc1qfictionaltestaddress3',0.0009,NULL,now()+interval '10 minutes');
   PERFORM public.checkout_settle_nowpayments(v_order,'999999999999999997','finished',0.0009,'btc',29700,'bc1qfictionaltestaddress3');
