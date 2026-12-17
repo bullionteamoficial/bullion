@@ -227,14 +227,14 @@ function MiningDemo({ es }: { es: boolean }) {
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {NETWORKS.map(network => {
                   const selected = active.includes(network)
-                  return <button key={network} type="button" aria-pressed={selected} onClick={() => toggleNetwork(network)} className={cn('rounded-lg border px-2 py-2 font-mono text-[0.68rem] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', selected ? 'border-gold/55 bg-gold/15 text-gold shadow-[inset_0_0_16px_rgba(214,175,98,.08)]' : 'border-white/[0.07] bg-black/20 text-white/30 hover:border-white/20 hover:text-white/60')}>{network}</button>
+                  return <button key={network} type="button" aria-pressed={selected} onClick={() => toggleNetwork(network)} className={cn('rounded-lg border min-h-11 px-2 py-2 font-mono text-[0.68rem] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', selected ? 'border-gold/55 bg-gold/15 text-gold shadow-[inset_0_0_16px_rgba(214,175,98,.08)]' : 'border-white/[0.07] bg-black/20 text-white/30 hover:border-white/20 hover:text-white/60')}>{network}</button>
                 })}
               </div>
             </fieldset>
             <fieldset className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
               <legend className="px-1 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{copy.power}</legend>
-              <div className="grid grid-cols-5 gap-2">
-                {POWERS.map(value => <button key={value} type="button" aria-pressed={power === value} onClick={() => setPower(value)} className={cn('rounded-lg border py-2 font-display text-xs font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', power === value ? 'border-gold/60 bg-gold text-black shadow-[0_0_22px_rgba(214,175,98,.2)]' : 'border-white/[0.07] bg-black/20 text-white/35 hover:text-white/70')}>x{value}</button>)}
+              <div className="grid grid-cols-3 gap-2 min-[380px]:grid-cols-5">
+                {POWERS.map(value => <button key={value} type="button" aria-pressed={power === value} onClick={() => setPower(value)} className={cn('rounded-lg border min-h-11 py-2 font-display text-xs font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold', power === value ? 'border-gold/60 bg-gold text-black shadow-[0_0_22px_rgba(214,175,98,.2)]' : 'border-white/[0.07] bg-black/20 text-white/35 hover:text-white/70')}>x{value}</button>)}
               </div>
             </fieldset>
           </div>
@@ -258,9 +258,9 @@ function MiningDemo({ es }: { es: boolean }) {
 
         <div className="border-t border-white/[0.07] pt-3">
           <div className="flex justify-center gap-2 sm:justify-start">
-            <button type="button" onClick={() => setRunning(true)} disabled={running} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-gold/35 bg-gold/10 px-4 text-xs font-semibold text-gold transition hover:bg-gold/15 disabled:opacity-40"><Play className="size-4" aria-hidden="true" />{copy.start}</button>
-            <button type="button" onClick={() => setRunning(false)} disabled={!running} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07] disabled:opacity-40"><Pause className="size-4" aria-hidden="true" />{copy.pause}</button>
-            <button type="button" onClick={reset} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07]"><RotateCcw className="size-4" aria-hidden="true" />{copy.reset}</button>
+            <button type="button" onClick={() => setRunning(true)} disabled={running} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gold/35 bg-gold/10 px-4 text-xs font-semibold text-gold transition hover:bg-gold/15 disabled:opacity-40"><Play className="size-4" aria-hidden="true" />{copy.start}</button>
+            <button type="button" onClick={() => setRunning(false)} disabled={!running} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07] disabled:opacity-40"><Pause className="size-4" aria-hidden="true" />{copy.pause}</button>
+            <button type="button" onClick={reset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-foreground transition hover:bg-white/[0.07]"><RotateCcw className="size-4" aria-hidden="true" />{copy.reset}</button>
           </div>
         </div>
       </div>

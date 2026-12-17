@@ -20,7 +20,7 @@ const variants = {
 }
 
 export function CtaLink({ href, event, location, variant = 'gold', external, className = '', children }: CtaLinkProps) {
-  const classes = `inline-flex items-center justify-center gap-2 ${variants[variant]} ${className}`
+  const classes = `group inline-flex min-h-11 items-center justify-center gap-2 ${variants[variant]} ${className}`
   const onClick = () => trackCta(event, location)
 
   if (external) {

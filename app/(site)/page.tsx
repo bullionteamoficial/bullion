@@ -5,6 +5,7 @@ import { DeferredDashboardPreview } from '@/components/deferred-dashboard-previe
 import { FinalCta } from '@/components/final-cta'
 import { TelegramCommunity } from '@/components/telegram-community'
 import { Hero } from '@/components/hero'
+import { ValueMarquee } from '@/components/value-marquee'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -14,6 +15,7 @@ export default function Page() {
   return (
     <>
       <Hero />
+      <ValueMarquee />
       <Configurator location="home-configurator" />
       <DeferredDashboardPreview />
       <HomeMoreDetails />

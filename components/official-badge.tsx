@@ -32,13 +32,13 @@ export function OfficialBadge({ className, focusable = true }: OfficialBadgeProp
       aria-label={label}
       tabIndex={focusable ? 0 : undefined}
       className={cn(
-        'group/badge relative ml-[0.3em] inline-block size-[0.92em] shrink-0 cursor-help rounded-full align-[-0.12em] outline-none focus-visible:ring-2 focus-visible:ring-[#3897f0]/60',
+        'group/badge relative ml-[0.3em] inline-block size-[0.92em] shrink-0 cursor-help rounded-full align-[-0.12em] outline-none focus-visible:ring-2 focus-visible:ring-gold/60',
         className,
       )}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="block size-full">
-        <path d={SEAL_PATH} fill="#3897f0" stroke="#3897f0" strokeWidth="1" strokeLinejoin="round" />
-        <path d="M7.4 12.6l3.2 3.2 6-6.4" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={SEAL_PATH} fill="#d6af62" stroke="#f3d78a" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M7.4 12.6l3.2 3.2 6-6.4" fill="none" stroke="#171208" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span
         aria-hidden="true"

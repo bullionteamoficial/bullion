@@ -1,9 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Check } from 'lucide-react'
 import { trackCta, type CtaEvent } from '@/lib/analytics'
-import { buildWhatsAppLink, WHATSAPP_CTA_CLASS } from '@/lib/contact'
+import { buildWhatsAppLink } from '@/lib/contact'
 import { TELEGRAM_URL } from '@/lib/content'
 import { useLanguage } from '@/components/language-provider'
 
@@ -23,6 +22,12 @@ export function TelegramIcon({ className = 'size-4' }: { className?: string }) {
   )
 }
 
+const channelClass =
+  'group inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full border border-gold/30 bg-[linear-gradient(180deg,rgba(214,175,98,0.13),rgba(214,175,98,0.035))] px-5 py-3 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_14px_30px_-20px_rgba(214,175,98,0.55)] transition-[border-color,background-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:border-gold/60 hover:bg-[linear-gradient(180deg,rgba(214,175,98,0.2),rgba(214,175,98,0.06))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:translate-y-0 active:scale-[0.985]'
+
+const channelIconClass =
+  'grid size-6 shrink-0 place-items-center rounded-full bg-[linear-gradient(180deg,#f2dda3,#c39a4f)] text-[#171107] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
+
 type ButtonProps = {
   /** Pre-filled message. Falls back to a generic greeting. */
   href?: string
@@ -37,8 +42,8 @@ export function WhatsAppButton({ href, location, label, className = '', event = 
   const { lang } = useLanguage()
   const link = href ?? buildWhatsAppLink(lang === 'es' ? 'Hola BULLION, quiero consultar sobre una licencia.' : 'Hello BULLION, I would like to ask about a license.')
   return (
-    <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, location)} className={`${WHATSAPP_CTA_CLASS} ${className}`}>
-      <WhatsAppIcon />
+    <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, location)} className={`${channelClass} ${className}`}>
+      <span aria-hidden="true" className={channelIconClass}><WhatsAppIcon className="size-3.5" /></span>
       {label ?? (lang === 'es' ? 'Hablar por WhatsApp' : 'Chat on WhatsApp')}
     </a>
   )
@@ -53,8 +58,8 @@ export function TelegramButton({ href = TELEGRAM_URL, location, label, className
 
   if (!message) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, location)} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9] ${className}`}>
-        <TelegramIcon />
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, location)} className={`${channelClass} ${className}`}>
+        <span aria-hidden="true" className={channelIconClass}><TelegramIcon className="size-3.5" /></span>
         {label ?? (lang === 'es' ? 'Telegram oficial' : 'Official Telegram')}
       </a>
     )
@@ -75,24 +80,24 @@ export function TelegramButton({ href = TELEGRAM_URL, location, label, className
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <button type="button" onClick={copyMessage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#45B8ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9]">
-        <TelegramIcon />
+      <button type="button" onClick={copyMessage} className={channelClass}>
+        <span aria-hidden="true" className={channelIconClass}><TelegramIcon className="size-3.5" /></span>
         {copied ? (lang === 'es' ? 'Resumen copiado correctamente' : 'Summary copied successfully') : copyLabel}
       </button>
       {copied && (
-        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open`)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#229ED9]/60 px-5 py-3 text-sm font-semibold text-[#75cfff] transition-colors hover:bg-[#229ED9]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229ED9]">
-          <TelegramIcon />
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open`)} className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+          <TelegramIcon className="size-4" />
           {openLabel}
         </a>
       )}
       {copyFailed && (
-        <div className="flex flex-col gap-2 rounded-xl border border-[#229ED9]/40 bg-[#229ED9]/[0.08] p-3 text-left">
+        <div className="flex flex-col gap-2 rounded-xl border border-gold/30 bg-gold/[0.06] p-3 text-left">
           <p className="text-xs leading-relaxed text-muted-foreground">
             {lang === 'es' ? 'No pudimos copiar automáticamente. Seleccioná el texto, copialo y luego abrí Telegram.' : 'Automatic copy was unavailable. Select the text, copy it, then open Telegram.'}
           </p>
-          <textarea readOnly value={message} aria-label={lang === 'es' ? 'Resumen para copiar en Telegram' : 'Summary to copy into Telegram'} onFocus={(event) => event.currentTarget.select()} className="min-h-28 w-full resize-y rounded-lg border border-border bg-background/80 p-3 text-xs leading-relaxed text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#229ED9]" />
-          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open-fallback`)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#229ED9]/60 px-4 py-2 text-sm font-semibold text-[#75cfff]">
-            <TelegramIcon />
+          <textarea readOnly value={message} aria-label={lang === 'es' ? 'Resumen para copiar en Telegram' : 'Summary to copy into Telegram'} onFocus={(event) => event.currentTarget.select()} className="min-h-28 w-full resize-y rounded-lg border border-border bg-background/80 p-3 text-xs leading-relaxed text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" />
+          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackCta(event, `${location}-open-fallback`)} className="btn-ghost inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-gold-light">
+            <TelegramIcon className="size-4" />
             {openLabel}
           </a>
         </div>

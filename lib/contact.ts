@@ -9,7 +9,7 @@ export function buildWhatsAppLink(message?: string): string {
 
 /** Single visual treatment for the official WhatsApp CTA across BULLION. */
 export const WHATSAPP_CTA_CLASS =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-[#082413] shadow-[0_5px_20px_rgba(37,211,102,0.20)] transition-colors hover:bg-[#4BE588] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-gold/40 bg-[linear-gradient(135deg,#e8c77c,#d6af62_52%,#b98f3c)] px-5 py-3 text-sm font-bold text-[#171208] shadow-[0_10px_28px_-12px_rgba(214,175,98,0.7),inset_0_1px_0_rgba(255,255,255,0.28)] transition-[transform,box-shadow,filter] hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
 
 export const WHATSAPP_COUNTRIES = [
   { code: 'AR', dial: '54', name: 'Argentina' },
